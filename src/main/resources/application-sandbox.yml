@@ -1,0 +1,8 @@
+  # ============== r2dbc ==============
+  r2dbc:
+    url: r2dbc:postgresql://localhost:9999/roles-model
+    username: roles-model
+    password: roles-model
+
+server:
+  port: 9970

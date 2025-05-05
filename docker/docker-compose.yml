@@ -1,0 +1,45 @@
+version: '3.9'
+
+networks:
+  roles-model:
+    driver: bridge
+    
+services:
+  roles-model-db:
+    env_file:
+      - .env
+    container_name: ${roles_model_service_db_container_name}
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${roles_model_service_db_name}
+      POSTGRES_USER: ${roles_model_service_db_username}
+      POSTGRES_PASSWORD: ${roles_model_service_db_password}
+    ports:
+      - "${roles_model_service_db_port}:5432"
+    networks:
+      - roles-model
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${roles_model_service_db_username} -d ${roles_model_service_db_name}" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+      
+  roles-model-flyway:
+    image: flyway/flyway:11.3.1
+    container_name: roles-model-flyway-migrations
+    depends_on:
+      - roles-model-db
+    networks:
+      - roles-model
+    volumes:
+      - ./db/flyway-migration:/flyway/sql:rw
+    environment:
+      FLYWAY_URL: jdbc:postgresql://roles-model-db:5432/${roles_model_service_db_name}
+      FLYWAY_USER: ${roles_model_service_db_username}
+      FLYWAY_PASSWORD: ${roles_model_service_db_password}
+      FLYWAY_BASELINE_ON_MIGRATE: ${flyway_baseline_on_migrate}
+      FLYWAY_CLEAN_DISABLED: ${flyway_clean_disabled}
+      FLYWAY_SCHEMAS: ${flyway_schemas}
+    command: ${flyway_commands}
