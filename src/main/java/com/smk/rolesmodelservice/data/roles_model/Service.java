@@ -1,18 +1,18 @@
-package com.smk.rolesmodelservice.data;
+package com.smk.rolesmodelservice.data.roles_model;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
 import java.util.UUID;
 
-@Table(name = "user_library_data", schema = "roles_model")
+@Table(name = "services", schema = "roles_model")
 @Data @NoArgsConstructor @AllArgsConstructor
-public class UserLibraryData {
+public class Service {
     @Id private UUID id;
-    private JsonNode data;
-    private UUID userId;
+    @Column("title")       private String title;
+    @Column("description") private String description;
 }

@@ -8,12 +8,12 @@ create table roles_model.users
     password        varchar(60) not null,
 
     is_enabled      boolean default true,
-    disabled_at     timestamp with time zone,
     disabled_reason varchar(200),
+    disabled_at     timestamp with time zone,
 
     is_blocked      boolean default false,
-    blocked_at      timestamp with time zone,
-    blocked_reason  varchar(200)
+    blocked_reason  varchar(200),
+    blocked_at      timestamp with time zone
 );
 
 -- Таблица для хранения булевых флагов, используемых для фильтрации

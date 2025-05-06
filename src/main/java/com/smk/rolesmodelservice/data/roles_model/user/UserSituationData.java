@@ -1,9 +1,10 @@
-package com.smk.rolesmodelservice.data;
+package com.smk.rolesmodelservice.data.roles_model.user;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
 import java.util.UUID;
@@ -12,8 +13,8 @@ import java.util.UUID;
 @Data @NoArgsConstructor @AllArgsConstructor
 public class UserSituationData {
     @Id private UUID id;
-    private String title;
-    private String varcharValue;
-    private int intValue;
-    private UUID userId;
+    @Column("title")         private String title;
+    @Column("varchar_value") private String varcharValue;
+    @Column("int_value")     private int intValue;
+    @Column("user_id")       private UUID userId;
 }
