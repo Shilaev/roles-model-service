@@ -11,9 +11,11 @@ public class ApiGatewayConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-                .route("data_route", r -> r.path("/api/v1/create-user")
+                .route("create_user_route", r -> r.path("/api/v1/create-user")
                         .uri("forward:/data/create-user"))
+
+                .route("read_users_route", r -> r.path("/api/v1/read-users")
+                        .uri("forward:/data/read-users"))
                 .build();
     }
-
 }

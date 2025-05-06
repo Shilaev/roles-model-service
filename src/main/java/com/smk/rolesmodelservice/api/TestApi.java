@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.UUID;
@@ -33,6 +34,12 @@ public class TestApi {
                 .using(user)
                 .flatMap(Mono::just)
                 .onErrorMap(e -> new RuntimeException("Error saving user: " + e.getMessage()));
+    }
+
+    @GetMapping(value = "/read-users")
+    private Flux<User> readUser() {
+        return template.select(User.class)
+                .all();
     }
 
 }
