@@ -1,17 +1,9 @@
 package com.smk.rolesmodelservice.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.smk.rolesmodelservice.data.model.User;
-import com.smk.rolesmodelservice.dto.CreateUserDto;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.SneakyThrows;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-
-import java.util.UUID;
 
 @RestController
 @RequestMapping("data")
