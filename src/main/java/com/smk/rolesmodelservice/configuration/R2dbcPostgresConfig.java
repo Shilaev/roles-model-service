@@ -18,7 +18,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-@Slf4j @Configuration
+@Configuration @Slf4j
 @RequiredArgsConstructor
 public class R2dbcPostgresConfig {
     private final ObjectMapper objectMapper;
