@@ -1,4 +1,4 @@
-package com.smk.rolesmodelservice.data.model;
+package com.smk.rolesmodelservice.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,11 +9,10 @@ import org.springframework.data.relational.core.mapping.Table;
 import java.time.ZonedDateTime;
 import java.util.UUID;
 
-@Table(name = "user", schema = "roles_model")
+@Table(name = "users", schema = "roles_model")
 @Data @NoArgsConstructor @AllArgsConstructor
 public class User {
-    @Id
-    private UUID id;
+    @Id private UUID id;
     private String username;
     private String password;
 
