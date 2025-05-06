@@ -1,9 +1,9 @@
 create schema if not exists roles_model;
 
 -- создание таблицы users
-set time zone 'UTC';
-create table if not exists roles_model.users
+create table if not exists roles_model.user
 (
-    id              uuid primary key
+    id       uuid primary key,
+    username varchar,
+    data     jsonb
 );
-
