@@ -16,6 +16,7 @@ public class ApiGatewayConfig {
 
                 .route("read_users_route", r -> r.path("/api/v1/read-users")
                         .uri("forward:/data/read-users"))
+
                 .build();
     }
 }
