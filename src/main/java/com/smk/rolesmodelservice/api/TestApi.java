@@ -1,7 +1,10 @@
 package com.smk.rolesmodelservice.api;
 
+import com.smk.rolesmodelservice.data.roles_model.Node;
 import com.smk.rolesmodelservice.data.roles_model.user.User;
+import com.smk.rolesmodelservice.data.roles_model_link.UserNode;
 import com.smk.rolesmodelservice.dto.CreateUserDto;
+import com.smk.rolesmodelservice.dto.CreateUserInsideNodeDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
@@ -31,8 +34,8 @@ public class TestApi {
     @PostMapping("create-users")
     public ResponseEntity<Flux<User>> createUsers(@Valid @RequestBody List<CreateUserDto> createUserDtoList) {
         Flux<User> createdUsers = Flux.fromIterable(createUserDtoList)
-                .flatMap(createUserDto ->
-                        template.insert(User.class).using(new User(
+                .flatMap(createUserDto -> template.insert(User.class)
+                        .using(new User(
                                 UUID.randomUUID(),
                                 createUserDto.username(),
                                 createUserDto.password(),
@@ -41,9 +44,39 @@ public class TestApi {
                                 createUserDto.disabledAt(),
                                 createUserDto.isBlocked(),
                                 createUserDto.blockedReason(),
-                                createUserDto.blockedAt())
+                                createUserDto.blockedAt(),
+                                createUserDto.userFlagId(),
+                                createUserDto.situationDataId(),
+                                createUserDto.libraryDataId())
                         )
                 );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdUsers);
+    }
+
+    @PostMapping("create-users")
+    public ResponseEntity<Flux<User>> createUsers(@Valid @RequestBody CreateUserInsideNodeDto createUserInsideNodeDto) {
+        Flux<User> createdUsers = Flux.fromIterable(createUserInsideNodeDto.userDtoList())
+                .flatMap(createUserDto -> {
+                    UserNode userNode = new UserNode(createUserDto.id(), createUserInsideNodeDto.nodeId());
+                    return template.insert(UserNode.class)
+                            .using(userNode)
+                            .then(template.insert(User.class)
+                                    .using(new User(
+                                            UUID.randomUUID(),
+                                            createUserDto.username(),
+                                            createUserDto.password(),
+                                            createUserDto.isEnabled(),
+                                            createUserDto.disabledReason(),
+                                            createUserDto.disabledAt(),
+                                            createUserDto.isBlocked(),
+                                            createUserDto.blockedReason(),
+                                            createUserDto.blockedAt(),
+                                            createUserDto.userFlagId(),
+                                            createUserDto.situationDataId(),
+                                            createUserDto.libraryDataId())
+                                    ));
+                });
 
         return ResponseEntity.status(HttpStatus.CREATED).body(createdUsers);
     }

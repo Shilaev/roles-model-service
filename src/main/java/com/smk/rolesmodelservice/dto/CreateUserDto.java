@@ -14,6 +14,10 @@ public record CreateUserDto(
 
         Boolean isBlocked,
         String blockedReason,
-        ZonedDateTime blockedAt
+        ZonedDateTime blockedAt,
+
+        UUID userFlagId,
+        UUID situationDataId,
+        UUID libraryDataId
 ) {
 }
