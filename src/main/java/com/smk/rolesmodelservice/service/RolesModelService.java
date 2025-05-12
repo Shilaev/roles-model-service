@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class RolesModelService {
+    //region service
     // Создать сервис
 
     // Вычитать сервис
@@ -19,6 +20,23 @@ public class RolesModelService {
     //   При удалении сервиса не нужно удалять сущности, связанные с ним,
     //   я думаю просто нужно сделать его inactive, то есть добавить всем сущностям поле inactive=true
     //   чтобы исключить их из поиска, но пусть они будут в базе, мало ли что
+    //endregion service
 
+    //region node
+    //endregion node
 
+    //region privilege
+    //endregion privilege
+
+    //region user
+    //endregion user
+
+    //region flag
+    //endregion flag
+
+    //region situation_data
+    //endregion situation_data
+
+    //region library_data
+    //endregion library_data
 }

@@ -104,14 +104,14 @@ create table roles_model_link.entities_library_data
 -- Таблица для связывания сущностей с сервисами
 create table roles_model_link.entities_services
 (
-    entity_id  uuid,  -- Уникальный идентификатор сущности
+    entity_id  uuid,   -- Уникальный идентификатор сущности
     service_id uuid    -- Уникальный идентификатор сервиса
 );
 
 -- Таблица для связывания сущностей с ситуативными данными
 create table roles_model_link.entities_situation_data
 (
-    entity_id         uuid,  -- Уникальный идентификатор сущности
+    entity_id         uuid,   -- Уникальный идентификатор сущности
     situation_data_id uuid    -- Уникальный идентификатор ситуативных данных
 );
 
