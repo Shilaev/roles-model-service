@@ -8,9 +8,9 @@ import org.springframework.data.relational.core.mapping.Table;
 
 import java.util.UUID;
 
-@Table(name = "services_privileges", schema = "roles_model_link")
+@Table(name = "privileges_services", schema = "roles_model_link")
 @Data @NoArgsConstructor @AllArgsConstructor
-public class ServicePrivilege {
+public class PrivilegeService {
     @Column("service_id")   private UUID serviceId;
     @Column("privilege_id") private UUID privilegeId;
 }

@@ -7,10 +7,10 @@ endif
 start-db:
 	@echo "Starting database services..."
 	docker compose \
-		--project-name invest-bot \
+		--project-name roles-model-serice \
 		-f docker-compose.yml \
 		up \
-		invest-orchestrator-db invest-orchestrator-flyway \
+		roles-model-db roles-model-flyway \
 		-d
 
 stop-db:
@@ -18,6 +18,6 @@ stop-db:
 	docker compose \
 		-f docker-compose.yml \
 		down \
-		--volumes
+		roles-model-db roles-model-flyway \
 
 .PHONY: start-db stop-db

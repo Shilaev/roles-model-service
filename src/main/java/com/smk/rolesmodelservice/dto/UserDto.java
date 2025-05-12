@@ -3,7 +3,7 @@ package com.smk.rolesmodelservice.dto;
 import java.time.ZonedDateTime;
 import java.util.UUID;
 
-public record CreateUserDto(
+public record UserDto(
         UUID id,
         String username,
         String password,
@@ -18,6 +18,7 @@ public record CreateUserDto(
 
         UUID userFlagId,
         UUID situationDataId,
-        UUID libraryDataId
+        UUID libraryDataId,
+        UUID serviceId
 ) {
 }

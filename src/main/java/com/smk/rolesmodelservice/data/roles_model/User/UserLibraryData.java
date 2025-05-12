@@ -1,4 +1,4 @@
-package com.smk.rolesmodelservice.data.roles_model.user;
+package com.smk.rolesmodelservice.data.roles_model.User;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.AllArgsConstructor;

@@ -3,8 +3,8 @@ package com.smk.rolesmodelservice.dto;
 import java.util.List;
 import java.util.UUID;
 
-public record CreateUserInsideNodeDto(
+public record UserInsideNodeDto(
         UUID nodeId,
-        List<CreateUserDto> userDtoList
+        List<UserDto> userDtoList
 ) {
 }
