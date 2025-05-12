@@ -1,29 +1,14 @@
 package com.smk.rolesmodelservice.api;
 
-import com.smk.rolesmodelservice.data.roles_model.Node;
-import com.smk.rolesmodelservice.data.roles_model.Privilege;
-import com.smk.rolesmodelservice.data.roles_model.Service;
-import com.smk.rolesmodelservice.data.roles_model.User;
-import com.smk.rolesmodelservice.dto.*;
-import jakarta.validation.Valid;
+import com.smk.rolesmodelservice.service.RolesModelService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-import reactor.util.function.Tuple3;
-
-import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("roles-model")
 @RequiredArgsConstructor
 public class RolesModelController {
-    private final R2dbcEntityTemplate template;
-
+    private final RolesModelService rlmService;
     // add privilege to user
     // add user flags, user situation data, user library data
 

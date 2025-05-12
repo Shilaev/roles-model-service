@@ -33,22 +33,14 @@ create table roles_model.nodes
     title             varchar(30) unique,                              -- Название узла (уникальное)
     type              varchar(30),                                     -- Тип узла
     parent_id         uuid references roles_model.nodes (id),          -- Ссылка на родительский узел
-    path              text,                                            -- Путь к узлу
-
-    flag_id           uuid references roles_model.flags (id),          -- Ссылка на флаг
-    situation_data_id uuid references roles_model.situation_data (id), -- Ссылка на ситуативные данные
-    library_data_id   uuid references roles_model.library_data (id)    -- Ссылка на библиотечные данные
+    path text                                                          -- Путь к узлу
 );
 
 -- Таблица для хранения привилегий, которые могут быть связаны с пользователями
 create table roles_model.privileges
 (
     id                uuid primary key,                                -- Уникальный идентификатор привилегии
-    title             varchar(30) unique,                              -- Название привилегии (уникальное)
-
-    flag_id           uuid references roles_model.flags (id),          -- Ссылка на флаг
-    situation_data_id uuid references roles_model.situation_data (id), -- Ссылка на ситуативные данные
-    library_data_id   uuid references roles_model.library_data (id)    -- Ссылка на библиотечные данные
+    title             varchar(30) unique                              -- Название привилегии (уникальное)
 );
 
 -- Таблица для хранения сервисов, к которым привязаны пользователи и другие сущности
@@ -56,11 +48,7 @@ create table roles_model.services
 (
     id                uuid primary key,                                -- Уникальный идентификатор сервиса
     title             varchar(30) unique,                              -- Название сервиса (уникальное)
-    description       varchar(300),                                    -- Описание сервиса
-
-    flag_id           uuid references roles_model.flags (id),          -- Ссылка на флаг
-    situation_data_id uuid references roles_model.situation_data (id), -- Ссылка на ситуативные данные
-    library_data_id   uuid references roles_model.library_data (id)    -- Ссылка на библиотечные данные
+    description       varchar(300)                                    -- Описание сервиса
 );
 
 -- Таблица для хранения базовой информации о пользователях
@@ -76,11 +64,7 @@ create table roles_model.users
 
     is_blocked        boolean,                                         -- Статус блокировки пользователя
     blocked_reason    varchar(100),                                    -- Причина блокировки пользователя
-    blocked_at        timestamp with time zone,                        -- Время блокировки пользователя
-
-    flag_id           uuid references roles_model.flags (id),          -- Ссылка на флаг
-    situation_data_id uuid references roles_model.situation_data (id), -- Ссылка на ситуативные данные
-    library_data_id   uuid references roles_model.library_data (id)    -- Ссылка на библиотечные данные
+    blocked_at        timestamp with time zone                        -- Время блокировки пользователя
 );
 
 -- Создание схемы для хранения связей между сущностями и флагами

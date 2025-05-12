@@ -24,8 +24,4 @@ public class User {
     @Column("is_blocked")      private Boolean isBlocked;
     @Column("blocked_reason")  private String blockedReason;
     @Column("blocked_at")      private ZonedDateTime blockedAt;
-
-    @Column("flag_id")           UUID flagId;
-    @Column("situation_data_id") UUID situationDataId;
-    @Column("library_data_id")   UUID libraryDataId;
 }

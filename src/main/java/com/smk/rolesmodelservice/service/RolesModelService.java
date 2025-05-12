@@ -1,9 +1,13 @@
 package com.smk.rolesmodelservice.service;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class RolesModelService {
+    private final R2dbcEntityTemplate template;
     //region service
     // Создать сервис
 

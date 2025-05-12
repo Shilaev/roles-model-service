@@ -17,8 +17,4 @@ public class Node {
     @Column("type")      private String type;
     @Column("parent_id") private UUID   parentId;
     @Column("path")      private String path;
-
-    @Column("flag_id")           UUID flagId;
-    @Column("situation_data_id") UUID situationDataId;
-    @Column("library_data_id")   UUID libraryDataId;
 }
