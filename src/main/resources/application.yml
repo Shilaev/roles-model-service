@@ -1,3 +1,6 @@
+server:
+  port: 9970
+
 spring:
   application:
     name: roles-model-service

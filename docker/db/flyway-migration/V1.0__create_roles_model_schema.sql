@@ -1,6 +1,6 @@
 create schema if not exists roles_model;
 
--- Основная таблица пользователей с обязательными данными
+-- основная таблица пользователей с обязательными данными
 create table roles_model.users
 (
     id              uuid primary key,
@@ -16,7 +16,7 @@ create table roles_model.users
     blocked_at      timestamp with time zone
 );
 
--- Таблица для хранения булевых флагов, используемых для фильтрации
+-- таблица для хранения булевых флагов, используемых для фильтрации пользователей
 create table roles_model.user_flags
 (
     flag_name      varchar(30) not null,
@@ -25,7 +25,15 @@ create table roles_model.user_flags
     foreign key (user_id) references roles_model.users (id) on delete cascade
 );
 
--- Таблица для хранения частых данных, обычно используемых в фильтрах
+-- таблица для хранения дополнительной информации о пользователях в формате jsonb
+create table roles_model.user_library_data
+(
+    library_data jsonb,
+    user_id      uuid,
+    foreign key (user_id) references roles_model.users (id) on delete cascade
+);
+
+-- таблица для хранения часто используемых данных о пользователях
 create table roles_model.user_situation_data
 (
     situation_name  varchar(30) not null,
@@ -35,10 +43,27 @@ create table roles_model.user_situation_data
     foreign key (user_id) references roles_model.users (id) on delete cascade
 );
 
--- Таблица для хранения наименее используемых данных, предназначенных только для информации
-create table roles_model.user_library_data
+-- таблица для хранения кастомных контейнеров (нод) для пользователей
+create table roles_model.nodes
 (
-    library_data jsonb,
-    user_id      uuid,
-    foreign key (user_id) references roles_model.users (id) on delete cascade
+    id        uuid primary key,
+    title     varchar(30),
+    type      varchar(200),
+    parent_id uuid,
+    path      varchar(600)
+);
+
+-- таблица для хранения привилегий, определяющих доступ пользователей
+create table roles_model.privileges
+(
+    id    uuid primary key,
+    title varchar(30)
+);
+
+-- таблица для хранения приложений, использующих roles-model-service
+create table roles_model.services
+(
+    id          uuid primary key,
+    title       varchar(30),
+    description text
 );

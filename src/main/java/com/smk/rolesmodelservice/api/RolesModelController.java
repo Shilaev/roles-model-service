@@ -21,13 +21,12 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("data")
+@RequestMapping("roles-model")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
-public class TestApi {
+public class RolesModelController {
     private final R2dbcEntityTemplate template;
 
-    // create user (inside service)
     // add privilege to user
     // add user flags, user situation data, user library data
 
@@ -117,8 +116,8 @@ public class TestApi {
         return ResponseEntity.status(HttpStatus.CREATED).body(createdUsers);
     }
 
-    @PostMapping("create-users")
-    private ResponseEntity<Flux<User>> createUsers(@Valid @RequestBody UserInsideNodeDto userInsideNodeDto) {
+    @PostMapping("create-users-inside-node")
+    private ResponseEntity<Flux<User>> createUsersInsideNode(@Valid @RequestBody UserInsideNodeDto userInsideNodeDto) {
         // Проходимся по списку userDtoList внутри userInsideNodeDto
         Flux<User> createdUsers = Flux.fromIterable(userInsideNodeDto.userDtoList())
                 .flatMap(userDto -> {
