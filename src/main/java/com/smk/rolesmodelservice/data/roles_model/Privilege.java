@@ -14,4 +14,8 @@ import java.util.UUID;
 public class Privilege {
     @Id private UUID id;
     @Column("title") private String title;
+
+    @Column("flag_id")           UUID flagId;
+    @Column("situation_data_id") UUID situationDataId;
+    @Column("library_data_id")   UUID libraryDataId;
 }

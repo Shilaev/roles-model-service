@@ -15,4 +15,8 @@ public class Service {
     @Id private UUID id;
     @Column("title")       private String title;
     @Column("description") private String description;
+
+    @Column("flag_id")           UUID flagId;
+    @Column("situation_data_id") UUID situationDataId;
+    @Column("library_data_id")   UUID libraryDataId;
 }

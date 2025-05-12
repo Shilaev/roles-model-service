@@ -1,4 +1,4 @@
-package com.smk.rolesmodelservice.data.roles_model.User;
+package com.smk.rolesmodelservice.data.roles_model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -25,7 +25,7 @@ public class User {
     @Column("blocked_reason")  private String blockedReason;
     @Column("blocked_at")      private ZonedDateTime blockedAt;
 
-    @Column("user_flag_id")           UUID userFlagId;
-    @Column("user_situation_data_id") UUID situationDataId;
-    @Column("user_library_data_id")   UUID libraryDataId;
+    @Column("flag_id")           UUID flagId;
+    @Column("situation_data_id") UUID situationDataId;
+    @Column("library_data_id")   UUID libraryDataId;
 }
