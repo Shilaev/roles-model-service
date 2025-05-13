@@ -5,8 +5,8 @@ import org.springframework.data.relational.core.mapping.Table;
 
 import java.util.UUID;
 
-@Table(name = "entities_services", schema = "roles_model_link")
-public class EntityService {
+@Table(name = "entities_namespaces", schema = "roles_model_link")
+public class EntityNamespace {
     @Column("entity_id")  private UUID entityId;
-    @Column("service_id") private UUID serviceId;
+    @Column("namespace_id") private UUID namespaceId;
 }

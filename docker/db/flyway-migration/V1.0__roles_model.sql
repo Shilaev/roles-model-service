@@ -40,15 +40,15 @@ create table roles_model.nodes
 create table roles_model.privileges
 (
     id                uuid primary key,                                -- Уникальный идентификатор привилегии
-    title             varchar(30) unique                              -- Название привилегии (уникальное)
+    title             varchar(30) unique                               -- Название привилегии (уникальное)
 );
 
 -- Таблица для хранения сервисов, к которым привязаны пользователи и другие сущности
-create table roles_model.services
+create table roles_model.namespaces
 (
     id                uuid primary key,                                -- Уникальный идентификатор сервиса
     title             varchar(30) unique,                              -- Название сервиса (уникальное)
-    description       varchar(300)                                    -- Описание сервиса
+    description       varchar(300)                                     -- Описание сервиса
 );
 
 -- Таблица для хранения базовой информации о пользователях
@@ -86,10 +86,10 @@ create table roles_model_link.entities_library_data
 );
 
 -- Таблица для связывания сущностей с сервисами
-create table roles_model_link.entities_services
+create table roles_model_link.entities_namespaces
 (
     entity_id  uuid,   -- Уникальный идентификатор сущности
-    service_id uuid    -- Уникальный идентификатор сервиса
+    namespace_id uuid    -- Уникальный идентификатор сервиса
 );
 
 -- Таблица для связывания сущностей с ситуативными данными

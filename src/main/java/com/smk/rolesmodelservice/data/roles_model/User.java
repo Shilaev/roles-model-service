@@ -1,9 +1,12 @@
 package com.smk.rolesmodelservice.data.roles_model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
+import org.springframework.data.domain.Persistable;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
@@ -12,7 +15,7 @@ import java.util.UUID;
 
 @Table(name = "users", schema = "roles_model")
 @Data @NoArgsConstructor @AllArgsConstructor
-public class User {
+public class User implements Persistable<UUID> {
     @Id private UUID id;
     @Column("username")        private String username;
     @Column("password")        private String password;
@@ -24,4 +27,24 @@ public class User {
     @Column("is_blocked")      private Boolean isBlocked;
     @Column("blocked_reason")  private String blockedReason;
     @Column("blocked_at")      private ZonedDateTime blockedAt;
+
+    @Transient @JsonIgnore
+    private boolean isNew = false;
+
+    @Override public boolean isNew() {
+        return isNew;
+    }
+
+    public User(String username, String password, Boolean isEnabled, String disabledReason, ZonedDateTime disabledAt, Boolean isBlocked, String blockedReason, ZonedDateTime blockedAt) {
+        this.isNew = true;
+        this.id = UUID.randomUUID();
+        this.username = username;
+        this.password = password;
+        this.isEnabled = isEnabled;
+        this.disabledReason = disabledReason;
+        this.disabledAt = disabledAt;
+        this.isBlocked = isBlocked;
+        this.blockedReason = blockedReason;
+        this.blockedAt = blockedAt;
+    }
 }

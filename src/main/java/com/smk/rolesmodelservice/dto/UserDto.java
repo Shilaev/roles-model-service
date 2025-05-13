@@ -19,6 +19,6 @@ public record UserDto(
         UUID userFlagId,
         UUID situationDataId,
         UUID libraryDataId,
-        UUID serviceId
+        UUID namespaceId
 ) {
 }

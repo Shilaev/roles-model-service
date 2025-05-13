@@ -1,14 +1,22 @@
 package com.smk.rolesmodelservice.api;
 
+import com.smk.rolesmodelservice.NamespaceRepository;
+import com.smk.rolesmodelservice.data.roles_model.Namespace;
+import com.smk.rolesmodelservice.dto.namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.service.RolesModelService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("roles-model")
 @RequiredArgsConstructor
 public class RolesModelController {
     private final RolesModelService rlmService;
+
     // add privilege to user
     // add user flags, user situation data, user library data
 
