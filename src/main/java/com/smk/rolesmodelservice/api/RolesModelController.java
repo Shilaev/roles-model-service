@@ -1,15 +1,8 @@
 package com.smk.rolesmodelservice.api;
 
-import com.smk.rolesmodelservice.NamespaceRepository;
-import com.smk.rolesmodelservice.data.roles_model.Namespace;
-import com.smk.rolesmodelservice.dto.namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.service.RolesModelService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Mono;
-
-import java.util.UUID;
 
 @RestController
 @RequestMapping("roles-model")

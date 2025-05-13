@@ -8,6 +8,7 @@ import com.smk.rolesmodelservice.data.roles_model_link.EntityNamespace;
 import com.smk.rolesmodelservice.dto.namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.dto.namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.namespace.UpdateNamespaceDto;
+import com.smk.rolesmodelservice.repository.NamespaceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.data.relational.core.query.Criteria;
@@ -19,55 +20,39 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 
 
 @Service
 @RequiredArgsConstructor
 public class RolesModelService {
     private final R2dbcEntityTemplate template;
-    //region namespace
+    private final NamespaceRepository namespaceRepository;
 
+    //region namespace
     public Mono<Namespace> saveNamespace(CreateNamespaceDto dto) {
-        return template.insert(Namespace.class)
-                .using(new Namespace(
-                        dto.title(),
-                        dto.description()
-                ));
+        return namespaceRepository.save(new Namespace(dto.title(), dto.description()))
+                .onErrorMap(e -> new RuntimeException("Error saving namespace", e));
     }
 
     public Flux<Namespace> saveNamespaces(List<CreateNamespaceDto> dtoList) {
-        return Flux.fromIterable(dtoList)
-                .flatMap(dto -> template.insert(Namespace.class)
-                        .using(new Namespace(
-                                dto.title(),
-                                dto.description()
-                        ))
-                );
+        List<Namespace> namespaceList = dtoList.stream()
+                .map(dto -> new Namespace(dto.title(), dto.description()))
+                .toList();
+
+        return namespaceRepository.saveAll(namespaceList)
+                .onErrorMap(e -> new RuntimeException("Error saving namespaces", e));
     }
 
     // Вычитать сервис
     //   Вывести только информацию о сущности
     //   Возможно вывести доп информацию о кол-ве нод, пользователей и так далее
     public Mono<ReadNamespaceDto> readNamespace(UUID id) {
-        return template.select(Namespace.class)
-                .matching(Query.query(Criteria.where("id").is(id))).one()
-                .map(namespace ->
-                        new ReadNamespaceDto(
-                                namespace.getId(),
-                                namespace.getTitle(),
-                                namespace.getDescription())
-                );
+        return namespaceRepository.readNamespaceById(id);
     }
 
     public Mono<ReadNamespaceDto> readNamespace(String title) {
-        return template.select(Namespace.class)
-                .matching(Query.query(Criteria.where("title").is(title))).one()
-                .map(namespace ->
-                        new ReadNamespaceDto(
-                                namespace.getId(),
-                                namespace.getTitle(),
-                                namespace.getDescription())
-                );
+        return namespaceRepository.readNamespaceByTitle(title);
     }
 
     public Mono<ReadNamespaceDto> updateNamespace(UpdateNamespaceDto updates) {
@@ -103,22 +88,6 @@ public class RolesModelService {
     //   При удалении сервиса не нужно удалять сущности, связанные с ним,
     //   я думаю просто нужно сделать его inactive, то есть добавить всем сущностям поле inactive=true
     //   чтобы исключить их из поиска, но пусть они будут в базе, мало ли что
-    public void deleteNamespace(UUID id) {
-        // Добавляем поле inactive для всех сущностей, связанных с Namespace
-//        template.select(User.class).matching(Query.query(Criteria.where("id").is(
-//                        template.select(EntityNamespace.class).matching(Query.query(Criteria.where(
-//                                "namespaceId").is(id))).one().block().getEntityId()
-//                )));
-
-//        template.select(Privilege.class);
-//        template.select(Node.class);
-
-        // Удаляем сущность Namespace из базы
-        template.delete(Namespace.class)
-                .matching(Query.query(Criteria.where("id").is(id)));
-
-
-    }
 
     //endregion namespace
 
