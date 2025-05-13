@@ -34,4 +34,11 @@ public class SituationData implements Persistable<UUID> {
         this.varcharValue = varcharValue;
         this.intValue = intValue;
     }
+
+    public SituationData(UUID id, String title, String varcharValue, int intValue) {
+        this.id = id;
+        this.title = title;
+        this.varcharValue = varcharValue;
+        this.intValue = intValue;
+    }
 }

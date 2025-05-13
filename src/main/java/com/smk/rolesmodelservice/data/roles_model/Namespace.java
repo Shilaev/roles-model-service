@@ -33,4 +33,10 @@ public class Namespace implements Persistable<UUID> {
         this.title = title;
         this.description = description;
     }
+
+    public Namespace(UUID id, String title, String description) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+    }
 }

@@ -30,4 +30,9 @@ public class Privilege implements Persistable<UUID> {
         this.id = UUID.randomUUID();
         this.title = title;
     }
+
+    public Privilege(UUID id, String title) {
+        this.id = id;
+        this.title = title;
+    }
 }

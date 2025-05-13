@@ -47,4 +47,16 @@ public class User implements Persistable<UUID> {
         this.blockedReason = blockedReason;
         this.blockedAt = blockedAt;
     }
+
+    public User(UUID id, String username, String password, Boolean isEnabled, String disabledReason, ZonedDateTime disabledAt, Boolean isBlocked, String blockedReason, ZonedDateTime blockedAt) {
+        this.id = id;
+        this.username = username;
+        this.password = password;
+        this.isEnabled = isEnabled;
+        this.disabledReason = disabledReason;
+        this.disabledAt = disabledAt;
+        this.isBlocked = isBlocked;
+        this.blockedReason = blockedReason;
+        this.blockedAt = blockedAt;
+    }
 }

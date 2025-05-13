@@ -1,31 +1,23 @@
 package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.data.roles_model.Namespace;
-import com.smk.rolesmodelservice.data.roles_model.Node;
-import com.smk.rolesmodelservice.data.roles_model.Privilege;
-import com.smk.rolesmodelservice.data.roles_model.User;
-import com.smk.rolesmodelservice.data.roles_model_link.EntityNamespace;
 import com.smk.rolesmodelservice.dto.namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.dto.namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.repository.NamespaceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
-import org.springframework.data.relational.core.query.Criteria;
-import org.springframework.data.relational.core.query.Query;
-import org.springframework.data.relational.core.query.Update;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Function;
 
 
 @Service
 @RequiredArgsConstructor
-public class RolesModelService {
+public class NamespaceService {
     private final R2dbcEntityTemplate template;
     private final NamespaceRepository namespaceRepository;
 
@@ -56,31 +48,16 @@ public class RolesModelService {
     }
 
     public Mono<ReadNamespaceDto> updateNamespace(UpdateNamespaceDto updates) {
-        return readNamespace(updates.id())
-                .flatMap(existingNamespace -> {
-                    // Проверка на существование пространства имен
-                    if (existingNamespace == null) {
-                        return Mono.error(new RuntimeException("Namespace not found"));
-                    }
-
-                    // Обновление заголовка
-                    if ((!updates.title().isBlank() && !updates.title().equals(existingNamespace.title()))
-                    ) {
-                        template.update(Namespace.class)
-                                .matching(Query.query(Criteria.where("id").is(updates.id())))
-                                .apply(Update.update("title", updates.title()));
-                    }
-
-                    // Обновление описания
-                    if ((!updates.description().isBlank() && !updates.description().equals(existingNamespace.description()))) {
-                        template.update(Namespace.class)
-                                .matching(Query.query(Criteria.where("id").is(updates.id())))
-                                .apply(Update.update("description", updates.description()));
-                    }
-
-                    // Возвращаем обновленный объект
-                    return readNamespace(updates.id());
-                });
+        return namespaceRepository.readNamespaceById(updates.id())
+                .switchIfEmpty(Mono.error(new RuntimeException("Namespace not found")))
+                .flatMap(namespace -> namespaceRepository.save(new Namespace(
+                                updates.id(),
+                                !updates.title().isBlank() && !updates.title().equals(namespace.title()) ?
+                                        updates.title() : namespace.title(),
+                                !updates.description().isBlank() && !updates.description().equals(namespace.description()) ?
+                                        updates.description() : namespace.description()
+                        ))
+                ).map(updatedNamespace -> new ReadNamespaceDto(updatedNamespace.getId(), updatedNamespace.getTitle(), updatedNamespace.getDescription()));
     }
 
 

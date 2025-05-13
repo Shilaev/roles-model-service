@@ -31,4 +31,9 @@ public class LibraryData implements Persistable<UUID> {
         this.id = UUID.randomUUID();
         this.data = data;
     }
+
+    public LibraryData(UUID id, JsonNode data) {
+        this.id = id;
+        this.data = data;
+    }
 }

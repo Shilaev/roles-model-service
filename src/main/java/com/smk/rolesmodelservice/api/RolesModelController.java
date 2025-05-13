@@ -1,6 +1,6 @@
 package com.smk.rolesmodelservice.api;
 
-import com.smk.rolesmodelservice.service.RolesModelService;
+import com.smk.rolesmodelservice.service.NamespaceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("roles-model")
 @RequiredArgsConstructor
 public class RolesModelController {
-    private final RolesModelService rlmService;
+    private final NamespaceService rlmService;
 
     // add privilege to user
     // add user flags, user situation data, user library data

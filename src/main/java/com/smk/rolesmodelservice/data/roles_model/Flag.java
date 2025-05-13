@@ -32,4 +32,10 @@ public class Flag implements Persistable<UUID> {
         this.title = title;
         this.booleanValue = booleanValue;
     }
+
+    public Flag(UUID id, String title, Boolean booleanValue) {
+        this.id = id;
+        this.title = title;
+        this.booleanValue = booleanValue;
+    }
 }
