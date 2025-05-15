@@ -32,6 +32,9 @@ dependencies {
     compileOnly 'org.projectlombok:lombok:1.18.32'
     annotationProcessor 'org.projectlombok:lombok:1.18.32'
 
+    // Для работы с yaml файлами
+    implementation 'org.yaml:snakeyaml:2.4'
+
     // Для работы с базой данных
     implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc'
     implementation 'io.r2dbc:r2dbc-postgresql:0.8.13.RELEASE'

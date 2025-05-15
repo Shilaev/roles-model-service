@@ -1,5 +1,6 @@
 package com.smk.rolesmodelservice.configuration;
 
+import com.smk.rolesmodelservice.JwtValidationFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
@@ -19,12 +20,21 @@ public class ApiGatewayConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-                .route("roles_model_api_route", r -> r.path("/api/v1/roles-model/{segment}")
-                        .filters(f -> f.rewritePath("/api/v1/roles-model/(?<segment>.*)", "/roles-model/${segment}"))
-                        .uri("http://localhost:" + port)
+//                .route("roles_model_api_route", r -> r.path("/api/v1/roles-model/{segment}")
+//                        .filters(f -> f.rewritePath("/api/v1/roles-model/(?<segment>.*)", "/roles-model/${segment}")
+//                                .filter(new JwtValidationFilter()))
+//                        .uri("http://localhost:" + port)
+//                )
+                .route("roles-model-service-client", r -> r.path("/test-api/**")
+                        .filters(f -> f.filter(new JwtValidationFilter()))
+                        .uri("http://localhost:" + 9090)
                 )
                 .build();
     }
+
+//       .route("backend", r -> r.path("/api/**")
+//            .filters(f -> f.filter(new JwtValidationFilter()))
+//            .uri("http://ui4vs-back:8080"))
 
     @Bean
     public CorsWebFilter corsWebFilter() {

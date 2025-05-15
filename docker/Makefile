@@ -7,7 +7,7 @@ endif
 start-db:
 	@echo "Starting database services..."
 	docker compose \
-		--project-name roles-model-serice \
+		--project-name roles-model-service \
 		-f docker-compose.yml \
 		up \
 		roles-model-db roles-model-flyway \
@@ -18,6 +18,22 @@ stop-db:
 	docker compose \
 		-f docker-compose.yml \
 		down \
-		roles-model-db roles-model-flyway \
+		roles-model-db roles-model-flyway
+
+start-opa:
+	@echo "Starting opa service..."
+	docker compose \
+    	--project-name roles-model-service \
+    	-f docker-compose.yml \
+    	up \
+    	open-policy-agent \
+    	-d
+
+stop-opa:
+	@echo "Stoppling and removing opa service..."
+	docker compose \
+	-f docker-compose.yml \
+	down \
+	open-policy-agent
 
 .PHONY: start-db stop-db

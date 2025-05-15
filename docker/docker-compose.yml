@@ -8,7 +8,7 @@ services:
   roles-model-db:
     env_file:
       - .env
-    container_name: ${roles_model_service_db_container_name}
+    container_name: db
     image: postgres:16
     restart: unless-stopped
     environment:
@@ -28,7 +28,7 @@ services:
       
   roles-model-flyway:
     image: flyway/flyway:11.3.1
-    container_name: roles-model-flyway-migrations
+    container_name: flyway
     depends_on:
       - roles-model-db
     networks:

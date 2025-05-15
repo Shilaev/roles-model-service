@@ -1,0 +1,17 @@
+privileges:
+  admin:
+    post:
+      - "/secured-info/**"
+      - "/test-api/**"
+    get:
+      - "/secured-info/**"
+  user:
+    post:
+      - "/unsecured-info/**"
+      - "/all-permission-data/**"
+    get:
+      - "/secured-info/**"
+      - "/all-permission-data/**"
+  sia-user:
+      get:
+        - "/sia-info/**"
