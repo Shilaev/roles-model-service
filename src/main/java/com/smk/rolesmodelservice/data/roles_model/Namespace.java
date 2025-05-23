@@ -13,8 +13,9 @@ import org.springframework.data.relational.core.mapping.Table;
 
 import java.util.UUID;
 
+
+@Data @NoArgsConstructor
 @Table(name = "namespaces", schema = "roles_model")
-@Data @NoArgsConstructor @AllArgsConstructor
 public class Namespace implements Persistable<UUID> {
     @Id private UUID id;
     @Column("title")       private String title;

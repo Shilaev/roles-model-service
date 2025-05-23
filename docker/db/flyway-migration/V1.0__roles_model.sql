@@ -70,38 +70,44 @@ create table roles_model.users
 -- Создание схемы для хранения связей между сущностями и флагами
 create schema if not exists roles_model_link;
 
--- Таблица для связывания сущностей с флагами
--- Позволяет различным сущностям иметь флаги, избегая создания множества таблиц ManyToMany
-create table roles_model_link.entities_flags
+-- У сущностей есть такие привилегии
+create table roles_model_link.privileges_entities
 (
-    entity_id uuid,  -- Уникальный идентификатор сущности
-    flag_id   uuid   -- Уникальный идентификатор флага
+    privilege_id uuid, -- Уникальный идентификатор привилегии
+    entity_id    uuid  -- Уникальный идентификатор сущности
 );
 
--- Таблица для связывания сущностей с библиотечными данными
-create table roles_model_link.entities_library_data
+-- У сущностей есть такие флаги для фильтрации
+create table roles_model_link.flags_entities
 (
-    entity_id       uuid,  -- Уникальный идентификатор сущности
-    library_data_id uuid   -- Уникальный идентификатор библиотечных данных
+    flag_id   uuid, -- Уникальный идентификатор флага
+    entity_id uuid  -- Уникальный идентификатор сущности
 );
 
--- Таблица для связывания сущностей с сервисами
-create table roles_model_link.entities_namespaces
+-- У сущностей есть такие ситуативные данные для фильтрации
+create table roles_model_link.situation_data_entities
 (
-    entity_id  uuid,   -- Уникальный идентификатор сущности
-    namespace_id uuid    -- Уникальный идентификатор сервиса
+    situation_data_id uuid, -- Уникальный идентификатор ситуативных данных
+    entity_id         uuid  -- Уникальный идентификатор сущности
 );
 
--- Таблица для связывания сущностей с ситуативными данными
-create table roles_model_link.entities_situation_data
+-- У сущностей есть такие библиотечные данные
+create table roles_model_link.library_data_entities
 (
-    entity_id         uuid,   -- Уникальный идентификатор сущности
-    situation_data_id uuid    -- Уникальный идентификатор ситуативных данных
+    library_data_id uuid, -- Уникальный идентификатор библиотечных данных
+    entity_id       uuid  -- Уникальный идентификатор сущности
 );
 
--- Таблица для связывания сущностей с пользователями
-create table roles_model_link.entities_users
+-- Пространство имен содержит внутри такие сущности
+create table roles_model_link.namespaces_entities
 (
-    entity_id uuid,  -- Уникальный идентификатор сущности
-    user_id   uuid   -- Уникальный идентификатор пользователя
+    namespace_id uuid, -- Уникальный идентификатор сервиса
+    entity_id    uuid  -- Уникальный идентификатор сущности
+);
+
+-- Нода содержит внутри такие сущности
+create table roles_model_link.nodes_entities
+(
+    node_id   uuid, -- Уникальный идентификатор пользователя
+    entity_id uuid  -- Уникальный идентификатор сущности
 );

@@ -5,8 +5,8 @@ import org.springframework.data.relational.core.mapping.Table;
 
 import java.util.UUID;
 
-@Table(name = "entities_flags", schema = "roles_model_link")
-public class EntityFlag {
-    @Column("entity_id") private UUID entityId;
+@Table(name = "flags_entities", schema = "roles_model_link")
+public class FlagToEntity {
     @Column("flag_id")   private UUID flagId;
+    @Column("entity_id") private UUID entityId;
 }

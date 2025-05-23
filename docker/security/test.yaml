@@ -1,0 +1,37 @@
+security:
+  paths:
+    - path:
+        - "/secured-info/**"
+        - "/test-api/**"
+      methods:
+        - post:
+            - authorities:
+                - admin
+                - user
+        - get:
+            - authorities:
+                - admin
+                - user
+    - path:
+        - "/unsecured-info/**"
+      methods:
+        - post:
+            - permit-all: true
+        - get:
+            - permit-all: true
+    - path:
+        - "/all-permission-data/**"
+      methods:
+        - post:
+            - authorities:
+                - user
+        - get:
+            - authorities:
+                - user
+                - admin
+    - path:
+        - "/sia-info/**"
+      methods:
+        - get:
+            - authorities:
+                - sia-user
