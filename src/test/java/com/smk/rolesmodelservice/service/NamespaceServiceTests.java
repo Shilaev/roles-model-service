@@ -1,9 +1,9 @@
-package com.smk.rolesmodelservice.repository;
+package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.data.roles_model.Namespace;
 import com.smk.rolesmodelservice.dto.namespace.CreateNamespaceDto;
-import com.smk.rolesmodelservice.service.NamespaceService;
+import com.smk.rolesmodelservice.repository.NamespaceRepository;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @DisplayName("NamespaceService")
 @Execution(ExecutionMode.CONCURRENT)
-public class NamespaceRepositoryTests {
+public class NamespaceServiceTests {
     //region setup
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:11-alpine")
             .withDatabaseName("roles-model")
