@@ -32,6 +32,9 @@ dependencies {
     compileOnly 'org.projectlombok:lombok:1.18.32'
     annotationProcessor 'org.projectlombok:lombok:1.18.32'
 
+    // Для генерации JWT
+    implementation 'com.nimbusds:nimbus-jose-jwt:9.39.1'
+
     // Для работы с yaml файлами
     implementation 'org.yaml:snakeyaml:2.4'
 

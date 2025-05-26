@@ -1,17 +1,13 @@
-privileges:
-  admin:
-    post:
-      - "/secured-info/**"
-      - "/test-api/**"
-    get:
-      - "/secured-info/**"
-  user:
-    post:
-      - "/unsecured-info/**"
-      - "/all-permission-data/**"
-    get:
-      - "/secured-info/**"
-      - "/all-permission-data/**"
-  sia-user:
-      get:
-        - "/sia-info/**"
+security:
+  privilege-mapping:
+    - path: ["/secured-info/**"]
+      methods: ["POST", "GET", "UPDATE", "DELETE"]
+      privileges: ["ADMIN"]
+
+    - path: ["/public-info/**"]
+      methods: ["GET", "POST"]
+      privileges: ["PERMIT_ALL"]
+
+    - path: ["/test-api/secured-info", "/test-api/post-info"]
+      methods: ["ALL"]
+      privileges: ["USER", "SIA-USER"]

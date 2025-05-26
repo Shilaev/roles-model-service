@@ -3,6 +3,7 @@ package com.smk.rolesmodelservice;
 import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.http.HttpCookie;
@@ -22,7 +23,7 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 
-@Component
+@Slf4j @Component
 public class JwtValidationFilter implements GatewayFilter {
     private static final AntPathMatcher pathMatcher = new AntPathMatcher();
 
@@ -33,37 +34,53 @@ public class JwtValidationFilter implements GatewayFilter {
 
         MultiValueMap<String, HttpCookie> cookies = exchange.getRequest().getCookies();
 
+
         if (cookies.containsKey("jwt"))
-            if (hasAccess(exchange.getRequest().getMethod().name(), url, List.of("admin", "sia-user")))
+            if (hasAccess(exchange.getRequest().getMethod().name(), url, List.of("admin", "sia-user"), "ui4vs"))
                 return chain.filter(exchange);
             else return sendUnauthorizedResponse(exchange, "Permission denied.");
         else return sendUnauthorizedResponse(exchange, "No jwt token. Permission denied");
     }
 
-    private boolean hasAccess(String method, String url, List<String> privileges) throws FileNotFoundException {
-        String yamlFileLocation = Paths.get("docker", "security", "ui4vs.yaml").toAbsolutePath().toString();
+    private boolean hasAccess(String method, String url, List<String> privileges, String serviceName) throws FileNotFoundException {
+        String yamlFileLocation = Paths.get("docker", "security", serviceName + ".yaml").toAbsolutePath().toString();
         InputStream inputStream = new FileInputStream(yamlFileLocation);
 
         Yaml yaml = new Yaml();
-        Map<String, Object> data = yaml.load(inputStream);
+        Map<String, Object> securityMappingYaml = yaml.load(inputStream);
 
-        for (String privilege : privileges) {
-            Map<String, Object> privilegesMap = (Map<String, Object>) data.get("privileges");
+        // Достаем все из security
+        Map<String, Object> securityMap = (Map<String, Object>) securityMappingYaml.get("security");
+        // Достаем все по ключу paths
+        List<Map<String, Object>> pathList = (List<Map<String, Object>>) securityMap.get("privilege-mapping");
 
-            if (privilegesMap.containsKey(privilege.toLowerCase())) {
-                Map<String, Object> privilegeMap = (Map<String, Object>) privilegesMap.get(privilege.toLowerCase());
+        // Проходимся по каждому пути
+        for (Map<String, Object> pathMap : pathList) {
+            List<String> paths = (List<String>) pathMap.get("path");
+            List<String> methods = (List<String>) pathMap.get("methods");
+            List<String> privilegesFromYaml = (List<String>) pathMap.get("privileges");
 
-                if (privilegeMap.containsKey(method.toLowerCase())) {
-                    List<String> methodMap = (List<String>) privilegeMap.get(method.toLowerCase());
-
-                    if (methodMap.stream().anyMatch(p -> pathMatcher.match(p.toLowerCase(), url.toLowerCase())))
-                        return true;
+            // Проверяем, соответствует ли URL одному из путей
+            for (String path : paths) {
+                if (pathMatcher.match(path.toUpperCase(), url.toUpperCase())) {
+                    // Проверяем, соответствует ли метод
+                    if (methods.contains(method.toUpperCase()) || methods.contains("ALL")) {
+                        // Если доступно всем, то сразу true
+                        if (privilegesFromYaml.contains("PERMIT_ALL")) return true;
+                        // Проверяем, есть ли у пользователя хотя бы одна из необходимых привилегий
+                        for (String privilege : privileges) {
+                            if (privilegesFromYaml.contains(privilege.toUpperCase())) {
+                                return true; // Доступ разрешен
+                            }
+                        }
+                    }
                 }
             }
         }
 
-        return false;
+        return false; // Доступ запрещен
     }
+
 
     private Mono<Void> sendUnauthorizedResponse(ServerWebExchange exchange, String message) {
         ServerHttpResponse response = exchange.getResponse();

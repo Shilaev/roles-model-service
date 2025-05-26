@@ -1,0 +1,19 @@
+{
+  "kty": "RSA",
+  "key_ops": [
+    "sign",
+    "verify",
+    "encrypt",
+    "decrypt"
+  ],
+  "alg": "RSA-OAEP-256",
+  "kid": "roles-model-service",
+  "d": "UV9k9dltpFHkrFw9QUsFAm-4CCVxlm8YoixAUJZQNYOZWHJdHDVGRsCyMXg8x_NsDyR4U3MXoBQkhT7rRzMZXnlis-Dp4Xj33L33inC0i-4ysL6FdDWeagrjdnxMflS4sBS7T7lq5-wwkPui_GkhJ4YLdZuLlSu3VN7BpUZp_ZTymwt_bsR5y8PW46lGGyzPu3lwsEeWrmVvIGwCXWPUyHgowIT99QPGa-PIGDD5vG_TDhPCARGZx_0kS81odrIWmX395VhVY9Zgx5o-LNJZQRZ4WYYPVpcFwXkxPP2mtE5L0xfZQKVKUutFl203KpE6TVLi0D2vs9rOOY3tEVohYQ",
+  "n": "vZaBTJHUIZitVq0rQKDQ7ySCEblNM7oPWxAV9YV9lQakdEVTq4dYJIo7xsJTRnO-5ahabRQTy8uC5KDfbcm1g52J5lBN7Pf1NCM9yjc7wN1Sb4im-OblbmpLWZix9xw_3AJ4TNrYvd-fk8YLha9AqwRw69BuYfAT9F6sK_CYNDMyXBF0oXBmaDHfytWRoUUNHzvG2ONo-gg9rWTrCDC32DpvbGq4eSWz1HTiU0TDbCD6xAHhb9aK1u29dna-vKipnJWJuILZYLlI2B3s3p4bCVZdfxn7eEx3LtsyZDhQhl4t7DWtwvC0UHrbNHwoX_GjAPibAkcFBsUoaiEmP4ZTow",
+  "e": "AQAB",
+  "p": "5Mu6U7up7anlrOrDDjGDPfEVHfW70_ArBo6S9-vJtEdBDnVoXdbjviij_ZlUOH6fc6v0sbKKrKlROR8qvNTcj2C-P5LiEFuM1YYt53g9DoqYIzK-RjVMpLPoP8hVSIOY8Fbw2jJlRV-WYtg9WVh0sI7q2qtVn77f-h4bcPkWwRM",
+  "q": "1CFV2-_6bs2N2yDxNxpdIru5NeGmg1-vUIgP39KL7PvybHQDRNZH71uwh9xXKlhPMfJSHb1IIPbqX2_vkSA1erwV-35jJ_pM1cYqUtt52SAfjI_GMK697aawRI-lqEv4H2ae1y6rGIREeKCDXqTUlxXcDxtkGq9JR_6lE_DCBTE",
+  "dp": "MKX8_Xbmv-kjM-xLA0aV4GLVmaQ5huwHSgKgz2RsZA_OjnN6eJGLpVBg5jhnBwgtgVvr0KjlAaeS5LFy1enw5--rJDtoJBBDVteMBS601NW1Wa6ddLI6lL7IQF-pepy4tUnXNp4GmISlpmjSSqAbV7tbxpktwKTGXRlvvkrIgs8",
+  "dq": "et9IRVou3EmSVpAxSHKr6feEo3IuKkCdYu89Cq-BP2b8l9dnIVNhXYLlsPxvPObkEJFFAVbnVbjQLzG-OXjHoW0a6o7dzoVMRjM_xri8Tokt3RRWf1JoTyTTSxNNqDtA4KdncErm7g-HPbvz_DlLrqwJyHJcPJy1vM8CPZeiOrE",
+  "qi": "fXkEaAk_t0Tzpae__xQ13PQ4gqnXdmLvrSvK4uQszXh919hCQV_O6SxkFNBqShyz0SBVOTspbEFgop6bKx6z6VWMIi_IRg3tsF7XyIQLGXW2c4hGTyNB7Im3pZ7S25NqGHc-upgyOGAcHaF1eDI7gZHAGrxmefwOf9JviPeI9Bw"
+}
