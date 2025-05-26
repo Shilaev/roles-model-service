@@ -49,8 +49,9 @@ public class TestUtils {
         }
     }
 
-    public static void truncateTable(DatabaseClient databaseClient, String schema, String table) {
-        databaseClient.sql("truncate table " + schema + "." + table).then().block();
+    public static void truncateTable(DatabaseClient databaseClient, String schema, String table, Boolean isCascade) {
+        String cascade = isCascade == true ? "cascade" : "";
+        databaseClient.sql("truncate table " + schema + "." + table + cascade).then().block();
     }
 
 }
