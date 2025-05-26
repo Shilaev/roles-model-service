@@ -1,4 +1,4 @@
-package com.smk.rolesmodelservice.service.jwt;
+package com.smk.rolesmodelservice.service;
 
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -6,7 +6,7 @@ import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.smk.rolesmodelservice.dto.JwtDto.JwtDto;
+import com.smk.rolesmodelservice.dto.JwtDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

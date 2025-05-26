@@ -1,4 +1,4 @@
-package com.smk.rolesmodelservice.dto.JwtDto;
+package com.smk.rolesmodelservice.dto;
 
 import java.time.ZonedDateTime;
 import java.util.List;
