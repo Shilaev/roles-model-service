@@ -16,7 +16,7 @@ import java.util.UUID;
 @Data @NoArgsConstructor @AllArgsConstructor
 public class Flag implements Persistable<UUID> {
     @Id private UUID id;
-    @Column("title")         private String  title;
+    @Column("title") private String title;
     @Column("boolean_value") private Boolean booleanValue;
 
     @Transient @JsonIgnore

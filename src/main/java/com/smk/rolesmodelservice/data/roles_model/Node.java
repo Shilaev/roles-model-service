@@ -16,10 +16,10 @@ import java.util.UUID;
 @Data @NoArgsConstructor @AllArgsConstructor
 public class Node implements Persistable<UUID> {
     @Id private UUID id;
-    @Column("title")     private String title;
-    @Column("type")      private String type;
-    @Column("parent_id") private UUID   parentId;
-    @Column("path")      private String path;
+    @Column("title") private String title;
+    @Column("type") private String type;
+    @Column("parent_id") private UUID parentId;
+    @Column("path") private String path;
 
     @Transient @JsonIgnore
     private boolean isNew = false;

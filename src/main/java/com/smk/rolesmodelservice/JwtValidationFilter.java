@@ -1,6 +1,7 @@
 package com.smk.rolesmodelservice;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import com.smk.rolesmodelservice.dto.JwtDto;
+import com.smk.rolesmodelservice.service.JwtMarshaller;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -22,24 +23,34 @@ import java.io.InputStream;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
-@Slf4j @Component
+@Slf4j
+@Component
+@RequiredArgsConstructor
 public class JwtValidationFilter implements GatewayFilter {
     private static final AntPathMatcher pathMatcher = new AntPathMatcher();
-
+    private final JwtMarshaller jwtMarshaller;
 
     @SneakyThrows
     @Override public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String url = exchange.getRequest().getURI().getPath();
 
         MultiValueMap<String, HttpCookie> cookies = exchange.getRequest().getCookies();
+        JwtDto deserializedJwt;
 
+        // Ищем в Cookie jwt токен
+        if (cookies.containsKey("jwt")) {
+            // Если он есть и value не пустой, то десериализуем
+            String serializedJwt = Objects.requireNonNull(cookies.getFirst("jwt"), "JWT cookie value is null").getValue();
+            deserializedJwt = jwtMarshaller.deserialize(serializedJwt);
 
-        if (cookies.containsKey("jwt"))
-            if (hasAccess(exchange.getRequest().getMethod().name(), url, List.of("admin", "sia-user"), "ui4vs"))
+            // Проверяем есть ли разрешение на доступ
+            if (hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(), deserializedJwt.serviceName()))
                 return chain.filter(exchange);
-            else return sendUnauthorizedResponse(exchange, "Permission denied.");
-        else return sendUnauthorizedResponse(exchange, "No jwt token. Permission denied");
+            else return sendForbiddenResponse(exchange, "Permission denied."); // если нет разрешения на доступ
+
+        } else return sendUnauthorizedResponse(exchange, "No jwt token. Permission denied"); // Если нет jwt токена
     }
 
     private boolean hasAccess(String method, String url, List<String> privileges, String serviceName) throws FileNotFoundException {
@@ -62,29 +73,31 @@ public class JwtValidationFilter implements GatewayFilter {
 
             // Проверяем, соответствует ли URL одному из путей
             for (String path : paths) {
-                if (pathMatcher.match(path.toUpperCase(), url.toUpperCase())) {
-                    // Проверяем, соответствует ли метод
+                // Проверяем, соответствует ли метод
+                if (pathMatcher.match(path.toUpperCase(), url.toUpperCase()))
                     if (methods.contains(method.toUpperCase()) || methods.contains("ALL")) {
-                        // Если доступно всем, то сразу true
+                        // Если PERMIT_ALL, то сразу true
                         if (privilegesFromYaml.contains("PERMIT_ALL")) return true;
                         // Проверяем, есть ли у пользователя хотя бы одна из необходимых привилегий
-                        for (String privilege : privileges) {
-                            if (privilegesFromYaml.contains(privilege.toUpperCase())) {
-                                return true; // Доступ разрешен
-                            }
-                        }
+                        for (String privilege : privileges)
+                            if (privilegesFromYaml.contains(privilege.toUpperCase())) return true; // Доступ разрешен
                     }
-                }
             }
         }
 
         return false; // Доступ запрещен
     }
 
-
+    // Просто удобный метод который возвращает ошибку типа - 401
     private Mono<Void> sendUnauthorizedResponse(ServerWebExchange exchange, String message) {
         ServerHttpResponse response = exchange.getResponse();
         response.setStatusCode(HttpStatus.UNAUTHORIZED);
+        return response.writeWith(Mono.just(response.bufferFactory().wrap(message.getBytes())));
+    }
+
+    private Mono<Void> sendForbiddenResponse(ServerWebExchange exchange, String message) {
+        ServerHttpResponse response = exchange.getResponse();
+        response.setStatusCode(HttpStatus.FORBIDDEN);
         return response.writeWith(Mono.just(response.bufferFactory().wrap(message.getBytes())));
     }
 

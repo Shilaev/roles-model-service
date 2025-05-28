@@ -16,9 +16,9 @@ import java.util.UUID;
 @Data @NoArgsConstructor @AllArgsConstructor
 public class SituationData implements Persistable<UUID> {
     @Id private UUID id;
-    @Column("title")         private String title;
+    @Column("title") private String title;
     @Column("varchar_value") private String varcharValue;
-    @Column("int_value")     private int    intValue;
+    @Column("int_value") private int intValue;
 
     @Transient @JsonIgnore
     private boolean isNew = false;

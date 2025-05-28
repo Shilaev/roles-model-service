@@ -1,14 +1,28 @@
 package com.smk.rolesmodelservice.api;
 
+import com.smk.rolesmodelservice.dto.JwtDto;
+import com.smk.rolesmodelservice.service.JwtMarshaller;
 import com.smk.rolesmodelservice.service.NamespaceService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("roles-model")
 @RequiredArgsConstructor
 public class RolesModelController {
     private final NamespaceService rlmService;
+    private final JwtMarshaller jwtMarshaller;
+
+    @PostMapping("get-jwt")
+    private ResponseEntity<Mono<String>> getJwt(@RequestBody JwtDto jwtDto) {
+        return ResponseEntity.ok(Mono.just(jwtMarshaller.serialize(jwtDto)));
+
+    }
 
     // add privilege to user
     // add user flags, user situation data, user library data

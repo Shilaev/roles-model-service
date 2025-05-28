@@ -66,8 +66,7 @@ public class NamespaceServiceTests {
     @Autowired NamespaceService namespaceService; // Тестируемый класс с методами
 
     @DisplayName("saveNamespace() [корректный запрос]")
-    @Test
-    void shouldSaveAndRetrieveNamespacesSuccessfully() {
+    @Test void shouldSaveAndRetrieveNamespacesSuccessfully() {
         // Подготовка: Создаем два DTO пространства имен с уникальными названиями и описаниями
         var namespaceOne = new CreateNamespaceDto("test", "description");
         var namespaceTwo = new CreateNamespaceDto("test2", "description");

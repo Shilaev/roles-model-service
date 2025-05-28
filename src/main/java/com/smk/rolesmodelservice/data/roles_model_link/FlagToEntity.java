@@ -7,6 +7,6 @@ import java.util.UUID;
 
 @Table(name = "flags_entities", schema = "roles_model_link")
 public class FlagToEntity {
-    @Column("flag_id")   private UUID flagId;
+    @Column("flag_id") private UUID flagId;
     @Column("entity_id") private UUID entityId;
 }

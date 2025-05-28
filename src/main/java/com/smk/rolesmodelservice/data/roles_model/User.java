@@ -17,16 +17,16 @@ import java.util.UUID;
 @Data @NoArgsConstructor @AllArgsConstructor
 public class User implements Persistable<UUID> {
     @Id private UUID id;
-    @Column("username")        private String username;
-    @Column("password")        private String password;
+    @Column("username") private String username;
+    @Column("password") private String password;
 
-    @Column("is_enabled")      private Boolean isEnabled;
+    @Column("is_enabled") private Boolean isEnabled;
     @Column("disabled_reason") private String disabledReason;
-    @Column("disabled_at")     private ZonedDateTime disabledAt;
+    @Column("disabled_at") private ZonedDateTime disabledAt;
 
-    @Column("is_blocked")      private Boolean isBlocked;
-    @Column("blocked_reason")  private String blockedReason;
-    @Column("blocked_at")      private ZonedDateTime blockedAt;
+    @Column("is_blocked") private Boolean isBlocked;
+    @Column("blocked_reason") private String blockedReason;
+    @Column("blocked_at") private ZonedDateTime blockedAt;
 
     @Transient @JsonIgnore
     private boolean isNew = false;

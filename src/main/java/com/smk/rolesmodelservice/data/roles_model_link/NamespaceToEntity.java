@@ -8,5 +8,5 @@ import java.util.UUID;
 @Table(name = "namespaces_entities", schema = "roles_model_link")
 public class NamespaceToEntity {
     @Column("namespace_id") private UUID namespaceId;
-    @Column("entity_id")    private UUID entityId;
+    @Column("entity_id") private UUID entityId;
 }

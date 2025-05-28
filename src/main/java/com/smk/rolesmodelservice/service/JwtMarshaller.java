@@ -12,7 +12,9 @@ import org.springframework.stereotype.Component;
 
 import java.text.ParseException;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -30,12 +32,12 @@ public class JwtMarshaller {
         try {
             // Набор клеймов
             JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-                    .subject(jwtDto.userId())
+                    .subject(jwtDto.userId().toString())
                     .claim("username", jwtDto.username())
                     .claim("privileges", jwtDto.privileges())
                     .claim("serviceName", jwtDto.serviceName())
-                    .issueTime(Date.from(jwtDto.createdAt().toInstant()))
-                    .expirationTime(Date.from(jwtDto.expiresAt().toInstant()))
+                    .issueTime(Date.from(jwtDto.createdAt().toInstant().truncatedTo(ChronoUnit.SECONDS)))
+                    .expirationTime(Date.from(jwtDto.expiresAt().toInstant().truncatedTo(ChronoUnit.SECONDS)))
                     .build();
 
             // Создаем подписанный JWT
@@ -71,12 +73,12 @@ public class JwtMarshaller {
 
             // Создаем и возвращаем JwtDto
             return new JwtDto(
-                    claimsSet.getSubject(), // userId
+                    UUID.fromString(claimsSet.getSubject()), // userId
                     claimsSet.getStringClaim("username"),
                     claimsSet.getStringListClaim("privileges"),
                     claimsSet.getStringClaim("serviceName"),
-                    claimsSet.getIssueTime().toInstant().atZone(ZonedDateTime.now().getZone()),
-                    claimsSet.getExpirationTime().toInstant().atZone(ZonedDateTime.now().getZone())
+                    claimsSet.getIssueTime().toInstant().atZone(ZonedDateTime.now().getZone()).truncatedTo(ChronoUnit.SECONDS),
+                    claimsSet.getExpirationTime().toInstant().atZone(ZonedDateTime.now().getZone()).truncatedTo(ChronoUnit.SECONDS)
             );
         } catch (ParseException | JOSEException e) {
             throw new RuntimeException("Error while deserializing JWT", e);
