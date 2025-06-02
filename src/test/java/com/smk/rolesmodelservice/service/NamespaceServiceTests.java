@@ -4,6 +4,7 @@ import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.data.roles_model.Namespace;
 import com.smk.rolesmodelservice.dto.namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.repository.NamespaceRepository;
+import com.smk.rolesmodelservice.service.db.NamespaceService;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;

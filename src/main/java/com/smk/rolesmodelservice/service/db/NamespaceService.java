@@ -1,4 +1,4 @@
-package com.smk.rolesmodelservice.service;
+package com.smk.rolesmodelservice.service.db;
 
 import com.smk.rolesmodelservice.data.roles_model.Namespace;
 import com.smk.rolesmodelservice.dto.namespace.CreateNamespaceDto;
@@ -14,39 +14,62 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 import java.util.UUID;
 
-
 @Service
 @RequiredArgsConstructor
 public class NamespaceService {
     private final R2dbcEntityTemplate template;
     private final NamespaceRepository namespaceRepository;
 
-    //region namespace
+    /**
+     * Создать новый Namespace.
+     *
+     * @param dto DTO с данными для создания нового Namespace.
+     * @return Mono с созданным Namespace.
+     */
     public Mono<Namespace> saveNamespace(CreateNamespaceDto dto) {
         return namespaceRepository.save(new Namespace(dto.title(), dto.description()))
                 .onErrorMap(e -> new RuntimeException("Error saving namespace", e));
     }
 
+    /**
+     * Создать несколько новых Namespace.
+     *
+     * @param dtoList Список DTO с данными для создания новых Namespace.
+     * @return Flux с созданными Namespace.
+     */
     public Flux<Namespace> saveNamespaces(List<CreateNamespaceDto> dtoList) {
-        List<Namespace> namespaceList = dtoList.stream()
-                .map(dto -> new Namespace(dto.title(), dto.description()))
-                .toList();
-
-        return namespaceRepository.saveAll(namespaceList)
+        return Flux.concat(dtoList.stream()
+                        .map(this::saveNamespace)
+                        .toList())
                 .onErrorMap(e -> new RuntimeException("Error saving namespaces", e));
     }
 
-    // Вычитать сервис
-    //   Вывести только информацию о сущности
-    //   Возможно вывести доп информацию о кол-ве нод, пользователей и так далее
+    /**
+     * Вычитать Namespace по ID.
+     *
+     * @param id ID Namespace.
+     * @return Mono с DTO Namespace.
+     */
     public Mono<ReadNamespaceDto> readNamespace(UUID id) {
         return namespaceRepository.readNamespaceById(id);
     }
 
+    /**
+     * Вычитать Namespace по заголовку.
+     *
+     * @param title Заголовок Namespace.
+     * @return Mono с DTO Namespace.
+     */
     public Mono<ReadNamespaceDto> readNamespace(String title) {
         return namespaceRepository.readNamespaceByTitle(title);
     }
 
+    /**
+     * Обновить существующий Namespace.
+     *
+     * @param updates DTO с данными для обновления Namespace.
+     * @return Mono с обновленным DTO Namespace.
+     */
     public Mono<ReadNamespaceDto> updateNamespace(UpdateNamespaceDto updates) {
         return namespaceRepository.readNamespaceById(updates.id())
                 .switchIfEmpty(Mono.error(new RuntimeException("Namespace not found")))
@@ -60,29 +83,4 @@ public class NamespaceService {
                 ).map(updatedNamespace -> new ReadNamespaceDto(updatedNamespace.getId(), updatedNamespace.getTitle(), updatedNamespace.getDescription()));
     }
 
-
-    // Удалить пространство имен
-    //   При удалении сервиса не нужно удалять сущности, связанные с ним,
-    //   я думаю просто нужно сделать его inactive, то есть добавить всем сущностям поле inactive=true
-    //   чтобы исключить их из поиска, но пусть они будут в базе, мало ли что
-
-    //endregion namespace
-
-    //region node
-    //endregion node
-
-    //region privilege
-    //endregion privilege
-
-    //region user
-    //endregion user
-
-    //region flag
-    //endregion flag
-
-    //region situation_data
-    //endregion situation_data
-
-    //region library_data
-    //endregion library_data
 }

@@ -33,7 +33,7 @@ public class ApiGatewayConfig {
 //                )
                 .route("roles-model-service-client", r -> r.path("/test-api/**")
                         .filters(f -> f.filter(jwtValidationFilter))
-                        .uri("http://localhost:" + 9090)
+                        .uri("http://localhost:9090")
                 )
                 .build();
     }

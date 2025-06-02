@@ -15,6 +15,7 @@ import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.UUID;
+import java.util.function.Function;
 
 @Component
 @RequiredArgsConstructor
@@ -75,7 +76,7 @@ public class JwtMarshaller {
             return new JwtDto(
                     UUID.fromString(claimsSet.getSubject()), // userId
                     claimsSet.getStringClaim("username"),
-                    claimsSet.getStringListClaim("privileges"),
+                    claimsSet.getStringListClaim("privileges").stream().map(UUID::fromString).toList(),
                     claimsSet.getStringClaim("serviceName"),
                     claimsSet.getIssueTime().toInstant().atZone(ZonedDateTime.now().getZone()).truncatedTo(ChronoUnit.SECONDS),
                     claimsSet.getExpirationTime().toInstant().atZone(ZonedDateTime.now().getZone()).truncatedTo(ChronoUnit.SECONDS)

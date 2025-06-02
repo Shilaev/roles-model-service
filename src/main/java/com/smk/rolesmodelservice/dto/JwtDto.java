@@ -7,7 +7,7 @@ import java.util.UUID;
 public record JwtDto(
         UUID userId,
         String username,
-        List<String> privileges,
+        List<UUID> privileges,
 
         String serviceName,
 

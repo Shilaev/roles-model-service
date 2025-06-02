@@ -24,6 +24,7 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 @Slf4j
 @Component
@@ -53,7 +54,7 @@ public class JwtValidationFilter implements GatewayFilter {
         } else return sendUnauthorizedResponse(exchange, "No jwt token. Permission denied"); // Если нет jwt токена
     }
 
-    private boolean hasAccess(String method, String url, List<String> privileges, String serviceName) throws FileNotFoundException {
+    private boolean hasAccess(String method, String url, List<UUID> privileges, String serviceName) throws FileNotFoundException {
         String yamlFileLocation = Paths.get("docker", "security", serviceName + ".yaml").toAbsolutePath().toString();
         InputStream inputStream = new FileInputStream(yamlFileLocation);
 
@@ -79,8 +80,9 @@ public class JwtValidationFilter implements GatewayFilter {
                         // Если PERMIT_ALL, то сразу true
                         if (privilegesFromYaml.contains("PERMIT_ALL")) return true;
                         // Проверяем, есть ли у пользователя хотя бы одна из необходимых привилегий
-                        for (String privilege : privileges)
-                            if (privilegesFromYaml.contains(privilege.toUpperCase())) return true; // Доступ разрешен
+                        for (UUID privilege : privileges)
+                            if (privilegesFromYaml.contains(privilege.toString().toUpperCase()))
+                                return true; // Доступ разрешен
                     }
             }
         }

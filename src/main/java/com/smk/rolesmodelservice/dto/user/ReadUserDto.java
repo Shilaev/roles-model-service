@@ -1,9 +1,10 @@
-package com.smk.rolesmodelservice.dto;
+package com.smk.rolesmodelservice.dto.user;
 
 import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.UUID;
 
-public record UserDto(
+public record ReadUserDto(
         UUID id,
         String username,
         String password,
