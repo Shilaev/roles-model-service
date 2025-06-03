@@ -1,0 +1,19 @@
+package com.smk.rolesmodelservice.repository;
+
+import com.smk.rolesmodelservice.data.roles_model.SituationData;
+import com.smk.rolesmodelservice.dto.aditional_data.ReadSituationDataDto;
+import org.springframework.data.r2dbc.repository.R2dbcRepository;
+import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+import java.util.List;
+import java.util.UUID;
+
+@Repository
+public interface SituationDataRepository extends R2dbcRepository<SituationData, UUID> {
+    Mono<ReadSituationDataDto> readSituationDataById(UUID id);
+    Flux<ReadSituationDataDto> readAllSituationDataById(List<UUID> ids);
+
+    List<UUID> id(UUID id);
+}

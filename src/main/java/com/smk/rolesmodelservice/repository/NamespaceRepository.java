@@ -4,8 +4,10 @@ import com.smk.rolesmodelservice.data.roles_model.Namespace;
 import com.smk.rolesmodelservice.dto.namespace.ReadNamespaceDto;
 import org.springframework.data.r2dbc.repository.R2dbcRepository;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
 import java.util.UUID;
 
 @Repository
@@ -13,4 +15,6 @@ public interface NamespaceRepository extends R2dbcRepository<Namespace, UUID> {
     Mono<ReadNamespaceDto> readNamespaceById(UUID id);
 
     Mono<ReadNamespaceDto> readNamespaceByTitle(String title);
+
+    Flux<ReadNamespaceDto> readNamespacesById(List<UUID> ids);
 }

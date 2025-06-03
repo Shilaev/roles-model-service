@@ -42,8 +42,8 @@ public class JwtValidationFilter implements GatewayFilter {
 
         // Ищем в Cookie jwt токен
         if (cookies.containsKey("jwt")) {
-            // Если он есть и value не пустой, то десериализуем
-            String serializedJwt = Objects.requireNonNull(cookies.getFirst("jwt"), "JWT cookie value is null").getValue();
+            // Если он есть и booleanValue не пустой, то десериализуем
+            String serializedJwt = Objects.requireNonNull(cookies.getFirst("jwt"), "JWT cookie booleanValue is null").getValue();
             deserializedJwt = jwtMarshaller.deserialize(serializedJwt);
 
             // Проверяем есть ли разрешение на доступ

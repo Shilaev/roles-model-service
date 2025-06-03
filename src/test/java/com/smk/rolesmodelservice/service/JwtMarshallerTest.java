@@ -33,7 +33,7 @@ class JwtMarshallerTest {
         JwtDto jwtDto = new JwtDto(
                 UUID.randomUUID(),
                 "jwtDto_test_username",
-                List.of("privilege1", "privilege2", "privilege3"),
+                List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()),
                 "service_name_test",
                 ZonedDateTime.now(),
                 ZonedDateTime.now().plusDays(15)
@@ -49,7 +49,7 @@ class JwtMarshallerTest {
         JwtDto jwtDto = new JwtDto(
                 UUID.randomUUID(),
                 "jwtDto_test_username",
-                List.of("privilege1", "privilege2", "privilege3"),
+                List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()),
                 "service_name_test",
                 ZonedDateTime.now().truncatedTo(ChronoUnit.SECONDS),
                 ZonedDateTime.now().plusDays(15).truncatedTo(ChronoUnit.SECONDS)

@@ -56,7 +56,7 @@ create table roles_model.users
 (
     id                uuid primary key,                                -- Уникальный идентификатор пользователя
     username          varchar(200) unique,                             -- Уникальное имя пользователя
-    password          varchar(40),                                     -- Пароль пользователя
+    password          varchar(500),                                     -- Пароль пользователя
 
     is_enabled        boolean,                                         -- Статус активности пользователя
     disabled_reason   varchar(100),                                    -- Причина отключения пользователя

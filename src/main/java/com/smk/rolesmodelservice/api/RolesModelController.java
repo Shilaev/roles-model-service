@@ -1,21 +1,15 @@
 package com.smk.rolesmodelservice.api;
 
-import com.smk.rolesmodelservice.data.roles_model.Privilege;
 import com.smk.rolesmodelservice.dto.JwtDto;
-import com.smk.rolesmodelservice.dto.user.AuthenticateUserDto;
 import com.smk.rolesmodelservice.repository.UserRepository;
 import com.smk.rolesmodelservice.service.JwtMarshaller;
-import com.smk.rolesmodelservice.service.db.NamespaceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.util.UUID;
 
 @RestController
 @RequestMapping("roles-model")
@@ -95,9 +89,9 @@ public class RolesModelController {
 //                                    userDto.isBlocked(),
 //                                    userDto.blockedReason(),
 //                                    userDto.blockedAt(),
-//                                    userDto.userFlagId(),
-//                                    userDto.situationDataId(),
-//                                    userDto.libraryDataId()
+//                                    userDto.userFlags(),
+//                                    userDto.situationData(),
+//                                    userDto.libraryData()
 //                            );
 //
 //                            // Сохраняем пользователя в базу
@@ -139,9 +133,9 @@ public class RolesModelController {
 //                                    userDto.isBlocked(),
 //                                    userDto.blockedReason(),
 //                                    userDto.blockedAt(),
-//                                    userDto.userFlagId(),
-//                                    userDto.situationDataId(),
-//                                    userDto.libraryDataId()
+//                                    userDto.userFlags(),
+//                                    userDto.situationData(),
+//                                    userDto.libraryData()
 //                            ))
 //                            .flatMap(savedUser -> {
 //                                        // Добавляем связку User-Service на основе savedUser

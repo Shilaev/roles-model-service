@@ -4,7 +4,6 @@ import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.data.roles_model.Namespace;
 import com.smk.rolesmodelservice.dto.namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.repository.NamespaceRepository;
-import com.smk.rolesmodelservice.service.db.NamespaceService;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
@@ -73,7 +72,7 @@ public class NamespaceServiceTests {
         var namespaceTwo = new CreateNamespaceDto("test2", "description");
         var expectedSize = 2; // Ожидаемое количество сохраняемых пространств имен
 
-        // Действие: Сохраняем пространства имен в репозитории
+        // Действие: Сохраняем пространства имен
         namespaceService.saveNamespace(namespaceOne).block();
         namespaceService.saveNamespace(namespaceTwo).block();
 

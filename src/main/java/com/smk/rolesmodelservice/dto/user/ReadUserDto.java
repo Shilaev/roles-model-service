@@ -17,9 +17,10 @@ public record ReadUserDto(
         String blockedReason,
         ZonedDateTime blockedAt,
 
-        UUID userFlagId,
-        UUID situationDataId,
-        UUID libraryDataId,
-        UUID namespaceId
+        List<UUID> userFlags,
+        List<UUID> situationData,
+        List<UUID> libraryData,
+        List<UUID> namespaces,
+        List<UUID> privileges
 ) {
 }

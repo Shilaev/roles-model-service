@@ -1,5 +1,6 @@
 package com.smk.rolesmodelservice.repository;
 
+import com.smk.rolesmodelservice.data.roles_model.Flag;
 import com.smk.rolesmodelservice.data.roles_model.Privilege;
 import com.smk.rolesmodelservice.data.roles_model.User;
 import com.smk.rolesmodelservice.dto.user.ReadUserDto;
