@@ -3,7 +3,7 @@ package com.smk.rolesmodelservice.service;
 import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.data.roles_model.Flag;
 import com.smk.rolesmodelservice.data.roles_model.User;
-import com.smk.rolesmodelservice.data.roles_model_link.FlagToEntity;
+import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.repository.roles_model.FlagRepository;
 import com.smk.rolesmodelservice.repository.roles_model.UserRepository;
@@ -17,6 +17,10 @@ import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+import reactor.core.publisher.Flux;
+import reactor.test.StepVerifier;
+
+import java.util.Map;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
@@ -69,9 +73,11 @@ public class FlagToEntityRepositoryTest {
     @Autowired UserRepository userRepository;
     @Autowired FlagRepository flagRepository;
     @Autowired FlagToEntityRepository flagToEntityRepository;
+    @Autowired RolesModelLinkService rolesModelLinkService;
 
     @DisplayName("readFlagToEntityByFlagIdAndEntityId()")
-    @Test void readFlagToEntityByFlagIdAndEntityIdTest() {
+    @Test
+    void readFlagToEntityByFlagIdAndEntityIdTest() {
 
         // Создать User
         User testUser = userRepository.save(new User(
@@ -92,15 +98,57 @@ public class FlagToEntityRepositoryTest {
         )).block();
 
         // Создать связку FlagToEntity
-        FlagToEntity testFlagToEntity = flagToEntityRepository.save(new FlagToEntity(
+        ReadFlagToEntityDto testFlagToEntity = rolesModelLinkService.createFlagToEntity(new CreateFlagToEntityDto(
                 testFlag.getId(),
                 testUser.getId()
         )).block();
 
+        // Проверить, что FlagToEntity находится успешно
+        ReadFlagToEntityDto flagToEntityFromDb = rolesModelLinkService.readFlagToEntityById(testFlag.getId(), testUser.getId()).block();
+        assertThat(flagToEntityFromDb).usingRecursiveComparison().isEqualTo(testFlagToEntity);
+
+        // Создать еще одного пользователя
+        User testUser2 = userRepository.save(new User(
+                "username2",
+                "password2",
+                true,
+                null,
+                null,
+                false,
+                null,
+                null
+        )).block();
+
+        // Создать еще один Flag
+        Flag testFlag2 = flagRepository.save(new Flag(
+                "title2",
+                true
+        )).block();
+
+        // Создать еще одну связку FlagToEntity
+        ReadFlagToEntityDto testFlagToEntity2 = rolesModelLinkService.createFlagToEntity(new CreateFlagToEntityDto(
+                testFlag2.getId(),
+                testUser2.getId()
+        )).block();
 
         // Проверить, что FlagToEntity находится успешно
-        ReadFlagToEntityDto flagToEntityFromDb = flagToEntityRepository.readFlagToEntityByFlagIdAndEntityId(testFlag.getId(), testUser.getId()).block();
-        assertThat(flagToEntityFromDb).usingRecursiveComparison().isEqualTo(testFlagToEntity);
+        Flux<ReadFlagToEntityDto> allFlagToEntity = rolesModelLinkService.readFlagToEntityById(Map.of(
+                testFlag.getId(), testUser.getId(),
+                testFlag2.getId(), testUser2.getId()
+        ));
+
+        // Проверка результатов
+        StepVerifier.create(allFlagToEntity)
+                .expectNextMatches(flagToEntity ->
+                        flagToEntity.flagId().equals(testFlag2.getId()) &&
+                                flagToEntity.entityId().equals(testUser2.getId())
+                )
+                .expectNextMatches(flagToEntity ->
+                        flagToEntity.flagId().equals(testFlag.getId()) &&
+                                flagToEntity.entityId().equals(testUser.getId())
+                )
+                .verifyComplete();
     }
+
 
 }

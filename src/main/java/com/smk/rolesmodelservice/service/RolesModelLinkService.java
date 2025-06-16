@@ -42,7 +42,10 @@ public class RolesModelLinkService {
 
     // create
     protected Mono<ReadFlagToEntityDto> createFlagToEntity(CreateFlagToEntityDto dto) {
-        return flagToEntityRepository.save(new FlagToEntity())
+        return flagToEntityRepository.save(new FlagToEntity(
+                        dto.flagId(),
+                        dto.entityId()
+                ))
                 .onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки флаг - сущность", e))
                 .map(savedFlagToEntity -> new ReadFlagToEntityDto(
                         savedFlagToEntity.getFlagId(),
@@ -61,8 +64,8 @@ public class RolesModelLinkService {
     }
 
     protected Flux<ReadFlagToEntityDto> readFlagToEntityById(Map<UUID, UUID> flagAndEntityMap) {
-//        return flagToEntityRepository.readFlagToEntityByMap(flagAndEntityMap);
-        return null; //todo:
+        return Flux.fromIterable(flagAndEntityMap.entrySet()).flatMap(entryMap ->
+                readFlagToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
 
     // update
