@@ -1,7 +1,9 @@
 package com.smk.rolesmodelservice.configuration.gateway;
 
 import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
+import com.smk.rolesmodelservice.exception_handling.exception.SecurityException;
 import com.smk.rolesmodelservice.service.JwtMarshallerService;
+import io.netty.handler.codec.http.Cookie;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -22,10 +24,7 @@ import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.nio.file.Paths;
 import java.time.ZonedDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 @Slf4j
 @Component
@@ -43,19 +42,22 @@ public class JwtValidationFilter implements GatewayFilter {
 
         // Ищем в Cookie jwt токен
         if (cookies.containsKey("jwt")) {
-            // Если он есть и booleanValue не пустой, то десериализуем
-            String serializedJwt = Objects.requireNonNull(cookies.getFirst("jwt"), "JWT cookie booleanValue is null").getValue();
+            String serializedJwt = Optional.ofNullable(cookies.getFirst("jwt"))
+                    .map(HttpCookie::getValue)
+                    .orElseThrow(() -> new SecurityException("Отсутствует JWT"));
+
+
             deserializedJwt = jwtMarshallerService.deserialize(serializedJwt);
 
             //  Проверяем не просрочен ли токен
             if (deserializedJwt.expiresAt().isAfter(ZonedDateTime.now()))
-                return sendForbiddenResponse(exchange, "Permission denied. JWT expired"); // Если просрочен
+                return Mono.error(new SecurityException("JWT просрочен")); // Если просрочен
             // Проверяем есть ли разрешение на доступ
             if (hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(), deserializedJwt.serviceName()))
                 return chain.filter(exchange);
-            else return sendForbiddenResponse(exchange, "Permission denied."); // если нет разрешения на доступ
+            else return Mono.error(new SecurityException("Недостаточно прав")); // если нет разрешения на доступ
 
-        } else return sendUnauthorizedResponse(exchange, "No jwt token. Permission denied"); // Если нет jwt токена
+        } else return Mono.error(new SecurityException("Отсутствует JWT")); // Если нет jwt токена
     }
 
     private boolean hasAccess(String method, String url, List<UUID> privileges, String serviceName) throws FileNotFoundException {
@@ -93,18 +95,4 @@ public class JwtValidationFilter implements GatewayFilter {
 
         return false; // Доступ запрещен
     }
-
-    // Просто удобный метод который возвращает ошибку типа - 401
-    private Mono<Void> sendUnauthorizedResponse(ServerWebExchange exchange, String message) {
-        ServerHttpResponse response = exchange.getResponse();
-        response.setStatusCode(HttpStatus.UNAUTHORIZED);
-        return response.writeWith(Mono.just(response.bufferFactory().wrap(message.getBytes())));
-    }
-
-    private Mono<Void> sendForbiddenResponse(ServerWebExchange exchange, String message) {
-        ServerHttpResponse response = exchange.getResponse();
-        response.setStatusCode(HttpStatus.FORBIDDEN);
-        return response.writeWith(Mono.just(response.bufferFactory().wrap(message.getBytes())));
-    }
-
 }

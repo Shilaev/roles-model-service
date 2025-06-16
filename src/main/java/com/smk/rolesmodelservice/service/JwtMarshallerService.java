@@ -7,6 +7,7 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
+import com.smk.rolesmodelservice.exception_handling.exception.SecurityException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -51,7 +52,7 @@ public class JwtMarshallerService {
 
             return jweObject.serialize();
         } catch (JOSEException e) {
-            throw new RuntimeException("Error while serializing JWT", e);
+            throw new SecurityException("Ошибка сериализации JWT");
         }
     }
 
@@ -66,7 +67,7 @@ public class JwtMarshallerService {
 
             // Проверка подписи
             if (!signedJWT.verify(new RSASSAVerifier(rsaKey)))
-                throw new RuntimeException("Invalid JWT signature");
+                throw new SecurityException("Неверная структура JWT");
 
             // Извлечение клеймов
             JWTClaimsSet claimsSet = signedJWT.getJWTClaimsSet();
@@ -81,7 +82,7 @@ public class JwtMarshallerService {
                     claimsSet.getExpirationTime().toInstant().atZone(ZonedDateTime.now().getZone()).truncatedTo(ChronoUnit.SECONDS)
             );
         } catch (ParseException | JOSEException e) {
-            throw new RuntimeException("Error while deserializing JWT", e);
+            throw new SecurityException("Ошибка десериализации JWT");
         }
     }
 
