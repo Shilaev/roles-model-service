@@ -7,6 +7,7 @@ import com.smk.rolesmodelservice.dto.roles_model.LibraryData.ReadLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodesDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.AuthenticateUserDto;
@@ -30,6 +31,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class RolesModelService {
+    private final NodeRepository nodeRepository;
     //region ========================= Autowired components =========================
 
     @Value("${spring.expires_jwt_after_hours}")
@@ -145,7 +147,7 @@ public class RolesModelService {
      * @param dto DTO с данными для создания пользователя.
      * @return Mono с DTO созданного пользователя.
      */
-    public Mono<ReadUserDto> createUser (CreateUserDto dto) {
+    public Mono<ReadUserDto> createUser(CreateUserDto dto) {
         return userRepository.save(new User(
                         dto.username(),
                         passwordEncoder.encode(dto.password()),
@@ -155,46 +157,51 @@ public class RolesModelService {
                         dto.isBlocked(),
                         dto.blockedReason(),
                         dto.blockedAt()
-                )).flatMap(savedUser  -> {
+                )).flatMap(savedUser -> {
                     // Получаем все связанные данные по пользователю асинхронно
                     Mono<List<UUID>> flagIds = dto.userFlags().isEmpty()
                             ? Mono.just(List.of())
                             : getFlagsByIds(dto.userFlags()).map(ReadFlagDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser .getId(),
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(),
                                     Flag.class,
                                     User.class));
 
                     Mono<List<UUID>> situationDataIds = dto.situationData().isEmpty()
                             ? Mono.just(List.of())
                             : getSituationDataByIds(dto.situationData()).map(ReadSituationDataDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser .getId(), SituationData.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), SituationData.class, User.class));
 
                     Mono<List<UUID>> libraryDataIds = dto.libraryData().isEmpty()
                             ? Mono.just(List.of())
                             : getLibraryDataById(dto.libraryData()).map(ReadLibraryDataDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser .getId(), LibraryData.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), LibraryData.class, User.class));
 
                     Mono<List<UUID>> namespaceIds = dto.namespaces().isEmpty()
                             ? Mono.just(List.of())
                             : getNamespacesByIds(dto.namespaces()).map(ReadNamespaceDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser .getId(), Namespace.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), Namespace.class, User.class));
 
                     Mono<List<UUID>> privilegeIds = dto.privileges().isEmpty()
                             ? Mono.just(List.of())
                             : getPrivilegesByIds(dto.privileges()).map(ReadPrivilegesDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser .getId(), Privilege.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), Privilege.class, User.class));
+
+                    Mono<List<UUID>> nodeIds = dto.nodes().isEmpty()
+                            ? Mono.just(List.of())
+                            : getNodesDtoById(dto.nodes()).map(ReadNodesDto::id).collectList()
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), Node.class, User.class));
 
                     return Mono.zip(flagIds, situationDataIds, libraryDataIds, namespaceIds, privilegeIds)
                             .map(tuple -> new ReadUserDto(
-                                    savedUser .getId(),
-                                    savedUser .getUsername(),
-                                    savedUser .getPassword(),
-                                    savedUser .getIsEnabled(),
-                                    savedUser .getDisabledReason(),
-                                    savedUser .getDisabledAt(),
-                                    savedUser .getIsBlocked(),
-                                    savedUser .getBlockedReason(),
-                                    savedUser .getBlockedAt(),
+                                    savedUser.getId(),
+                                    savedUser.getUsername(),
+                                    savedUser.getPassword(),
+                                    savedUser.getIsEnabled(),
+                                    savedUser.getDisabledReason(),
+                                    savedUser.getDisabledAt(),
+                                    savedUser.getIsBlocked(),
+                                    savedUser.getBlockedReason(),
+                                    savedUser.getBlockedAt(),
                                     tuple.getT1(), // flagIds
                                     tuple.getT2(), // situationDataIds
                                     tuple.getT3(), // libraryDataIds
@@ -213,7 +220,7 @@ public class RolesModelService {
      */
     public Flux<ReadUserDto> createUsers(List<CreateUserDto> dtoList) {
         return Flux.fromIterable(dtoList)
-                .flatMap(this::createUser )
+                .flatMap(this::createUser)
                 .onErrorMap(e -> new DBException("Ошибка при сохранении пользователей"));
     }
 
@@ -245,7 +252,7 @@ public class RolesModelService {
      * @param authDto DTO с данными для аутентификации.
      * @return Mono<Void> с результатом аутентификации (успех или ошибка).
      */
-    public Mono<Void> authenticateUser (AuthenticateUserDto authDto) {
+    public Mono<Void> authenticateUser(AuthenticateUserDto authDto) {
         return getUserByUsername(authDto.username())
                 .flatMap(user -> {
                     boolean passwordMatches = passwordEncoder.matches(authDto.password(), user.password());
@@ -256,8 +263,8 @@ public class RolesModelService {
                             user.id(),
                             user.username(),
                             userRepository.readPrivilegesByUserId(user.id())
-                            .map(privilege -> privilege.getId())
-                            .collectList().block(),
+                                    .map(privilege -> privilege.getId())
+                                    .collectList().block(),
                             authDto.serviceName(),
                             ZonedDateTime.now(),
                             ZonedDateTime.now().plus(expiresAfter, ChronoUnit.HOURS)
@@ -340,6 +347,32 @@ public class RolesModelService {
     public Flux<ReadLibraryDataDto> getLibraryDataById(List<UUID> ids) {
         return libraryDataRepository.readLibraryDataById(ids);
     }
+
+    //endregion
+
+    //region ========================= Node Methods =========================
+
+    /**
+     * Получить библиотечные данные по ID.
+     *
+     * @param id UUID библиотечных данных.
+     * @return Mono с DTO библиотечных данных.
+     */
+    public Mono<ReadNodesDto> getNodesDtoById(UUID id) {
+        return nodeRepository.readNodeById(id)
+                .switchIfEmpty(Mono.error(new DBException("Нода не найдена по ID: " + id)));
+    }
+
+    /**
+     * Получить библиотечные данные по списку ID.
+     *
+     * @param ids Список UUID.
+     * @return Flux с DTO библиотечных данных.
+     */
+    public Flux<ReadNodesDto> getNodesDtoById(List<UUID> ids) {
+        return nodeRepository.readNodeById(ids);
+    }
+
     //endregion
 
     //region ========================= Privileges Methods =========================
