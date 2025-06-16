@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public record AuthenticateUserDto(
         @NotBlank String username,
-        @NotBlank String password
+        @NotBlank String password,
+        @NotBlank String serviceName
 ) {
 }

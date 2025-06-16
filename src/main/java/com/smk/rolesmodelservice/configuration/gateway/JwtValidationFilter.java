@@ -21,6 +21,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.nio.file.Paths;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -46,6 +47,9 @@ public class JwtValidationFilter implements GatewayFilter {
             String serializedJwt = Objects.requireNonNull(cookies.getFirst("jwt"), "JWT cookie booleanValue is null").getValue();
             deserializedJwt = jwtMarshallerService.deserialize(serializedJwt);
 
+            //  Проверяем не просрочен ли токен
+            if (deserializedJwt.expiresAt().isAfter(ZonedDateTime.now()))
+                return sendForbiddenResponse(exchange, "Permission denied. JWT expired"); // Если просрочен
             // Проверяем есть ли разрешение на доступ
             if (hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(), deserializedJwt.serviceName()))
                 return chain.filter(exchange);

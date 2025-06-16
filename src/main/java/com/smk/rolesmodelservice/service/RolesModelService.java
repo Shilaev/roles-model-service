@@ -1,6 +1,7 @@
 package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.data.roles_model.*;
+import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.ReadLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
@@ -14,11 +15,14 @@ import com.smk.rolesmodelservice.dto.roles_model.User.ReadUserDto;
 import com.smk.rolesmodelservice.repository.roles_model.*;
 import com.smk.rolesmodelservice.repository.roles_model_link.PrivilegeToEntityRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,6 +31,8 @@ import java.util.UUID;
 public class RolesModelService {
     //region ========================= Autowired components =========================
 
+    @Value("${spring.expires_jwt_after_hours}")
+    private int expiresAfter;
     private final FlagRepository flagRepository;
     private final SituationDataRepository situationDataRepository;
     private final LibraryDataRepository libraryDataRepository;
@@ -36,6 +42,7 @@ public class RolesModelService {
     private final PasswordEncoder passwordEncoder;
     private final PrivilegeRepository privilegeRepository;
     private final PrivilegeToEntityRepository privilegeToEntityRepository;
+    private final JwtMarshallerService jwtMarshallerService;
 
     //endregion
 
@@ -137,7 +144,7 @@ public class RolesModelService {
      * @param dto DTO с данными для создания пользователя.
      * @return Mono с DTO созданного пользователя.
      */
-    public Mono<ReadUserDto> createUser (CreateUserDto dto) {
+    public Mono<ReadUserDto> createUser(CreateUserDto dto) {
         return userRepository.save(new User(
                         dto.username(),
                         passwordEncoder.encode(dto.password()),
@@ -147,46 +154,46 @@ public class RolesModelService {
                         dto.isBlocked(),
                         dto.blockedReason(),
                         dto.blockedAt()
-                )).flatMap(savedUser  -> {
+                )).flatMap(savedUser -> {
                     // Получаем все связанные данные по пользователю асинхронно
                     Mono<List<UUID>> flagIds = dto.userFlags().isEmpty()
                             ? Mono.just(List.of())
                             : getFlagsByIds(dto.userFlags()).map(ReadFlagDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser .getId(),
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(),
                                     Flag.class,
                                     User.class));
 
                     Mono<List<UUID>> situationDataIds = dto.situationData().isEmpty()
                             ? Mono.just(List.of())
                             : getSituationDataByIds(dto.situationData()).map(ReadSituationDataDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser .getId(), SituationData.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), SituationData.class, User.class));
 
                     Mono<List<UUID>> libraryDataIds = dto.libraryData().isEmpty()
                             ? Mono.just(List.of())
                             : getLibraryDataById(dto.libraryData()).map(ReadLibraryDataDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser .getId(), LibraryData.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), LibraryData.class, User.class));
 
                     Mono<List<UUID>> namespaceIds = dto.namespaces().isEmpty()
                             ? Mono.just(List.of())
                             : getNamespacesByIds(dto.namespaces()).map(ReadNamespaceDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser .getId(), Namespace.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), Namespace.class, User.class));
 
                     Mono<List<UUID>> privilegeIds = dto.privileges().isEmpty()
                             ? Mono.just(List.of())
                             : getPrivilegesByIds(dto.privileges()).map(ReadPrivilegesDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser .getId(), Privilege.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), Privilege.class, User.class));
 
                     return Mono.zip(flagIds, situationDataIds, libraryDataIds, namespaceIds, privilegeIds)
                             .map(tuple -> new ReadUserDto(
-                                    savedUser .getId(),
-                                    savedUser .getUsername(),
-                                    savedUser .getPassword(),
-                                    savedUser .getIsEnabled(),
-                                    savedUser .getDisabledReason(),
-                                    savedUser .getDisabledAt(),
-                                    savedUser .getIsBlocked(),
-                                    savedUser .getBlockedReason(),
-                                    savedUser .getBlockedAt(),
+                                    savedUser.getId(),
+                                    savedUser.getUsername(),
+                                    savedUser.getPassword(),
+                                    savedUser.getIsEnabled(),
+                                    savedUser.getDisabledReason(),
+                                    savedUser.getDisabledAt(),
+                                    savedUser.getIsBlocked(),
+                                    savedUser.getBlockedReason(),
+                                    savedUser.getBlockedAt(),
                                     tuple.getT1(), // flagIds
                                     tuple.getT2(), // situationDataIds
                                     tuple.getT3(), // libraryDataIds
@@ -205,7 +212,7 @@ public class RolesModelService {
      */
     public Flux<ReadUserDto> createUsers(List<CreateUserDto> dtoList) {
         return Flux.fromIterable(dtoList)
-                .flatMap(this::createUser )
+                .flatMap(this::createUser)
                 .onErrorMap(e -> new RuntimeException("Ошибка при сохранении пользователей", e));
     }
 
@@ -237,14 +244,23 @@ public class RolesModelService {
      * @param authDto DTO с данными для аутентификации.
      * @return Mono<Void> с результатом аутентификации (успех или ошибка).
      */
-    public Mono<Void> authenticateUser (AuthenticateUserDto authDto) {
+    public Mono<Void> authenticateUser(AuthenticateUserDto authDto) {
         return getUserByUsername(authDto.username())
                 .flatMap(user -> {
                     boolean passwordMatches = passwordEncoder.matches(authDto.password(), user.password());
                     if (!passwordMatches) {
                         return Mono.error(new RuntimeException("Неверное имя пользователя или пароль"));
                     }
-                    // TODO: Добавить логику генерации JWT или другую после успешной аутентификации
+                    String jwt = jwtMarshallerService.serialize(new JwtDto(
+                            user.id(),
+                            user.username(),
+                            userRepository.readPrivilegesByUserId(user.id())
+                                    .map(privilege -> privilege.getId())
+                                    .collectList().block(),
+                            authDto.serviceName(),
+                            ZonedDateTime.now(),
+                            ZonedDateTime.now().plus(expiresAfter, ChronoUnit.HOURS)
+                    ));
                     return Mono.empty();
                 });
     }
