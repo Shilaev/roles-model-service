@@ -1,11 +1,15 @@
 package com.smk.rolesmodelservice.data.roles_model_link;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
 import java.util.UUID;
 
 @Table(name = "namespaces_entities", schema = "roles_model_link")
+@Data @NoArgsConstructor @AllArgsConstructor
 public class NamespaceToEntity {
     @Column("namespace_id") private UUID namespaceId;
     @Column("entity_id") private UUID entityId;

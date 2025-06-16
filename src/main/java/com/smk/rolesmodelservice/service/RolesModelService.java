@@ -12,6 +12,7 @@ import com.smk.rolesmodelservice.dto.roles_model.User.AuthenticateUserDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.CreateUserDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.ReadUserDto;
 import com.smk.rolesmodelservice.repository.roles_model.*;
+import com.smk.rolesmodelservice.repository.roles_model_link.PrivilegeToEntityRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,7 @@ public class RolesModelService {
     private final RolesModelLinkService rolesModelLinkService;
     private final PasswordEncoder passwordEncoder;
     private final PrivilegeRepository privilegeRepository;
+    private final PrivilegeToEntityRepository privilegeToEntityRepository;
 
     //endregion
 
@@ -150,29 +152,29 @@ public class RolesModelService {
                     Mono<List<UUID>> flagIds = dto.userFlags().isEmpty()
                             ? Mono.just(List.of())
                             : getFlagsByIds(dto.userFlags()).map(ReadFlagDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, List.of(savedUser.getId()),
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(),
                                     Flag.class,
                                     User.class));
 
                     Mono<List<UUID>> situationDataIds = dto.situationData().isEmpty()
                             ? Mono.just(List.of())
                             : getSituationDataByIds(dto.situationData()).map(ReadSituationDataDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, List.of(savedUser.getId()), SituationData.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), SituationData.class, User.class));
 
                     Mono<List<UUID>> libraryDataIds = dto.libraryData().isEmpty()
                             ? Mono.just(List.of())
                             : getLibraryDataById(dto.libraryData()).map(ReadLibraryDataDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, List.of(savedUser.getId()), LibraryData.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), LibraryData.class, User.class));
 
                     Mono<List<UUID>> namespaceIds = dto.namespaces().isEmpty()
                             ? Mono.just(List.of())
                             : getNamespacesByIds(dto.namespaces()).map(ReadNamespaceDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, List.of(savedUser.getId()), Namespace.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), Namespace.class, User.class));
 
                     Mono<List<UUID>> privilegeIds = dto.privileges().isEmpty()
                             ? Mono.just(List.of())
-                            : пуеPrivilegesByIds(dto.privileges()).map(ReadPrivilegesDto::id).collectList()
-                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, List.of(savedUser.getId()), Privilege.class, User.class));
+                            : getPrivilegesByIds(dto.privileges()).map(ReadPrivilegesDto::id).collectList()
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), Privilege.class, User.class));
 
                     return Mono.zip(flagIds, situationDataIds, libraryDataIds, namespaceIds, privilegeIds)
                             .map(tuple -> new ReadUserDto(
@@ -331,7 +333,7 @@ public class RolesModelService {
      * @param ids Список UUID.
      * @return Flux с DTO привилегий.
      */
-    public Flux<ReadPrivilegesDto> пуеPrivilegesByIds(List<UUID> ids) {
+    public Flux<ReadPrivilegesDto> getPrivilegesByIds(List<UUID> ids) {
         return privilegeRepository.readPrivilegesById(ids);
     }
 

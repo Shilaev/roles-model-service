@@ -1,4 +1,9 @@
 package com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity;
 
-public record CreateNodeToEntityDto() {
+import java.util.UUID;
+
+public record CreateNodeToEntityDto(
+        UUID nodeId,
+        UUID entityId
+) {
 }

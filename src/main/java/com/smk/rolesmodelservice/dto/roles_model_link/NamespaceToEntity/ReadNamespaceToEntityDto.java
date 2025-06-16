@@ -1,4 +1,9 @@
 package com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity;
 
-public record ReadNamespaceToEntityDto() {
+import java.util.UUID;
+
+public record ReadNamespaceToEntityDto(
+        UUID namespaceId,
+        UUID entityId
+) {
 }

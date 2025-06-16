@@ -1,4 +1,9 @@
 package com.smk.rolesmodelservice.dto.roles_model_link.SituationDataToEntity;
 
-public record ReadSituationDataToEntityDto() {
+import java.util.UUID;
+
+public record ReadSituationDataToEntityDto(
+        UUID situationDataId,
+        UUID entityId
+) {
 }

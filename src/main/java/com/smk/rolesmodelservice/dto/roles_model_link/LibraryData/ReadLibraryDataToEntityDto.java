@@ -1,4 +1,9 @@
 package com.smk.rolesmodelservice.dto.roles_model_link.LibraryData;
 
-public record ReadLibraryDataToEntityDto() {
+import java.util.UUID;
+
+public record ReadLibraryDataToEntityDto(
+        UUID libraryDataId,
+        UUID entityId
+) {
 }

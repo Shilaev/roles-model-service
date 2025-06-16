@@ -1,7 +1,7 @@
 package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.data.roles_model.*;
-import com.smk.rolesmodelservice.data.roles_model_link.FlagToEntity;
+import com.smk.rolesmodelservice.data.roles_model_link.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.CreateLibraryDataToEntityDto;
@@ -40,7 +40,12 @@ public class RolesModelLinkService {
 
     //region ========================= FlagToEntity Methods =========================
 
-    // create
+    /**
+     * Создает связь между флагом и сущностью.
+     *
+     * @param dto Данные для создания связи.
+     * @return Mono с DTO созданной связи.
+     */
     protected Mono<ReadFlagToEntityDto> createFlagToEntity(CreateFlagToEntityDto dto) {
         return flagToEntityRepository.save(new FlagToEntity(
                         dto.flagId(),
@@ -52,17 +57,35 @@ public class RolesModelLinkService {
                         savedFlagToEntity.getEntityId()));
     }
 
+    /**
+     * Создает несколько связей между флагами и сущностями.
+     *
+     * @param dtos Список данных для создания связей.
+     * @return Flux с DTO созданных связей.
+     */
     protected Flux<ReadFlagToEntityDto> createFlagToEntity(List<CreateFlagToEntityDto> dtos) {
         return Flux.fromIterable(dtos)
                 .flatMap(this::createFlagToEntity)
                 .onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки флаг - сущность", e));
     }
 
-    // read
+    /**
+     * Читает связь между флагом и сущностью по их идентификаторам.
+     *
+     * @param flagId Идентификатор флага.
+     * @param entityId Идентификатор сущности.
+     * @return Mono с DTO найденной связи.
+     */
     protected Mono<ReadFlagToEntityDto> readFlagToEntityById(UUID flagId, UUID entityId) {
         return flagToEntityRepository.readFlagToEntityByFlagIdAndEntityId(flagId, entityId);
     }
 
+    /**
+     * Читает связи между флагами и сущностями по их идентификаторам.
+     *
+     * @param flagAndEntityMap Карта идентификаторов флагов и сущностей.
+     * @return Flux с DTO найденных связей.
+     */
     protected Flux<ReadFlagToEntityDto> readFlagToEntityById(Map<UUID, UUID> flagAndEntityMap) {
         return Flux.fromIterable(flagAndEntityMap.entrySet()).flatMap(entryMap ->
                 readFlagToEntityById(entryMap.getKey(), entryMap.getValue()));
@@ -75,22 +98,55 @@ public class RolesModelLinkService {
 
     //region ========================= LibraryDataToEntity Methods =========================
 
-    // create
+    /**
+     * Создает связь между библиотечными данными и сущностью.
+     *
+     * @param dto Данные для создания связи.
+     * @return Mono с DTO созданной связи.
+     */
     protected Mono<ReadLibraryDataToEntityDto> createLibraryDataToEntity(CreateLibraryDataToEntityDto dto) {
-        return Mono.just(new ReadLibraryDataToEntityDto()); //todo
+        return libraryDataToEntityRepository.save(new LibraryDataToEntity(
+                        dto.libraryDataId(),
+                        dto.entityId()
+                ))
+                .onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки библиотечные данные - сущность", e))
+                .map(savedLibraryDataToEntity -> new ReadLibraryDataToEntityDto(
+                        savedLibraryDataToEntity.getLibraryDataId(),
+                        savedLibraryDataToEntity.getEntityId()));
     }
 
+    /**
+     * Создает несколько связей между библиотечными данными и сущностями.
+     *
+     * @param dtos Список данных для создания связей.
+     * @return Flux с DTO созданных связей.
+     */
     protected Flux<ReadLibraryDataToEntityDto> createLibraryDataToEntity(List<CreateLibraryDataToEntityDto> dtos) {
-        return Flux.just(new ReadLibraryDataToEntityDto()); //todo
+        return Flux.fromIterable(dtos)
+                .flatMap(this::createLibraryDataToEntity)
+                .onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки флаг - сущность", e));
     }
 
-    // read
-    protected Mono<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(UUID id) {
-        return Mono.just(new ReadLibraryDataToEntityDto()); //todo
+    /**
+     * Читает связь между библиотечными данными и сущностью по их идентификаторам.
+     *
+     * @param libraryId Идентификатор библиотечных данных.
+     * @param entityId Идентификатор сущности.
+     * @return Mono с DTO найденной связи.
+     */
+    protected Mono<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(UUID libraryId, UUID entityId) {
+        return libraryDataToEntityRepository.readLibraryDataToEntityByLibraryDataIdAndEntityId(libraryId, entityId);
     }
 
-    protected Flux<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(List<UUID> ids) {
-        return Flux.just(new ReadLibraryDataToEntityDto()); //todo
+    /**
+     * Читает связи между библиотечными данными и сущностями по их идентификаторам.
+     *
+     * @param libraryAndEntityMap Карта идентификаторов библиотечных данных и сущностей.
+     * @return Flux с DTO найденных связей.
+     */
+    protected Flux<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(Map<UUID, UUID> libraryAndEntityMap) {
+        return Flux.fromIterable(libraryAndEntityMap.entrySet()).flatMap(entryMap ->
+                readLibraryDataToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
 
     // update
@@ -100,22 +156,54 @@ public class RolesModelLinkService {
 
     //region ========================= NamespaceToEntity Methods =========================
 
-    // create
+    /**
+     * Создает связь между пространством имен и сущностью.
+     *
+     * @param dto Данные для создания связи.
+     * @return Mono с DTO созданной связи.
+     */
     protected Mono<ReadNamespaceToEntityDto> createNamespaceToEntity(CreateNamespaceToEntityDto dto) {
-        return Mono.just(new ReadNamespaceToEntityDto()); //todo
+        return namespaceToEntityRepository.save(new NamespaceToEntity(
+                        dto.namespaceId(),
+                        dto.entityId()
+                )).onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки библиотечные данные - сущность", e))
+                .map(savedNamespaceToEntity -> new ReadNamespaceToEntityDto(
+                        savedNamespaceToEntity.getNamespaceId(),
+                        savedNamespaceToEntity.getEntityId()));
     }
 
+    /**
+     * Создает несколько связей между пространствами имен и сущностями.
+     *
+     * @param dtos Список данных для создания связей.
+     * @return Flux с DTO созданных связей.
+     */
     protected Flux<ReadNamespaceToEntityDto> createNamespaceToEntity(List<CreateNamespaceToEntityDto> dtos) {
-        return Flux.just(new ReadNamespaceToEntityDto()); //todo
+        return Flux.fromIterable(dtos)
+                .flatMap(this::createNamespaceToEntity)
+                .onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки флаг - сущность", e));
     }
 
-    // read
-    protected Mono<ReadNamespaceToEntityDto> readNamespaceToEntityById(UUID id) {
-        return Mono.just(new ReadNamespaceToEntityDto()); //todo
+    /**
+     * Читает связь между пространством имен и сущностью по их идентификаторам.
+     *
+     * @param namespaceId Идентификатор пространства имен.
+     * @param entityId Идентификатор сущности.
+     * @return Mono с DTO найденной связи.
+     */
+    protected Mono<ReadNamespaceToEntityDto> readNamespaceToEntityById(UUID namespaceId, UUID entityId) {
+        return namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(namespaceId, entityId);
     }
 
-    protected Flux<ReadNamespaceToEntityDto> readNamespaceToEntityById(List<UUID> ids) {
-        return Flux.just(new ReadNamespaceToEntityDto()); //todo
+    /**
+     * Читает связи между пространствами имен и сущностями по их идентификаторам.
+     *
+     * @param namespaceAndEntityMap Карта идентификаторов пространств имен и сущностей.
+     * @return Flux с DTO найденных связей.
+     */
+    protected Flux<ReadNamespaceToEntityDto> readNamespaceToEntityById(Map<UUID, UUID> namespaceAndEntityMap) {
+        return Flux.fromIterable(namespaceAndEntityMap.entrySet()).flatMap(entryMap ->
+                readNamespaceToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
 
     // update
@@ -125,22 +213,54 @@ public class RolesModelLinkService {
 
     //region ========================= NodeToEntity Methods =========================
 
-    // create
+    /**
+     * Создает связь между узлом и сущностью.
+     *
+     * @param dto Данные для создания связи.
+     * @return Mono с DTO созданной связи.
+     */
     protected Mono<ReadNodeToEntityDto> createNodeToEntity(CreateNodeToEntityDto dto) {
-        return Mono.just(new ReadNodeToEntityDto()); //todo
+        return nodeToEntityRepository.save(new NodeToEntity(
+                        dto.nodeId(),
+                        dto.entityId()
+                )).onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки библиотечные данные - сущность", e))
+                .map(savedNodeToEntity -> new ReadNodeToEntityDto(
+                        savedNodeToEntity.getNodeId(),
+                        savedNodeToEntity.getEntityId()));
     }
 
+    /**
+     * Создает несколько связей между узлами и сущностями.
+     *
+     * @param dtos Список данных для создания связей.
+     * @return Flux с DTO созданных связей.
+     */
     protected Flux<ReadNodeToEntityDto> createNodeToEntity(List<CreateNodeToEntityDto> dtos) {
-        return Flux.just(new ReadNodeToEntityDto()); //todo
+        return Flux.fromIterable(dtos)
+                .flatMap(this::createNodeToEntity)
+                .onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки флаг - сущность", e));
     }
 
-    // read
-    protected Mono<ReadNodeToEntityDto> readNodeToEntityById(UUID id) {
-        return Mono.just(new ReadNodeToEntityDto()); //todo
+    /**
+     * Читает связь между узлом и сущностью по их идентификаторам.
+     *
+     * @param nodeId Идентификатор узла.
+     * @param entityId Идентификатор сущности.
+     * @return Mono с DTO найденной связи.
+     */
+    protected Mono<ReadNodeToEntityDto> readNodeToEntityById(UUID nodeId, UUID entityId) {
+        return nodeToEntityRepository.readNodeToEntitiesByNodeIdAndEntityId(nodeId, entityId);
     }
 
-    protected Flux<ReadNodeToEntityDto> readNodeToEntityById(List<UUID> ids) {
-        return Flux.just(new ReadNodeToEntityDto()); //todo
+    /**
+     * Читает связи между узлами и сущностями по их идентификаторам.
+     *
+     * @param nodeAndEntityMap Карта идентификаторов узлов и сущностей.
+     * @return Flux с DTO найденных связей.
+     */
+    protected Flux<ReadNodeToEntityDto> readNodeToEntityById(Map<UUID, UUID> nodeAndEntityMap) {
+        return Flux.fromIterable(nodeAndEntityMap.entrySet()).flatMap(entryMap ->
+                readNodeToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
 
     // update
@@ -150,22 +270,54 @@ public class RolesModelLinkService {
 
     //region ========================= PrivilegeToEntity Methods =========================
 
-    // create
+    /**
+     * Создает связь между привилегией и сущностью.
+     *
+     * @param dto Данные для создания связи.
+     * @return Mono с DTO созданной связи.
+     */
     protected Mono<ReadPrivilegeToEntityDto> createPrivilegeToEntity(CreatePrivilegeToEntityDto dto) {
-        return Mono.just(new ReadPrivilegeToEntityDto()); //todo
+        return privilegeToEntityRepository.save(new PrivilegeToEntity(
+                        dto.privilegeId(),
+                        dto.entityId()
+                )).onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки библиотечные данные - сущность", e))
+                .map(savedPrivilegeToEntity -> new ReadPrivilegeToEntityDto(
+                        savedPrivilegeToEntity.getPrivilegeId(),
+                        savedPrivilegeToEntity.getEntityId()));
     }
 
+    /**
+     * Создает несколько связей между привилегиями и сущностями.
+     *
+     * @param dtos Список данных для создания связей.
+     * @return Flux с DTO созданных связей.
+     */
     protected Flux<ReadPrivilegeToEntityDto> createPrivilegeToEntity(List<CreatePrivilegeToEntityDto> dtos) {
-        return Flux.just(new ReadPrivilegeToEntityDto()); //todo
+        return Flux.fromIterable(dtos)
+                .flatMap(this::createPrivilegeToEntity)
+                .onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки флаг - сущность", e));
     }
 
-    // read
-    protected Mono<ReadPrivilegeToEntityDto> readPrivilegeToEntityById(UUID id) {
-        return Mono.just(new ReadPrivilegeToEntityDto()); //todo
+    /**
+     * Читает связь между привилегией и сущностью по их идентификаторам.
+     *
+     * @param privilegeId Идентификатор привилегии.
+     * @param entityId Идентификатор сущности.
+     * @return Mono с DTO найденной связи.
+     */
+    protected Mono<ReadPrivilegeToEntityDto> readPrivilegeToEntityById(UUID privilegeId, UUID entityId) {
+        return privilegeToEntityRepository.readPrivilegeToEntityByPrivilegeIdAndEntityId(privilegeId, entityId);
     }
 
-    protected Flux<ReadPrivilegeToEntityDto> readPrivilegeToEntityById(List<UUID> ids) {
-        return Flux.just(new ReadPrivilegeToEntityDto()); //todo
+    /**
+     * Читает связи между привилегиями и сущностями по их идентификаторам.
+     *
+     * @param privilegeAndEntityMap Карта идентификаторов привилегий и сущностей.
+     * @return Flux с DTO найденных связей.
+     */
+    protected Flux<ReadPrivilegeToEntityDto> readPrivilegeToEntityById(Map<UUID, UUID> privilegeAndEntityMap) {
+        return Flux.fromIterable(privilegeAndEntityMap.entrySet()).flatMap(entryMap ->
+                readPrivilegeToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
 
     // update
@@ -175,22 +327,55 @@ public class RolesModelLinkService {
 
     //region ========================= SituationDataToEntity Methods =========================
 
-    // create
+    /**
+     * Создает связь между данными ситуации и сущностью.
+     *
+     * @param dto Данные для создания связи.
+     * @return Mono с DTO созданной связи.
+     */
     protected Mono<ReadSituationDataToEntityDto> createSituationDataToEntity(CreateSituationDataToEntityDto dto) {
-        return Mono.just(new ReadSituationDataToEntityDto()); //todo
+        return situationDataToEntityRepository.save(new SituationDataToEntity(
+                        dto.situationDataId(),
+                        dto.entityId()
+                ))
+                .onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки библиотечные данные - сущность", e))
+                .map(savedSituationDataToEntity -> new ReadSituationDataToEntityDto(
+                        savedSituationDataToEntity.getSituationDataId(),
+                        savedSituationDataToEntity.getEntityId()));
     }
 
+    /**
+     * Создает несколько связей между данными ситуации и сущностями.
+     *
+     * @param dtos Список данных для создания связей.
+     * @return Flux с DTO созданных связей.
+     */
     protected Flux<ReadSituationDataToEntityDto> createSituationDataToEntity(List<CreateSituationDataToEntityDto> dtos) {
-        return Flux.just(new ReadSituationDataToEntityDto()); //todo
+        return Flux.fromIterable(dtos)
+                .flatMap(this::createSituationDataToEntity)
+                .onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки флаг - сущность", e));
     }
 
-    // read
-    protected Mono<ReadSituationDataToEntityDto> readSituationDataToEntityById(UUID id) {
-        return Mono.just(new ReadSituationDataToEntityDto()); //todo
+    /**
+     * Читает связь между данными ситуации и сущностью по их идентификаторам.
+     *
+     * @param situationId Идентификатор данных ситуации.
+     * @param entityId Идентификатор сущности.
+     * @return Mono с DTO найденной связи.
+     */
+    protected Mono<ReadSituationDataToEntityDto> readSituationDataToEntityById(UUID situationId, UUID entityId) {
+        return situationDataToEntityRepository.readSituationDataToEntityBySituationDataIdAndEntityId(situationId, entityId);
     }
 
-    protected Flux<ReadSituationDataToEntityDto> readSituationDataToEntityById(List<UUID> ids) {
-        return Flux.just(new ReadSituationDataToEntityDto()); //todo
+    /**
+     * Читает связи между данными ситуации и сущностями по их идентификаторам.
+     *
+     * @param situationDataToEntityMap Карта идентификаторов данных ситуации и сущностей.
+     * @return Flux с DTO найденных связей.
+     */
+    protected Flux<ReadSituationDataToEntityDto> readSituationDataToEntityById(Map<UUID, UUID> situationDataToEntityMap) {
+        return Flux.fromIterable(situationDataToEntityMap.entrySet()).flatMap(entryMap ->
+                readSituationDataToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
 
     // update
@@ -200,20 +385,34 @@ public class RolesModelLinkService {
 
     //region ========================= Utilities Methods =========================
 
-    protected <T> Object addManyToManyLink(List<UUID> objectId, List<UUID> entityId,
-                                           Object objectClass, Object entityClass) {
+    /**
+     * Добавляет связи многие-ко-многим между объектами и сущностью.
+     *
+     * @param objectIds Список идентификаторов объектов.
+     * @param entityId Идентификатор сущности.
+     * @param objectClass Класс объектов.
+     * @param entityClass Класс сущности.
+     * @return Результат создания связей.
+     */
+    protected <T> Object addManyToManyLink(List<UUID> objectIds, UUID entityId, Object objectClass, Object entityClass) {
         if (objectClass instanceof Flag) {
-            return new ReadFlagToEntityDto(null, null); //todo
+            var list = objectIds.stream().map(objId -> new CreateFlagToEntityDto(objId, entityId)).toList();
+            return createFlagToEntity(list);
         } else if (objectClass instanceof LibraryData) {
-            return new ReadLibraryDataToEntityDto(); //todo
+            var list = objectIds.stream().map(objId -> new CreateLibraryDataToEntityDto(objId, entityId)).toList();
+            return createLibraryDataToEntity(list);
         } else if (objectClass instanceof Namespace) {
-            return new ReadNamespaceToEntityDto(); //todo
+            var list = objectIds.stream().map(objId -> new CreateNamespaceToEntityDto(objId, entityId)).toList();
+            return createNamespaceToEntity(list);
         } else if (objectClass instanceof Node) {
-            return new ReadNodeToEntityDto(); //todo
+            var list = objectIds.stream().map(objId -> new CreateNodeToEntityDto(objId, entityId)).toList();
+            return createNodeToEntity(list);
         } else if (objectClass instanceof Privilege) {
-            return new ReadPrivilegeToEntityDto(); //todo
+            var list = objectIds.stream().map(objId -> new CreatePrivilegeToEntityDto(objId, entityId)).toList();
+            return createPrivilegeToEntity(list);
         } else if (objectClass instanceof SituationData) {
-            return new ReadSituationDataToEntityDto(); //todo
+            var list = objectIds.stream().map(objId -> new CreateSituationDataToEntityDto(objId, entityId)).toList();
+            return createSituationDataToEntity(list);
         }
         return null;
     }

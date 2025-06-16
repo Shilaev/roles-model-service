@@ -1,4 +1,9 @@
 package com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity;
 
-public record CreatePrivilegeToEntityDto() {
+import java.util.UUID;
+
+public record CreatePrivilegeToEntityDto(
+        UUID privilegeId,
+        UUID entityId
+) {
 }
