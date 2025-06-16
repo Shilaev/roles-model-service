@@ -18,11 +18,6 @@ public class RolesModelController {
     private final JwtMarshallerService jwtMarshallerService;
     private final UserRepository userRepository;
 
-    // Создать неймспейс
-    // Создать пользователя внутри неймспейса
-    // Создать ноду
-    // Создать пользователя в ноде
-
     // add privilege to user
     // add user flags, user situation data, user library data
 
