@@ -21,7 +21,10 @@ import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.nio.file.Paths;
 import java.time.ZonedDateTime;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 @Slf4j
 @Component
@@ -50,46 +53,48 @@ public class JwtValidationFilter implements GatewayFilter {
             if (deserializedJwt.expiresAt().isAfter(ZonedDateTime.now()))
                 return Mono.error(new SecurityException("JWT просрочен")); // Если просрочен
             // Проверяем есть ли разрешение на доступ
-            if (hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(), deserializedJwt.namespaceName()))
+            if (hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(), deserializedJwt.namespaceNames()))
                 return chain.filter(exchange);
             else return Mono.error(new SecurityException("Недостаточно прав")); // если нет разрешения на доступ
 
         } else return Mono.error(new SecurityException("Отсутствует JWT")); // Если нет jwt токена
     }
 
-    private boolean hasAccess(String method, String url, List<UUID> privileges, String namespaceName) throws FileNotFoundException {
-        String yamlFileLocation = Paths.get("docker", "security", namespaceName + ".yaml").toAbsolutePath().toString();
-        InputStream inputStream = new FileInputStream(yamlFileLocation);
+    private boolean hasAccess(String method, String url, List<UUID> privileges, List<String> namespaceNames) throws FileNotFoundException {
+        for (String namespace : namespaceNames) {
+            String yamlFileLocation = Paths.get("docker", "security", namespace + ".yaml").toAbsolutePath().toString();
+            InputStream inputStream = new FileInputStream(yamlFileLocation);
 
-        Yaml yaml = new Yaml();
-        Map<String, Object> securityMappingYaml = yaml.load(inputStream);
+            Yaml yaml = new Yaml();
+            Map<String, Object> securityMappingYaml = yaml.load(inputStream);
 
-        // Достаем все из security
-        Map<String, Object> securityMap = (Map<String, Object>) securityMappingYaml.get("security");
-        // Достаем все по ключу paths
-        List<Map<String, Object>> pathList = (List<Map<String, Object>>) securityMap.get("privilege-mapping");
+            // Достаем все из security
+            Map<String, Object> securityMap = (Map<String, Object>) securityMappingYaml.get("security");
+            // Достаем все по ключу paths
+            List<Map<String, Object>> pathList = (List<Map<String, Object>>) securityMap.get("privilege-mapping");
 
-        // Проходимся по каждому пути
-        for (Map<String, Object> pathMap : pathList) {
-            List<String> paths = (List<String>) pathMap.get("path");
-            List<String> methods = (List<String>) pathMap.get("methods");
-            List<String> privilegesFromYaml = (List<String>) pathMap.get("privileges");
+            // Проходимся по каждому пути
+            for (Map<String, Object> pathMap : pathList) {
+                List<String> paths = (List<String>) pathMap.get("path");
+                List<String> methods = (List<String>) pathMap.get("methods");
+                List<String> privilegesFromYaml = (List<String>) pathMap.get("privileges");
 
-            // Проверяем, соответствует ли URL одному из путей
-            for (String path : paths) {
-                // Проверяем, соответствует ли метод
-                if (pathMatcher.match(path.toUpperCase(), url.toUpperCase()))
-                    if (methods.contains(method.toUpperCase()) || methods.contains("ALL")) {
-                        // Если PERMIT_ALL, то сразу true
-                        if (privilegesFromYaml.contains("PERMIT_ALL")) return true;
-                        // Проверяем, есть ли у пользователя хотя бы одна из необходимых привилегий
-                        for (UUID privilege : privileges)
-                            if (privilegesFromYaml.contains(privilege.toString().toUpperCase()))
-                                return true; // Доступ разрешен
-                    }
+                // Проверяем, соответствует ли URL одному из путей
+                for (String path : paths) {
+                    // Проверяем, соответствует ли метод
+                    if (pathMatcher.match(path.toUpperCase(), url.toUpperCase()))
+                        if (methods.contains(method.toUpperCase()) || methods.contains("ALL")) {
+                            // Если PERMIT_ALL, то сразу true
+                            if (privilegesFromYaml.contains("PERMIT_ALL")) return true;
+                            // Проверяем, есть ли у пользователя хотя бы одна из необходимых привилегий
+                            for (UUID privilege : privileges)
+                                if (privilegesFromYaml.contains(privilege.toString().toUpperCase()))
+                                    return true; // Доступ разрешен
+                        }
+                }
             }
         }
-
         return false; // Доступ запрещен
     }
+
 }

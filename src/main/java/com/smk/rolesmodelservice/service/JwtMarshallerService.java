@@ -36,7 +36,7 @@ public class JwtMarshallerService {
                     .subject(jwtDto.userId().toString())
                     .claim("username", jwtDto.username())
                     .claim("privileges", jwtDto.privileges())
-                    .claim("namespaceName", jwtDto.namespaceName())
+                    .claim("namespaceNames", jwtDto.namespaceNames())
                     .issueTime(Date.from(jwtDto.createdAt().toInstant().truncatedTo(ChronoUnit.SECONDS)))
                     .expirationTime(Date.from(jwtDto.expiresAt().toInstant().truncatedTo(ChronoUnit.SECONDS)))
                     .build();
@@ -77,7 +77,7 @@ public class JwtMarshallerService {
                     UUID.fromString(claimsSet.getSubject()), // userId
                     claimsSet.getStringClaim("username"),
                     claimsSet.getStringListClaim("privileges").stream().map(UUID::fromString).toList(),
-                    claimsSet.getStringClaim("namespaceName"),
+                    claimsSet.getStringListClaim("namespaceNames"),
                     claimsSet.getIssueTime().toInstant().atZone(ZonedDateTime.now().getZone()).truncatedTo(ChronoUnit.SECONDS),
                     claimsSet.getExpirationTime().toInstant().atZone(ZonedDateTime.now().getZone()).truncatedTo(ChronoUnit.SECONDS)
             );

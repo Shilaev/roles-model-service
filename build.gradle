@@ -51,10 +51,7 @@ dependencies {
 
     // Для валидации
     implementation 'org.springframework.boot:spring-boot-starter-validation:3.3.2'
-
-    // Для документации
-    testImplementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:2.8.9'
-
+    
     // Для тестирования
     testImplementation 'org.springframework.boot:spring-boot-starter-test:3.3.2'
     testImplementation 'io.projectreactor:reactor-test:3.8.0-M3'

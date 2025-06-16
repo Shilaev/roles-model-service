@@ -32,7 +32,7 @@ class JwtTest {
                 UUID.randomUUID(), // Уникальный идентификатор
                 "jwtDto_test_username", // Имя пользователя
                 List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()), // Список идентификаторов
-                "service_name_test", // Название сервиса
+                List.of("service_name_test, service_name_test2"), // Название сервиса
                 ZonedDateTime.now(), // Время создания
                 ZonedDateTime.now().plusDays(15) // Время истечения
         );
@@ -54,7 +54,7 @@ class JwtTest {
                 UUID.randomUUID(), // Уникальный идентификатор
                 "jwtDto_test_username", // Имя пользователя
                 List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()), // Список идентификаторов
-                "service_name_test", // Название сервиса
+                List.of("service_name_test, service_name_test2"), // Название сервиса
                 ZonedDateTime.now().truncatedTo(ChronoUnit.SECONDS), // Время создания
                 ZonedDateTime.now().plusDays(15).truncatedTo(ChronoUnit.SECONDS) // Время истечения
         );

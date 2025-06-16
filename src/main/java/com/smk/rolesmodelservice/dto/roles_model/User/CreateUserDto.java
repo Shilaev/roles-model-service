@@ -1,25 +1,28 @@
 package com.smk.rolesmodelservice.dto.roles_model.User;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 
 public record CreateUserDto(
-        String username,
-        String password,
+        @NotBlank String username,
+        @NotBlank String password,
 
-        Boolean isEnabled,
+        @NotNull Boolean isEnabled,
         String disabledReason,
         ZonedDateTime disabledAt,
 
-        Boolean isBlocked,
+        @NotNull Boolean isBlocked,
         String blockedReason,
         ZonedDateTime blockedAt,
 
         List<UUID> userFlags,
         List<UUID> situationData,
         List<UUID> libraryData,
-        List<UUID> namespaces,
+        List<@NotNull UUID> namespaces,
         List<UUID> privileges,
         List<UUID> nodes
 ) {
