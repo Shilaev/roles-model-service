@@ -16,14 +16,8 @@ import reactor.core.publisher.Mono;
 @RequiredArgsConstructor
 public class RolesModelController {
     private final JwtMarshallerService jwtMarshallerService;
-
-    @PostMapping("get-jwt")
-    private ResponseEntity<Mono<String>> getJwt(@RequestBody JwtDto jwtDto) {
-        return ResponseEntity.ok(Mono.just(jwtMarshallerService.serialize(jwtDto)));
-
-    }
-
     private final UserRepository userRepository;
+
 
 
     // add privilege to user
