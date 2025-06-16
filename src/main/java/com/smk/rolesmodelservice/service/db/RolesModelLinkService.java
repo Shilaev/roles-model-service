@@ -1,7 +1,6 @@
 package com.smk.rolesmodelservice.service.db;
 
 import com.smk.rolesmodelservice.data.roles_model.*;
-import com.smk.rolesmodelservice.data.roles_model_link.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.CreateLibraryDataToEntityDto;
@@ -25,13 +24,17 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class AdditionalDataService {
+public class RolesModelLinkService {
+    //region ========================= Autowired components =========================
+
     private final FlagToEntityRepository flagToEntityRepository;
     private final LibraryDataToEntityRepository libraryDataToEntityRepository;
     private final NamespaceToEntityRepository namespaceToEntityRepository;
     private final NodeToEntityRepository nodeToEntityRepository;
     private final PrivilegeToEntityRepository privilegeToEntityRepository;
     private final SituationDataToEntityRepository situationDataToEntityRepository;
+
+    //endregion
 
     //region ========================= FlagToEntity Methods =========================
 
@@ -54,7 +57,6 @@ public class AdditionalDataService {
     }
 
     // update
-
     // delete
 
     //endregion
@@ -184,6 +186,8 @@ public class AdditionalDataService {
 
     //endregion
 
+    //region ========================= Utilities Methods =========================
+
     protected <T> Object addManyToManyLink(List<UUID> objectId, List<UUID> entityId,
                                            Object objectClass, Object entityClass) {
         if (objectClass instanceof Flag) {
@@ -199,7 +203,8 @@ public class AdditionalDataService {
         } else if (objectClass instanceof SituationData) {
             return new ReadSituationDataToEntityDto(); //todo
         }
-
         return null;
     }
+
+    //endregion
 }

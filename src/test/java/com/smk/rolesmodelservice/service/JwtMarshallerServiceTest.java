@@ -21,10 +21,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @DisplayName("JwtMarshaller")
 @Execution(ExecutionMode.CONCURRENT)
-class JwtMarshallerTest {
+class JwtMarshallerServiceTest {
 
-    private static final Logger log = LoggerFactory.getLogger(JwtMarshallerTest.class);
-    @Autowired private JwtMarshaller jwtMarshaller;
+    private static final Logger log = LoggerFactory.getLogger(JwtMarshallerServiceTest.class);
+    @Autowired private JwtMarshallerService jwtMarshallerService;
 
     @DisplayName("serialize()")
     @Test void SerializeShouldGenerateJwtString() {
@@ -36,7 +36,7 @@ class JwtMarshallerTest {
                 ZonedDateTime.now(),
                 ZonedDateTime.now().plusDays(15)
         );
-        String jwt = jwtMarshaller.serialize(jwtDto);
+        String jwt = jwtMarshallerService.serialize(jwtDto);
 
         log.info("generated jwt:[{}]", jwt);
         assertThat(jwt).isNotBlank();
@@ -52,9 +52,9 @@ class JwtMarshallerTest {
                 ZonedDateTime.now().truncatedTo(ChronoUnit.SECONDS),
                 ZonedDateTime.now().plusDays(15).truncatedTo(ChronoUnit.SECONDS)
         );
-        String jwt = jwtMarshaller.serialize(jwtDto);
+        String jwt = jwtMarshallerService.serialize(jwtDto);
 
-        JwtDto deserializedJwt = jwtMarshaller.deserialize(jwt);
+        JwtDto deserializedJwt = jwtMarshallerService.deserialize(jwt);
 
         log.info("deserializedJwt:[{}]", deserializedJwt.toString());
         assertThat(deserializedJwt).usingRecursiveComparison().isEqualTo(jwtDto);

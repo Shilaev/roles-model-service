@@ -3,11 +3,11 @@ package com.smk.rolesmodelservice.service.db;
 import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.ReadLibraryDataDto;
-import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
-import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
+import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.AuthenticateUserDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.CreateUserDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.ReadUserDto;
@@ -24,7 +24,6 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class RolesModelService {
-
     //region ========================= Autowired components =========================
 
     private final FlagRepository flagRepository;
@@ -32,7 +31,7 @@ public class RolesModelService {
     private final LibraryDataRepository libraryDataRepository;
     private final UserRepository userRepository;
     private final NamespaceRepository namespaceRepository;
-    private final AdditionalDataService additionalDataService;
+    private final RolesModelLinkService rolesModelLinkService;
     private final PasswordEncoder passwordEncoder;
     private final PrivilegeRepository privilegeRepository;
 
@@ -46,10 +45,14 @@ public class RolesModelService {
      * @param dto DTO с данными для создания Namespace.
      * @return Mono с созданной Namespace.
      */
-    public Mono<Namespace> createNamespace(CreateNamespaceDto dto) {
-        Namespace namespace = new Namespace(dto.title(), dto.description());
-        return namespaceRepository.save(namespace)
-                .onErrorMap(e -> new RuntimeException("Ошибка при сохранении Namespace", e));
+    public Mono<ReadNamespaceDto> createNamespace(CreateNamespaceDto dto) {
+        return namespaceRepository.save(new Namespace(dto.title(), dto.description()))
+                .onErrorMap(e -> new RuntimeException("Ошибка при сохранении Namespace", e))
+                .map(savedNamesapce -> new ReadNamespaceDto(
+                        savedNamesapce.getId(),
+                        savedNamesapce.getTitle(),
+                        savedNamesapce.getDescription()
+                ));
     }
 
     /**
@@ -58,7 +61,7 @@ public class RolesModelService {
      * @param dtoList Список DTO для создания Namespaces.
      * @return Flux с созданными Namespaces.
      */
-    public Flux<Namespace> createNamespaces(List<CreateNamespaceDto> dtoList) {
+    public Flux<ReadNamespaceDto> createNamespaces(List<CreateNamespaceDto> dtoList) {
         return Flux.fromIterable(dtoList)
                 .flatMap(this::createNamespace)
                 .onErrorMap(e -> new RuntimeException("Ошибка при сохранении Namespaces", e));
@@ -133,46 +136,43 @@ public class RolesModelService {
      * @return Mono с DTO созданного пользователя.
      */
     public Mono<ReadUserDto> createUser(CreateUserDto dto) {
-        User user = new User(
-                dto.username(),
-                passwordEncoder.encode(dto.password()),
-                dto.isEnabled(),
-                dto.disabledReason(),
-                dto.disabledAt(),
-                dto.isBlocked(),
-                dto.blockedReason(),
-                dto.blockedAt()
-        );
-
-        return userRepository.save(user)
-                .flatMap(savedUser -> {
+        return userRepository.save(new User(
+                        dto.username(),
+                        passwordEncoder.encode(dto.password()),
+                        dto.isEnabled(),
+                        dto.disabledReason(),
+                        dto.disabledAt(),
+                        dto.isBlocked(),
+                        dto.blockedReason(),
+                        dto.blockedAt()
+                )).flatMap(savedUser -> {
                     // Получаем все связанные данные по пользователю асинхронно
                     Mono<List<UUID>> flagIds = dto.userFlags().isEmpty()
                             ? Mono.just(List.of())
                             : getFlagsByIds(dto.userFlags()).map(ReadFlagDto::id).collectList()
-                            .doOnNext(ids -> additionalDataService.addManyToManyLink(ids, List.of(savedUser.getId()),
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, List.of(savedUser.getId()),
                                     Flag.class,
                                     User.class));
 
                     Mono<List<UUID>> situationDataIds = dto.situationData().isEmpty()
                             ? Mono.just(List.of())
                             : getSituationDataByIds(dto.situationData()).map(ReadSituationDataDto::id).collectList()
-                            .doOnNext(ids -> additionalDataService.addManyToManyLink(ids, List.of(savedUser.getId()), SituationData.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, List.of(savedUser.getId()), SituationData.class, User.class));
 
                     Mono<List<UUID>> libraryDataIds = dto.libraryData().isEmpty()
                             ? Mono.just(List.of())
-                            : getLibraryDataByIds(dto.libraryData()).map(ReadLibraryDataDto::id).collectList()
-                            .doOnNext(ids -> additionalDataService.addManyToManyLink(ids, List.of(savedUser.getId()), LibraryData.class, User.class));
+                            : getLibraryDataById(dto.libraryData()).map(ReadLibraryDataDto::id).collectList()
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, List.of(savedUser.getId()), LibraryData.class, User.class));
 
                     Mono<List<UUID>> namespaceIds = dto.namespaces().isEmpty()
                             ? Mono.just(List.of())
                             : getNamespacesByIds(dto.namespaces()).map(ReadNamespaceDto::id).collectList()
-                            .doOnNext(ids -> additionalDataService.addManyToManyLink(ids, List.of(savedUser.getId()), Namespace.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, List.of(savedUser.getId()), Namespace.class, User.class));
 
                     Mono<List<UUID>> privilegeIds = dto.privileges().isEmpty()
                             ? Mono.just(List.of())
                             : пуеPrivilegesByIds(dto.privileges()).map(ReadPrivilegesDto::id).collectList()
-                            .doOnNext(ids -> additionalDataService.addManyToManyLink(ids, List.of(savedUser.getId()), Privilege.class, User.class));
+                            .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, List.of(savedUser.getId()), Privilege.class, User.class));
 
                     return Mono.zip(flagIds, situationDataIds, libraryDataIds, namespaceIds, privilegeIds)
                             .map(tuple -> new ReadUserDto(
@@ -185,11 +185,11 @@ public class RolesModelService {
                                     savedUser.getIsBlocked(),
                                     savedUser.getBlockedReason(),
                                     savedUser.getBlockedAt(),
-                                    tuple.getT1(),
-                                    tuple.getT2(),
-                                    tuple.getT3(),
-                                    tuple.getT4(),
-                                    tuple.getT5()
+                                    tuple.getT1(), // flagIds
+                                    tuple.getT2(), // situationDataIds
+                                    tuple.getT3(), // libraryDataIds
+                                    tuple.getT4(), // namespaceIds
+                                    tuple.getT5() // privilegeIds
                             ));
                 })
                 .onErrorMap(e -> new RuntimeException("Ошибка при сохранении пользователя", e));
@@ -249,7 +249,7 @@ public class RolesModelService {
 
     //endregion
 
-    //region ========================= Read Methods =========================
+    //region ========================= Flag Methods =========================
 
     /**
      * Получить флаг по ID.
@@ -272,6 +272,10 @@ public class RolesModelService {
         return flagRepository.readFlagsById(ids).switchIfEmpty(Mono.error(new RuntimeException("Данные не найдены по ID: " + ids)));
     }
 
+    //endregion
+
+    //region ========================= SituationData Methods =========================
+
     /**
      * Получить данные ситуации по ID.
      *
@@ -293,6 +297,10 @@ public class RolesModelService {
         return situationDataRepository.readAllSituationDataById(ids);
     }
 
+    //endregion
+
+    //region ========================= LibraryData Methods =========================
+
     /**
      * Получить библиотечные данные по ID.
      *
@@ -310,9 +318,12 @@ public class RolesModelService {
      * @param ids Список UUID.
      * @return Flux с DTO библиотечных данных.
      */
-    public Flux<ReadLibraryDataDto> getLibraryDataByIds(List<UUID> ids) {
+    public Flux<ReadLibraryDataDto> getLibraryDataById(List<UUID> ids) {
         return libraryDataRepository.readLibraryDataById(ids);
     }
+    //endregion
+
+    //region ========================= Privileges Methods =========================
 
     /**
      * Получить привилегии по списку ID.
@@ -323,11 +334,6 @@ public class RolesModelService {
     public Flux<ReadPrivilegesDto> пуеPrivilegesByIds(List<UUID> ids) {
         return privilegeRepository.readPrivilegesById(ids);
     }
-
-    //endregion
-
-    //region ========================= ManyToMany methods =========================
-
 
     //endregion
 }

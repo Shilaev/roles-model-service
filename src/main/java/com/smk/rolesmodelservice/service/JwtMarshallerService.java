@@ -18,7 +18,7 @@ import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
-public class JwtMarshaller {
+public class JwtMarshallerService {
 
     private final JWEEncrypter jweEncrypter;
     private final JWEDecrypter jweDecrypter;

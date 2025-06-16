@@ -1,7 +1,7 @@
 package com.smk.rolesmodelservice.configuration.gateway;
 
 import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
-import com.smk.rolesmodelservice.service.JwtMarshaller;
+import com.smk.rolesmodelservice.service.JwtMarshallerService;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +31,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class JwtValidationFilter implements GatewayFilter {
     private static final AntPathMatcher pathMatcher = new AntPathMatcher();
-    private final JwtMarshaller jwtMarshaller;
+    private final JwtMarshallerService jwtMarshallerService;
 
     @SneakyThrows
     @Override public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -44,7 +44,7 @@ public class JwtValidationFilter implements GatewayFilter {
         if (cookies.containsKey("jwt")) {
             // Если он есть и booleanValue не пустой, то десериализуем
             String serializedJwt = Objects.requireNonNull(cookies.getFirst("jwt"), "JWT cookie booleanValue is null").getValue();
-            deserializedJwt = jwtMarshaller.deserialize(serializedJwt);
+            deserializedJwt = jwtMarshallerService.deserialize(serializedJwt);
 
             // Проверяем есть ли разрешение на доступ
             if (hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(), deserializedJwt.serviceName()))
