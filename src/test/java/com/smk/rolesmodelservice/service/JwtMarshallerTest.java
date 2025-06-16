@@ -1,7 +1,6 @@
 package com.smk.rolesmodelservice.service;
 
-import com.smk.rolesmodelservice.dto.JwtDto;
-import org.junit.jupiter.api.Assertions;
+import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
@@ -13,7 +12,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.TemporalUnit;
 import java.util.List;
 import java.util.UUID;
 

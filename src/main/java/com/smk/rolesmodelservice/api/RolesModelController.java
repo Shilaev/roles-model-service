@@ -1,7 +1,7 @@
 package com.smk.rolesmodelservice.api;
 
-import com.smk.rolesmodelservice.dto.JwtDto;
-import com.smk.rolesmodelservice.repository.UserRepository;
+import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
+import com.smk.rolesmodelservice.repository.roles_model.UserRepository;
 import com.smk.rolesmodelservice.service.JwtMarshaller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,7 +15,6 @@ import reactor.core.publisher.Mono;
 @RequestMapping("roles-model")
 @RequiredArgsConstructor
 public class RolesModelController {
-    private final NamespaceService rlmService;
     private final JwtMarshaller jwtMarshaller;
 
     @PostMapping("get-jwt")

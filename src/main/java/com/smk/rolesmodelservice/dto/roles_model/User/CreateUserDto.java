@@ -1,0 +1,25 @@
+package com.smk.rolesmodelservice.dto.roles_model.User;
+
+import java.time.ZonedDateTime;
+import java.util.List;
+import java.util.UUID;
+
+public record CreateUserDto(
+        String username,
+        String password,
+
+        Boolean isEnabled,
+        String disabledReason,
+        ZonedDateTime disabledAt,
+
+        Boolean isBlocked,
+        String blockedReason,
+        ZonedDateTime blockedAt,
+
+        List<UUID> userFlags,
+        List<UUID> situationData,
+        List<UUID> libraryData,
+        List<UUID> namespaces,
+        List<UUID> privileges
+) {
+}

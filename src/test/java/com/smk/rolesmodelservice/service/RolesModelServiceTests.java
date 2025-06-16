@@ -2,8 +2,8 @@ package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.data.roles_model.User;
-import com.smk.rolesmodelservice.dto.user.CreateUserDto;
-import com.smk.rolesmodelservice.repository.UserRepository;
+import com.smk.rolesmodelservice.dto.roles_model.User.CreateUserDto;
+import com.smk.rolesmodelservice.repository.roles_model.UserRepository;
 import com.smk.rolesmodelservice.service.db.RolesModelService;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;

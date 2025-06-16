@@ -1,18 +1,17 @@
 package com.smk.rolesmodelservice.service.db;
 
-import com.smk.rolesmodelservice.data.roles_model.Namespace;
-import com.smk.rolesmodelservice.data.roles_model.User;
-import com.smk.rolesmodelservice.dto.aditional_data.ReadFlagDto;
-import com.smk.rolesmodelservice.dto.aditional_data.ReadLibraryDataDto;
-import com.smk.rolesmodelservice.dto.aditional_data.ReadPrivilegesDto;
-import com.smk.rolesmodelservice.dto.aditional_data.ReadSituationDataDto;
-import com.smk.rolesmodelservice.dto.namespace.CreateNamespaceDto;
-import com.smk.rolesmodelservice.dto.namespace.ReadNamespaceDto;
-import com.smk.rolesmodelservice.dto.namespace.UpdateNamespaceDto;
-import com.smk.rolesmodelservice.dto.user.AuthenticateUserDto;
-import com.smk.rolesmodelservice.dto.user.CreateUserDto;
-import com.smk.rolesmodelservice.dto.user.ReadUserDto;
-import com.smk.rolesmodelservice.repository.*;
+import com.smk.rolesmodelservice.data.roles_model.*;
+import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
+import com.smk.rolesmodelservice.dto.roles_model.LibraryData.ReadLibraryDataDto;
+import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
+import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.User.AuthenticateUserDto;
+import com.smk.rolesmodelservice.dto.roles_model.User.CreateUserDto;
+import com.smk.rolesmodelservice.dto.roles_model.User.ReadUserDto;
+import com.smk.rolesmodelservice.repository.roles_model.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,6 +25,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RolesModelService {
 
+    //region ========================= Autowired components =========================
+
     private final FlagRepository flagRepository;
     private final SituationDataRepository situationDataRepository;
     private final LibraryDataRepository libraryDataRepository;
@@ -35,10 +36,12 @@ public class RolesModelService {
     private final PasswordEncoder passwordEncoder;
     private final PrivilegeRepository privilegeRepository;
 
+    //endregion
+
     //region ========================= Namespace Methods =========================
 
     /**
-     * Создает новую Namespace.
+     * Создает новый Namespace.
      *
      * @param dto DTO с данными для создания Namespace.
      * @return Mono с созданной Namespace.
@@ -73,17 +76,7 @@ public class RolesModelService {
     }
 
     /**
-     * Получить несколько Namespaces по списку ID.
-     *
-     * @param ids Список UUID.
-     * @return Flux с DTO Namespaces.
-     */
-    public Flux<ReadNamespaceDto> getNamespacesByIds(List<UUID> ids) {
-        return namespaceRepository.readNamespacesById(ids);
-    }
-
-    /**
-     * Получить Namespace по названию.
+     * Получить Namespace по Title.
      *
      * @param title Название Namespace.
      * @return Mono с DTO Namespace.
@@ -91,6 +84,16 @@ public class RolesModelService {
     public Mono<ReadNamespaceDto> getNamespaceByTitle(String title) {
         return namespaceRepository.readNamespaceByTitle(title)
                 .switchIfEmpty(Mono.error(new RuntimeException("Namespace не найден по названию: " + title)));
+    }
+
+    /**
+     * Получить несколько Namespaces по списку ID.
+     *
+     * @param ids Список UUID.
+     * @return Flux с DTO Namespaces.
+     */
+    public Flux<ReadNamespaceDto> getNamespacesByIds(List<UUID> ids) {
+        return namespaceRepository.readNamespacesById(ids);
     }
 
     /**
@@ -124,7 +127,7 @@ public class RolesModelService {
     //region ========================= User Methods =========================
 
     /**
-     * Создает нового пользователя.
+     * Создает нового User.
      *
      * @param dto DTO с данными для создания пользователя.
      * @return Mono с DTO созданного пользователя.
@@ -144,27 +147,34 @@ public class RolesModelService {
         return userRepository.save(user)
                 .flatMap(savedUser -> {
                     // Получаем все связанные данные по пользователю асинхронно
-                    Mono<List<UUID>> flagsMono = dto.userFlags().isEmpty()
+                    Mono<List<UUID>> flagIds = dto.userFlags().isEmpty()
                             ? Mono.just(List.of())
-                            : readFlags(dto.userFlags()).map(ReadFlagDto::id).collectList();
+                            : getFlagsByIds(dto.userFlags()).map(ReadFlagDto::id).collectList()
+                            .doOnNext(ids -> additionalDataService.addManyToManyLink(ids, List.of(savedUser.getId()),
+                                    Flag.class,
+                                    User.class));
 
-                    Mono<List<UUID>> situationDataMono = dto.situationData().isEmpty()
+                    Mono<List<UUID>> situationDataIds = dto.situationData().isEmpty()
                             ? Mono.just(List.of())
-                            : readSituationData(dto.situationData()).map(ReadSituationDataDto::id).collectList();
+                            : getSituationDataByIds(dto.situationData()).map(ReadSituationDataDto::id).collectList()
+                            .doOnNext(ids -> additionalDataService.addManyToManyLink(ids, List.of(savedUser.getId()), SituationData.class, User.class));
 
-                    Mono<List<UUID>> libraryDataMono = dto.libraryData().isEmpty()
+                    Mono<List<UUID>> libraryDataIds = dto.libraryData().isEmpty()
                             ? Mono.just(List.of())
-                            : readLibraryData(dto.libraryData()).map(ReadLibraryDataDto::id).collectList();
+                            : getLibraryDataByIds(dto.libraryData()).map(ReadLibraryDataDto::id).collectList()
+                            .doOnNext(ids -> additionalDataService.addManyToManyLink(ids, List.of(savedUser.getId()), LibraryData.class, User.class));
 
-                    Mono<List<UUID>> namespacesMono = dto.namespaces().isEmpty()
+                    Mono<List<UUID>> namespaceIds = dto.namespaces().isEmpty()
                             ? Mono.just(List.of())
-                            : getNamespacesByIds(dto.namespaces()).map(ReadNamespaceDto::id).collectList();
+                            : getNamespacesByIds(dto.namespaces()).map(ReadNamespaceDto::id).collectList()
+                            .doOnNext(ids -> additionalDataService.addManyToManyLink(ids, List.of(savedUser.getId()), Namespace.class, User.class));
 
-                    Mono<List<UUID>> privilegesMono = dto.privileges().isEmpty()
+                    Mono<List<UUID>> privilegeIds = dto.privileges().isEmpty()
                             ? Mono.just(List.of())
-                            : readPrivileges(dto.privileges()).map(ReadPrivilegesDto::id).collectList();
+                            : пуеPrivilegesByIds(dto.privileges()).map(ReadPrivilegesDto::id).collectList()
+                            .doOnNext(ids -> additionalDataService.addManyToManyLink(ids, List.of(savedUser.getId()), Privilege.class, User.class));
 
-                    return Mono.zip(flagsMono, situationDataMono, libraryDataMono, namespacesMono, privilegesMono)
+                    return Mono.zip(flagIds, situationDataIds, libraryDataIds, namespaceIds, privilegeIds)
                             .map(tuple -> new ReadUserDto(
                                     savedUser.getId(),
                                     savedUser.getUsername(),
@@ -186,7 +196,7 @@ public class RolesModelService {
     }
 
     /**
-     * Создает несколько пользователей.
+     * Создает несколько Users.
      *
      * @param dtoList Список DTO для создания пользователей.
      * @return Flux с DTO созданных пользователей.
@@ -209,7 +219,7 @@ public class RolesModelService {
     }
 
     /**
-     * Получить пользователя по имени пользователя.
+     * Получить пользователя по Username.
      *
      * @param username Имя пользователя.
      * @return Mono с DTO пользователя.
@@ -258,7 +268,7 @@ public class RolesModelService {
      * @param ids Список UUID.
      * @return Flux с DTO флагов.
      */
-    public Flux<ReadFlagDto> readFlags(List<UUID> ids) {
+    public Flux<ReadFlagDto> getFlagsByIds(List<UUID> ids) {
         return flagRepository.readFlagsById(ids).switchIfEmpty(Mono.error(new RuntimeException("Данные не найдены по ID: " + ids)));
     }
 
@@ -279,7 +289,7 @@ public class RolesModelService {
      * @param ids Список UUID.
      * @return Flux с DTO данных ситуации.
      */
-    public Flux<ReadSituationDataDto> readSituationData(List<UUID> ids) {
+    public Flux<ReadSituationDataDto> getSituationDataByIds(List<UUID> ids) {
         return situationDataRepository.readAllSituationDataById(ids);
     }
 
@@ -300,7 +310,7 @@ public class RolesModelService {
      * @param ids Список UUID.
      * @return Flux с DTO библиотечных данных.
      */
-    public Flux<ReadLibraryDataDto> readLibraryData(List<UUID> ids) {
+    public Flux<ReadLibraryDataDto> getLibraryDataByIds(List<UUID> ids) {
         return libraryDataRepository.readLibraryDataById(ids);
     }
 
@@ -310,9 +320,14 @@ public class RolesModelService {
      * @param ids Список UUID.
      * @return Flux с DTO привилегий.
      */
-    public Flux<ReadPrivilegesDto> readPrivileges(List<UUID> ids) {
+    public Flux<ReadPrivilegesDto> пуеPrivilegesByIds(List<UUID> ids) {
         return privilegeRepository.readPrivilegesById(ids);
     }
+
+    //endregion
+
+    //region ========================= ManyToMany methods =========================
+
 
     //endregion
 }
