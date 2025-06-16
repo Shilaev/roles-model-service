@@ -18,11 +18,10 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-@DisplayName("JwtMarshaller")
+@DisplayName("JWT")
 @Execution(ExecutionMode.CONCURRENT)
-class JwtMarshallerServiceTest {
-
-    private static final Logger log = LoggerFactory.getLogger(JwtMarshallerServiceTest.class); // Логгер для вывода информации
+class JwtTest {
+    private static final Logger log = LoggerFactory.getLogger(JwtTest.class); // Логгер для вывода информации
     @Autowired private JwtMarshallerService jwtMarshallerService; // Сервис для работы с JWT
 
     @DisplayName("serialize()") // Название теста
