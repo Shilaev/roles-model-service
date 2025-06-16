@@ -17,46 +17,58 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-
 @SpringBootTest
 @DisplayName("JwtMarshaller")
 @Execution(ExecutionMode.CONCURRENT)
 class JwtMarshallerServiceTest {
 
-    private static final Logger log = LoggerFactory.getLogger(JwtMarshallerServiceTest.class);
-    @Autowired private JwtMarshallerService jwtMarshallerService;
+    private static final Logger log = LoggerFactory.getLogger(JwtMarshallerServiceTest.class); // Логгер для вывода информации
+    @Autowired private JwtMarshallerService jwtMarshallerService; // Сервис для работы с JWT
 
-    @DisplayName("serialize()")
-    @Test void SerializeShouldGenerateJwtString() {
+    @DisplayName("serialize()") // Название теста
+    @Test
+    void SerializeShouldGenerateJwtString() {
+        // Создание объекта JwtDto с тестовыми данными
         JwtDto jwtDto = new JwtDto(
-                UUID.randomUUID(),
-                "jwtDto_test_username",
-                List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()),
-                "service_name_test",
-                ZonedDateTime.now(),
-                ZonedDateTime.now().plusDays(15)
+                UUID.randomUUID(), // Уникальный идентификатор
+                "jwtDto_test_username", // Имя пользователя
+                List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()), // Список идентификаторов
+                "service_name_test", // Название сервиса
+                ZonedDateTime.now(), // Время создания
+                ZonedDateTime.now().plusDays(15) // Время истечения
         );
+
+        // Сериализация объекта JwtDto в строку JWT
         String jwt = jwtMarshallerService.serialize(jwtDto);
 
+        // Логирование сгенерированного JWT
         log.info("generated jwt:[{}]", jwt);
+        // Проверка, что сгенерированный JWT не пустой
         assertThat(jwt).isNotBlank();
     }
 
-    @DisplayName("deserialize()")
-    @Test void DeserializeShouldConvertJwtToJwtDtoCorrectly() {
+    @DisplayName("deserialize()") // Название теста
+    @Test
+    void DeserializeShouldConvertJwtToJwtDtoCorrectly() {
+        // Создание объекта JwtDto с тестовыми данными
         JwtDto jwtDto = new JwtDto(
-                UUID.randomUUID(),
-                "jwtDto_test_username",
-                List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()),
-                "service_name_test",
-                ZonedDateTime.now().truncatedTo(ChronoUnit.SECONDS),
-                ZonedDateTime.now().plusDays(15).truncatedTo(ChronoUnit.SECONDS)
+                UUID.randomUUID(), // Уникальный идентификатор
+                "jwtDto_test_username", // Имя пользователя
+                List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()), // Список идентификаторов
+                "service_name_test", // Название сервиса
+                ZonedDateTime.now().truncatedTo(ChronoUnit.SECONDS), // Время создания
+                ZonedDateTime.now().plusDays(15).truncatedTo(ChronoUnit.SECONDS) // Время истечения
         );
+
+        // Сериализация объекта JwtDto в строку JWT
         String jwt = jwtMarshallerService.serialize(jwtDto);
 
+        // Десериализация строки JWT обратно в объект JwtDto
         JwtDto deserializedJwt = jwtMarshallerService.deserialize(jwt);
 
+        // Логирование десериализованного объекта JwtDto
         log.info("deserializedJwt:[{}]", deserializedJwt.toString());
+        // Проверка, что десериализованный объект равен исходному объекту
         assertThat(deserializedJwt).usingRecursiveComparison().isEqualTo(jwtDto);
     }
 
