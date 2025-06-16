@@ -1,4 +1,4 @@
-package com.smk.rolesmodelservice.service.db;
+package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
