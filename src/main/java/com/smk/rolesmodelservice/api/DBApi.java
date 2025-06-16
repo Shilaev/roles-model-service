@@ -11,7 +11,7 @@ import reactor.core.publisher.Mono;
 
 @Component
 @RequiredArgsConstructor
-public class ProtoConfig extends DBApiGrpc.DBApiImplBase {
+public class DBApi extends DBApiGrpc.DBApiImplBase {
 
     private final RolesModelService rolesModelService;
 
