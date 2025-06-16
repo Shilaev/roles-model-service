@@ -71,4 +71,8 @@ class JwtTest {
         assertThat(deserializedJwt).usingRecursiveComparison().isEqualTo(jwtDto);
     }
 
+    // План тестирования для JWT
+
+    // 1. Тест на проверку корректного expired
+
 }
