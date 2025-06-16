@@ -9,7 +9,7 @@ public record JwtDto(
         String username,
         List<UUID> privileges,
 
-        String serviceName,
+        String namespaceName,
 
         ZonedDateTime createdAt,
         ZonedDateTime expiresAt

@@ -3,15 +3,12 @@ package com.smk.rolesmodelservice.configuration.gateway;
 import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import com.smk.rolesmodelservice.exception_handling.exception.SecurityException;
 import com.smk.rolesmodelservice.service.JwtMarshallerService;
-import io.netty.handler.codec.http.Cookie;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.http.HttpCookie;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.util.MultiValueMap;
@@ -53,15 +50,15 @@ public class JwtValidationFilter implements GatewayFilter {
             if (deserializedJwt.expiresAt().isAfter(ZonedDateTime.now()))
                 return Mono.error(new SecurityException("JWT просрочен")); // Если просрочен
             // Проверяем есть ли разрешение на доступ
-            if (hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(), deserializedJwt.serviceName()))
+            if (hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(), deserializedJwt.namespaceName()))
                 return chain.filter(exchange);
             else return Mono.error(new SecurityException("Недостаточно прав")); // если нет разрешения на доступ
 
         } else return Mono.error(new SecurityException("Отсутствует JWT")); // Если нет jwt токена
     }
 
-    private boolean hasAccess(String method, String url, List<UUID> privileges, String serviceName) throws FileNotFoundException {
-        String yamlFileLocation = Paths.get("docker", "security", serviceName + ".yaml").toAbsolutePath().toString();
+    private boolean hasAccess(String method, String url, List<UUID> privileges, String namespaceName) throws FileNotFoundException {
+        String yamlFileLocation = Paths.get("docker", "security", namespaceName + ".yaml").toAbsolutePath().toString();
         InputStream inputStream = new FileInputStream(yamlFileLocation);
 
         Yaml yaml = new Yaml();

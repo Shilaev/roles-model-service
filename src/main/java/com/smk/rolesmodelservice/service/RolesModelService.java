@@ -265,7 +265,7 @@ public class RolesModelService {
                             userRepository.readPrivilegesByUserId(user.id())
                                     .map(privilege -> privilege.getId())
                                     .collectList().block(),
-                            authDto.serviceName(),
+                            authDto.namespaceName(),
                             ZonedDateTime.now(),
                             ZonedDateTime.now().plus(expiresAfter, ChronoUnit.HOURS)
                     ));
