@@ -26,7 +26,7 @@ public class Flag implements Persistable<UUID> {
         return isNew;
     }
 
-    public Flag(String title, Boolean booleanValue, boolean isNew) {
+    public Flag(String title, Boolean booleanValue) {
         this.isNew = true;
         this.id = UUID.randomUUID();
         this.title = title;

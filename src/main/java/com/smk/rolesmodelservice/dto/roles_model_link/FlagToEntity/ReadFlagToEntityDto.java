@@ -1,4 +1,9 @@
 package com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity;
 
-public record ReadFlagToEntityDto() {
+import java.util.UUID;
+
+public record ReadFlagToEntityDto(
+        UUID flagId,
+        UUID entityId
+) {
 }

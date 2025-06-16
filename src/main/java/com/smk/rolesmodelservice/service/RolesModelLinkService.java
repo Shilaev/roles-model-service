@@ -1,6 +1,7 @@
 package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.data.roles_model.*;
+import com.smk.rolesmodelservice.data.roles_model_link.FlagToEntity;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.CreateLibraryDataToEntityDto;
@@ -20,6 +21,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -40,20 +42,27 @@ public class RolesModelLinkService {
 
     // create
     protected Mono<ReadFlagToEntityDto> createFlagToEntity(CreateFlagToEntityDto dto) {
-        return Mono.just(new ReadFlagToEntityDto()); //todo
+        return flagToEntityRepository.save(new FlagToEntity())
+                .onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки флаг - сущность", e))
+                .map(savedFlagToEntity -> new ReadFlagToEntityDto(
+                        savedFlagToEntity.getFlagId(),
+                        savedFlagToEntity.getEntityId()));
     }
 
     protected Flux<ReadFlagToEntityDto> createFlagToEntity(List<CreateFlagToEntityDto> dtos) {
-        return Flux.just(new ReadFlagToEntityDto()); //todo
+        return Flux.fromIterable(dtos)
+                .flatMap(this::createFlagToEntity)
+                .onErrorMap(e -> new RuntimeException("Ошибка при сохранении связки флаг - сущность", e));
     }
 
     // read
-    protected Mono<ReadFlagToEntityDto> readFlagToEntityById(UUID id) {
-        return Mono.just(new ReadFlagToEntityDto()); //todo
+    protected Mono<ReadFlagToEntityDto> readFlagToEntityById(UUID flagId, UUID entityId) {
+        return flagToEntityRepository.readFlagToEntityByFlagIdAndEntityId(flagId, entityId);
     }
 
-    protected Flux<ReadFlagToEntityDto> readFlagToEntityById(List<UUID> ids) {
-        return Flux.just(new ReadFlagToEntityDto()); //todo
+    protected Flux<ReadFlagToEntityDto> readFlagToEntityById(Map<UUID, UUID> flagAndEntityMap) {
+//        return flagToEntityRepository.readFlagToEntityByMap(flagAndEntityMap);
+        return null; //todo:
     }
 
     // update
@@ -191,7 +200,7 @@ public class RolesModelLinkService {
     protected <T> Object addManyToManyLink(List<UUID> objectId, List<UUID> entityId,
                                            Object objectClass, Object entityClass) {
         if (objectClass instanceof Flag) {
-            return new ReadFlagToEntityDto(); //todo
+            return new ReadFlagToEntityDto(null, null); //todo
         } else if (objectClass instanceof LibraryData) {
             return new ReadLibraryDataToEntityDto(); //todo
         } else if (objectClass instanceof Namespace) {

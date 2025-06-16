@@ -1,4 +1,9 @@
 package com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity;
 
-public record CreateFlagToEntityDto() {
+import java.util.UUID;
+
+public record CreateFlagToEntityDto(
+        UUID flagId,
+        UUID entityId
+) {
 }
