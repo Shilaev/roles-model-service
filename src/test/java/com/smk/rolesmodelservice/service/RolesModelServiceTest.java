@@ -1,17 +1,23 @@
 package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.TestUtils;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
+import com.smk.rolesmodelservice.data.roles_model.Node;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
+import com.smk.rolesmodelservice.repository.roles_model.NodeRepository;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+
 
 @SpringBootTest
 @DisplayName("RolesModelService")
@@ -62,8 +68,7 @@ public class RolesModelServiceTest {
      */
     @BeforeEach
     void setUpDatabase() {
-        /* Вписать нужные таблицы для очистки */
-//        TestUtils.truncateTable(dbClient, "roles_model", "flags", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "nodes", true);
     }
 
     /**
@@ -77,6 +82,36 @@ public class RolesModelServiceTest {
 
     //endregion setup
 
+    @Autowired private RolesModelService rolesModelService;
+
+    @Test void createNodeTest() {
+        CreateNodeDto namespaceNodeDto = new CreateNodeDto(
+                "Global Namespace",
+                "namespace",
+                null
+        );
+
+        ReadNodeDto namespace = rolesModelService.createNode(namespaceNodeDto).block();
+
+        CreateNodeDto groupNodeDto = new CreateNodeDto(
+                "User Group",
+                "group",
+                namespace.id()
+        );
+        ReadNodeDto group = rolesModelService.createNode(groupNodeDto).block();
+
+        CreateNodeDto subGroupNodeDto = new CreateNodeDto(
+                "User Sub Group",
+                "group",
+                group.id()
+        );
+        ReadNodeDto subGroup = rolesModelService.createNode(subGroupNodeDto).block();
+
+        assertThat(subGroup.parentId()).isEqualTo(group.id());
+        assertThat(subGroup.path()).isEqualTo(namespace.id() + "/" + group.id() + "/" + subGroup.id());
+
+        System.out.println(subGroup.path());
+    }
 
     // План тестирования методов класса RolesModelService
 

@@ -2,7 +2,6 @@ plugins {
     id 'java'
     id 'org.springframework.boot' version '3.4.5'
     id 'io.spring.dependency-management' version '1.1.7'
-    id 'com.google.protobuf' version '0.9.4'
 }
 
 group = 'com.smk'
@@ -32,11 +31,6 @@ dependencies {
     // Для генерации JWT
     implementation 'com.nimbusds:nimbus-jose-jwt:9.39.1'
 
-    // Для работы с proto
-    implementation 'org.springframework.grpc:spring-grpc-spring-boot-starter'
-    implementation 'com.google.protobuf:protobuf-java:4.29.3'
-    implementation 'io.grpc:protoc-gen-grpc-java:1.70.0'
-
     // Для работы с yaml файлами
     implementation 'org.yaml:snakeyaml:2.4'
 
@@ -60,43 +54,6 @@ dependencies {
     testImplementation 'org.testcontainers:postgresql:1.21.0'
     testImplementation 'io.rest-assured:rest-assured:5.5.2'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
-}
-
-dependencyManagement {
-    imports {
-        mavenBom "org.springframework.grpc:spring-grpc-dependencies:0.3.0"
-    }
-}
-
-sourceSets {
-    main {
-        proto {
-            srcDirs 'src/main/resources/proto'
-        }
-        java {
-            srcDirs 'build/generated/source/proto/main/grpc'
-            srcDirs 'build/generated/source/proto/main/java'
-        }
-    }
-}
-
-
-protobuf {
-    protoc {
-        artifact = 'com.google.protobuf:protoc:4.29.3'
-    }
-
-    plugins {
-        grpc {
-            artifact = 'io.grpc:protoc-gen-grpc-java:1.70.0'
-        }
-    }
-
-    generateProtoTasks {
-        all()*.plugins {
-            grpc {}
-        }
-    }
 }
 
 tasks.named('test') {

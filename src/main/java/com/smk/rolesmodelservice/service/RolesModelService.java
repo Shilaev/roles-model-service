@@ -7,7 +7,8 @@ import com.smk.rolesmodelservice.dto.roles_model.LibraryData.ReadLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
-import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodesDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.AuthenticateUserDto;
@@ -31,11 +32,11 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class RolesModelService {
-    private final NodeRepository nodeRepository;
     //region ========================= Autowired components =========================
 
     @Value("${spring.expires_jwt_after_hours}")
     private int expiresAfter;
+    private final NodeRepository nodeRepository;
     private final FlagRepository flagRepository;
     private final SituationDataRepository situationDataRepository;
     private final LibraryDataRepository libraryDataRepository;
@@ -188,7 +189,7 @@ public class RolesModelService {
 
                     Mono<List<UUID>> nodeIds = dto.nodes().isEmpty()
                             ? Mono.just(List.of())
-                            : getNodesDtoById(dto.nodes()).map(ReadNodesDto::id).collectList()
+                            : getNodesDtoById(dto.nodes()).map(ReadNodeDto::id).collectList()
                             .doOnNext(ids -> rolesModelLinkService.addManyToManyLink(ids, savedUser.getId(), Node.class, User.class));
 
                     return Mono.zip(flagIds, situationDataIds, libraryDataIds, namespaceIds, privilegeIds)
@@ -352,24 +353,101 @@ public class RolesModelService {
 
     //region ========================= Node Methods =========================
 
+    // создать
+
     /**
-     * Получить библиотечные данные по ID.
+     * Создает новую ноду и генерирует путь для нее в виде строки.
+     * <p>
+     * Этот метод сохраняет новую ноду в репозитории и формирует путь от текущей ноды до корня дерева,
+     * используя идентификатор родительской ноды. Путь генерируется после сохранения ноды, чтобы гарантировать,
+     * что идентификатор ноды доступен. Возвращает объект Mono, содержащий информацию о созданной ноде.
+     *
+     * @param dto объект, содержащий данные для создания новой ноды, включая название, тип и идентификатор родителя.
+     * @return Mono<ReadNodeDto> объект, представляющий созданную ноду с ее данными, включая сгенерированный путь.
+     */
+    public Mono<ReadNodeDto> createNode(CreateNodeDto dto) {
+        nodeRepository.save(new Node(
+                dto.title(),
+                dto.type(),
+                dto.parentId(),
+                ""
+        ));
+
+        Node node = new Node(
+                dto.title(),
+                dto.type(),
+                dto.parentId(),
+                null // Путь будет сгенерирован позже
+        );
+
+        // Сохраняем ноду в репозитории
+        node = nodeRepository.save(node).block();
+
+        // Генерируем путь для ноды
+        node.setPath(generateNodePath(node.getId(), dto.parentId()));
+
+        // Обновляем сохраненную ноду
+        Node updatedNode = nodeRepository.save(new Node(
+                node.getId(),
+                node.getTitle(),
+                node.getType(),
+                node.getParentId(),
+                node.getPath()
+        )).block();
+
+
+        // Возвращаем объект ReadNodeDto с данными о созданной ноде
+        return Mono.just(new ReadNodeDto(
+                updatedNode.getId(),
+                updatedNode.getTitle(),
+                updatedNode.getType(),
+                updatedNode.getParentId(),
+                updatedNode.getPath()
+        ));
+    }
+
+
+    /**
+     * Рекурсивно генерирует путь до ноды.
+     * <p>
+     * Метод строит строку, представляющую путь от текущей ноды до корня дерева,
+     * начиная с идентификатора родительской ноды. Если родительская нода не найдена,
+     * выбрасывается исключение. Рекурсия продолжается, пока не будет достигнут корень дерева.
+     *
+     * @param parentId идентификатор родительской ноды.
+     * @return строка, представляющая путь от текущей ноды до корня дерева.
+     */
+    private String generateNodePath(UUID currentNodeId, UUID parentId) {
+        // если текущего родителя нет, то путь пустой.
+        if (parentId == null) return currentNodeId.toString();
+
+        // получаем родительскую ноду, если она не найдена, то ошибка
+        ReadNodeDto parentNode = nodeRepository.readNodeById(parentId).block();
+        if (parentNode == null) throw new DBException("Родительская нода не найдена");
+
+        return parentNode.path() + "/" + currentNodeId.toString();
+    }
+
+    // удалить
+
+    /**
+     * Получить Ноду по ID.
      *
      * @param id UUID библиотечных данных.
      * @return Mono с DTO библиотечных данных.
      */
-    public Mono<ReadNodesDto> getNodesDtoById(UUID id) {
+    public Mono<ReadNodeDto> getNodesDtoById(UUID id) {
         return nodeRepository.readNodeById(id)
                 .switchIfEmpty(Mono.error(new DBException("Нода не найдена по ID: " + id)));
     }
 
     /**
-     * Получить библиотечные данные по списку ID.
+     * Получить Список Нод по списку ID.
      *
      * @param ids Список UUID.
      * @return Flux с DTO библиотечных данных.
      */
-    public Flux<ReadNodesDto> getNodesDtoById(List<UUID> ids) {
+    public Flux<ReadNodeDto> getNodesDtoById(List<UUID> ids) {
         return nodeRepository.readNodeById(ids);
     }
 
