@@ -36,7 +36,7 @@ create table roles_model.nodes
     path text                                                          -- Путь к узлу
 );
 
-create unique index idx_unique_nodes_path ON roles_model.nodes (path);
+create unique index idx_unique_nodes_path on roles_model.nodes (path);
 
 -- Таблица для хранения привилегий, которые могут быть связаны с пользователями
 create table roles_model.privileges
@@ -79,12 +79,16 @@ create table roles_model_link.privileges_entities
     entity_id    uuid  -- Уникальный идентификатор сущности
 );
 
+create index idx_entity_id on roles_model_link.privileges_entities(entity_id);
+
 -- У сущностей есть такие флаги для фильтрации
 create table roles_model_link.flags_entities
 (
     flag_id   uuid, -- Уникальный идентификатор флага
     entity_id uuid  -- Уникальный идентификатор сущности
 );
+
+create index idx_entity_id on roles_model_link.flags_entities(entity_id);
 
 -- У сущностей есть такие ситуативные данные для фильтрации
 create table roles_model_link.situation_data_entities
@@ -93,12 +97,16 @@ create table roles_model_link.situation_data_entities
     entity_id         uuid  -- Уникальный идентификатор сущности
 );
 
+create index idx_entity_id on roles_model_link.situation_data_entities(entity_id);
+
 -- У сущностей есть такие библиотечные данные
 create table roles_model_link.library_data_entities
 (
     library_data_id uuid, -- Уникальный идентификатор библиотечных данных
     entity_id       uuid  -- Уникальный идентификатор сущности
 );
+
+create index idx_entity_id on roles_model_link.library_data_entities(entity_id);
 
 -- Пространство имен содержит внутри такие сущности
 create table roles_model_link.namespaces_entities
@@ -107,9 +115,13 @@ create table roles_model_link.namespaces_entities
     entity_id    uuid  -- Уникальный идентификатор сущности
 );
 
+create index idx_entity_id on roles_model_link.namespaces_entities(entity_id);
+
 -- Нода содержит внутри такие сущности
 create table roles_model_link.nodes_entities
 (
     node_id   uuid, -- Уникальный идентификатор пользователя
     entity_id uuid  -- Уникальный идентификатор сущности
 );
+
+create index idx_entity_id on roles_model_link.nodes_entities(entity_id);
