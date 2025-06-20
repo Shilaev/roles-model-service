@@ -9,6 +9,7 @@ import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.AuthenticateUserDto;
@@ -60,7 +61,7 @@ public class RolesModelService {
      */
     public Mono<ReadNamespaceDto> createNamespace(CreateNamespaceDto dto) {
         return namespaceRepository.save(new Namespace(dto.title(), dto.description()))
-                .onErrorMap(e -> new DBException("Ошибка при сохранении Namespace"))
+                .onErrorMap(e -> new DBException("Ошибка при сохранении Namespace", e.getCause()))
                 .map(savedNamespace -> new ReadNamespaceDto(
                         savedNamespace.getId(),
                         savedNamespace.getTitle(),
@@ -74,10 +75,10 @@ public class RolesModelService {
      * @param dtoList Список DTO для создания Namespaces.
      * @return Flux с созданными Namespaces.
      */
-    public Flux<ReadNamespaceDto> createNamespaces(List<CreateNamespaceDto> dtoList) {
+    public Flux<ReadNamespaceDto> createNamespace(List<CreateNamespaceDto> dtoList) {
         return Flux.fromIterable(dtoList)
                 .flatMap(this::createNamespace)
-                .onErrorMap(e -> new DBException("Ошибка при сохранении Namespaces"));
+                .onErrorMap(e -> new DBException("Ошибка при сохранении Namespaces", e.getCause()));
     }
 
     /**
@@ -363,8 +364,6 @@ public class RolesModelService {
 
     //region ========================= Node Methods =========================
 
-    // создать
-
     /**
      * Создает новую ноду и генерирует путь для нее в виде строки.
      * <p>
@@ -439,7 +438,26 @@ public class RolesModelService {
         return parentNode.path() + "/" + currentNodeId.toString();
     }
 
-    // удалить
+    public Mono<ReadNodeDto> updateNodeById(UpdateNodeDto dto) {
+        ReadNodeDto originalNode = getNodeById(dto.id()).block();
+
+        Node updatedNode = new Node();
+
+        updatedNode.setId(dto.id());
+        updatedNode.setTitle(dto.title() != null ? dto.title() : originalNode.title());
+        updatedNode.setType(dto.type() != null ? dto.type() : originalNode.type());
+        updatedNode.setParentId(dto.parentId() != null ? dto.parentId() : originalNode.parentId());
+
+        updatedNode = nodeRepository.save(updatedNode).block();
+
+        return Mono.just(new ReadNodeDto(
+                updatedNode.getId(),
+                updatedNode.getTitle(),
+                updatedNode.getType(),
+                updatedNode.getParentId(),
+                generateNodePath(updatedNode.getId(), updatedNode.getParentId())
+        ));
+    }
 
     /**
      * Получить Ноду по ID.
@@ -471,6 +489,7 @@ public class RolesModelService {
     public Mono<ReadNodeDto> getNodeByPath(String path) {
         return nodeRepository.readNodeByPath(path);
     }
+
     //endregion
 
     //region ========================= Privileges Methods =========================
