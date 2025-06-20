@@ -221,7 +221,7 @@ public class RolesModelService {
                                     tuple.getT5() // privilegeIds
                             ));
                 })
-                .onErrorMap(e -> new DBException("Ошибка при сохранении пользователя"));
+                .onErrorMap(e -> new DBException("Ошибка при сохранении пользователя", e.getCause()));
     }
 
     /**
@@ -233,7 +233,7 @@ public class RolesModelService {
     public Flux<ReadUserDto> createUsers(List<CreateUserDto> dtoList) {
         return Flux.fromIterable(dtoList)
                 .flatMap(this::createUser)
-                .onErrorMap(e -> new DBException("Ошибка при сохранении пользователей"));
+                .onErrorMap(e -> new DBException("Ошибка при сохранении пользователей", e.getCause()));
     }
 
     /**
@@ -433,7 +433,7 @@ public class RolesModelService {
 
         // получаем родительскую ноду, если она не найдена, то ошибка
         ReadNodeDto parentNode = nodeRepository.readNodeById(parentId).block();
-        if (parentNode == null) throw new DBException("Родительская нода не найдена");
+        if (parentNode == null) throw new DBException("Родительская нода не найдена по ID: " + parentId);
 
         return parentNode.path() + "/" + currentNodeId.toString();
     }

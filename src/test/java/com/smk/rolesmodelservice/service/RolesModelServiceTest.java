@@ -119,6 +119,25 @@ public class RolesModelServiceTest {
         assertThat(testNode.path()).isEqualTo(testNode.id().toString());
     }
 
+    @DisplayName("createNode(). Проверка, что несколько нод создается корректно")
+    @Test void createSeveralNodesExpectedCorrect() {
+        CreateNamespaceDto testNamespaceDto1 = new CreateNamespaceDto(
+                "test_namespace1",
+                "test_namespace"
+        );
+
+        CreateNamespaceDto testNamespaceDto2 = new CreateNamespaceDto(
+                "test_namespace2",
+                "test_namespace"
+        );
+
+        List<ReadNamespaceDto> testNamespaces =
+                rolesModelService.createNamespace(List.of(testNamespaceDto1, testNamespaceDto2)).collectList().block();
+
+        assertThat(testNamespaces).usingRecursiveComparison().ignoringFields("id", "path", "namespace")
+                .isEqualTo(List.of(testNamespaceDto1, testNamespaceDto2));
+    }
+
     @DisplayName("createNode(). Создать 3 ноды. Неймспейс, группа и подгруппа, путь должен быть корректным")
     @Test void createNodeTreeExpectedCorrectPath() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(

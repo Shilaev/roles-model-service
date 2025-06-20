@@ -51,7 +51,7 @@ public class RolesModelLinkService {
                         dto.flagId(),
                         dto.entityId()
                 ))
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки флаг - сущность"))
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки флаг - сущность", e.getCause()))
                 .map(savedFlagToEntity -> new ReadFlagToEntityDto(
                         savedFlagToEntity.getFlagId(),
                         savedFlagToEntity.getEntityId()));
@@ -66,7 +66,7 @@ public class RolesModelLinkService {
     protected Flux<ReadFlagToEntityDto> createFlagToEntity(List<CreateFlagToEntityDto> dtos) {
         return Flux.fromIterable(dtos)
                 .flatMap(this::createFlagToEntity)
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки флаг - сущность"));
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки флаг - сущность", e.getCause()));
     }
 
     /**
@@ -78,7 +78,7 @@ public class RolesModelLinkService {
      */
     protected Mono<ReadFlagToEntityDto> readFlagToEntityById(UUID flagId, UUID entityId) {
         return flagToEntityRepository.readFlagToEntityByFlagIdAndEntityId(flagId, entityId)
-                .switchIfEmpty(Mono.error(new DBException("Связь флаг - сущность не найдена по ID")));
+                .switchIfEmpty(Mono.error(new DBException("Связь флаг - сущность не найдена по ID: " + flagId)));
     }
 
     /**
@@ -110,7 +110,7 @@ public class RolesModelLinkService {
                         dto.libraryDataId(),
                         dto.entityId()
                 ))
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки библиотечные данные - сущность"))
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки библиотечные данные - сущность", e.getCause()))
                 .map(savedLibraryDataToEntity -> new ReadLibraryDataToEntityDto(
                         savedLibraryDataToEntity.getLibraryDataId(),
                         savedLibraryDataToEntity.getEntityId()));
@@ -125,7 +125,7 @@ public class RolesModelLinkService {
     protected Flux<ReadLibraryDataToEntityDto> createLibraryDataToEntity(List<CreateLibraryDataToEntityDto> dtos) {
         return Flux.fromIterable(dtos)
                 .flatMap(this::createLibraryDataToEntity)
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки библиотечные данные - сущность"));
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки библиотечные данные - сущность", e.getCause()));
     }
 
     /**
@@ -137,7 +137,7 @@ public class RolesModelLinkService {
      */
     protected Mono<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(UUID libraryId, UUID entityId) {
         return libraryDataToEntityRepository.readLibraryDataToEntityByLibraryDataIdAndEntityId(libraryId, entityId)
-                .switchIfEmpty(Mono.error(new DBException("Связь библиотечные данные - сущность не найдена по ID")));
+                .switchIfEmpty(Mono.error(new DBException("Связь библиотечные данные - сущность не найдена по ID: " + libraryId)));
     }
 
     /**
@@ -168,7 +168,7 @@ public class RolesModelLinkService {
         return namespaceToEntityRepository.save(new NamespaceToEntity(
                         dto.namespaceId(),
                         dto.entityId()
-                )).onErrorMap(e -> new DBException("Ошибка при сохранении связки пространство имен - сущность"))
+                )).onErrorMap(e -> new DBException("Ошибка при сохранении связки пространство имен - сущность", e.getCause()))
                 .map(savedNamespaceToEntity -> new ReadNamespaceToEntityDto(
                         savedNamespaceToEntity.getNamespaceId(),
                         savedNamespaceToEntity.getEntityId()));
@@ -183,7 +183,7 @@ public class RolesModelLinkService {
     protected Flux<ReadNamespaceToEntityDto> createNamespaceToEntity(List<CreateNamespaceToEntityDto> dtos) {
         return Flux.fromIterable(dtos)
                 .flatMap(this::createNamespaceToEntity)
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки пространство имен - сущность"));
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки пространство имен - сущность", e.getCause()));
     }
 
     /**
@@ -195,7 +195,7 @@ public class RolesModelLinkService {
      */
     protected Mono<ReadNamespaceToEntityDto> readNamespaceToEntityById(UUID namespaceId, UUID entityId) {
         return namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(namespaceId, entityId)
-                .switchIfEmpty(Mono.error(new DBException("Связь пространство имен - сущность не найдена по ID")));
+                .switchIfEmpty(Mono.error(new DBException("Связь пространство имен - сущность не найдена по ID: " + namespaceId)));
     }
 
     /**
@@ -226,7 +226,7 @@ public class RolesModelLinkService {
         return nodeToEntityRepository.save(new NodeToEntity(
                         dto.nodeId(),
                         dto.entityId()
-                )).onErrorMap(e -> new DBException("Ошибка при сохранении связки узел - сущность"))
+                )).onErrorMap(e -> new DBException("Ошибка при сохранении связки узел - сущность", e.getCause()))
                 .map(savedNodeToEntity -> new ReadNodeToEntityDto(
                         savedNodeToEntity.getNodeId(),
                         savedNodeToEntity.getEntityId()));
@@ -241,7 +241,7 @@ public class RolesModelLinkService {
     protected Flux<ReadNodeToEntityDto> createNodeToEntity(List<CreateNodeToEntityDto> dtos) {
         return Flux.fromIterable(dtos)
                 .flatMap(this::createNodeToEntity)
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки узел - сущность"));
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки узел - сущность", e.getCause()));
     }
 
     /**
@@ -253,7 +253,8 @@ public class RolesModelLinkService {
      */
     protected Mono<ReadNodeToEntityDto> readNodeToEntityById(UUID nodeId, UUID entityId) {
         return nodeToEntityRepository.readNodeToEntitiesByNodeIdAndEntityId(nodeId, entityId)
-                .switchIfEmpty(Mono.error(new DBException("Связь узел - сущность не найдена по ID")));
+                .switchIfEmpty(Mono.error(new DBException("Связь узел - сущность не найдена по ID: " + "nodeId " + nodeId + " entityId " + "entityId"))
+                );
     }
 
     /**
@@ -284,7 +285,7 @@ public class RolesModelLinkService {
         return privilegeToEntityRepository.save(new PrivilegeToEntity(
                         dto.privilegeId(),
                         dto.entityId()
-                )).onErrorMap(e -> new DBException("Ошибка при сохранении связки привилегия - сущность"))
+                )).onErrorMap(e -> new DBException("Ошибка при сохранении связки привилегия - сущность", e.getCause()))
                 .map(savedPrivilegeToEntity -> new ReadPrivilegeToEntityDto(
                         savedPrivilegeToEntity.getPrivilegeId(),
                         savedPrivilegeToEntity.getEntityId()));
@@ -299,7 +300,7 @@ public class RolesModelLinkService {
     protected Flux<ReadPrivilegeToEntityDto> createPrivilegeToEntity(List<CreatePrivilegeToEntityDto> dtos) {
         return Flux.fromIterable(dtos)
                 .flatMap(this::createPrivilegeToEntity)
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки привилегия - сущность"));
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки привилегия - сущность", e.getCause()));
     }
 
     /**
@@ -311,7 +312,7 @@ public class RolesModelLinkService {
      */
     protected Mono<ReadPrivilegeToEntityDto> readPrivilegeToEntityById(UUID privilegeId, UUID entityId) {
         return privilegeToEntityRepository.readPrivilegeToEntityByPrivilegeIdAndEntityId(privilegeId, entityId)
-                .switchIfEmpty(Mono.error(new DBException("Связь привилегия - сущность не найдена по ID")));
+                .switchIfEmpty(Mono.error(new DBException("Связь привилегия - сущность не найдена по ID: " + "privilegeId " + privilegeId + " entityId " + "entityId")));
     }
 
     /**
@@ -343,7 +344,7 @@ public class RolesModelLinkService {
                         dto.situationDataId(),
                         dto.entityId()
                 ))
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки данные ситуации - сущность"))
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки данные ситуации - сущность", e.getCause()))
                 .map(savedSituationDataToEntity -> new ReadSituationDataToEntityDto(
                         savedSituationDataToEntity.getSituationDataId(),
                         savedSituationDataToEntity.getEntityId()));
@@ -358,7 +359,7 @@ public class RolesModelLinkService {
     protected Flux<ReadSituationDataToEntityDto> createSituationDataToEntity(List<CreateSituationDataToEntityDto> dtos) {
         return Flux.fromIterable(dtos)
                 .flatMap(this::createSituationDataToEntity)
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки данные ситуации - сущность"));
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки данные ситуации - сущность", e.getCause()));
     }
 
     /**
@@ -370,7 +371,7 @@ public class RolesModelLinkService {
      */
     protected Mono<ReadSituationDataToEntityDto> readSituationDataToEntityById(UUID situationId, UUID entityId) {
         return situationDataToEntityRepository.readSituationDataToEntityBySituationDataIdAndEntityId(situationId, entityId)
-                .switchIfEmpty(Mono.error(new DBException("Связь данные ситуации - сущность не найдена по ID")));
+                .switchIfEmpty(Mono.error(new DBException("Связь данные ситуации - сущность не найдена по ID: " + "situationId " + situationId + " entityId " + "entityId")));
     }
 
     /**
