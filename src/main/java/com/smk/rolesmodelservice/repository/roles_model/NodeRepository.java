@@ -17,6 +17,8 @@ public interface NodeRepository extends R2dbcRepository<Node, UUID> {
 
     Mono<ReadNodeDto> readNodeByTitle(String title);
 
+    Mono<ReadNodeDto> readNodeByPath(String path);
+
     @Query("SELECT * FROM roles_model.nodes f WHERE f.id IN (:ids)")
     Flux<ReadNodeDto> readNodeById(List<UUID> ids);
 }

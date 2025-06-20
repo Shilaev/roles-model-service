@@ -5,6 +5,7 @@ import java.util.UUID;
 public record CreateNodeDto(
         String title,
         String type,
-        UUID parentId
+        UUID parentId,
+        UUID namespace
 ) {
 }

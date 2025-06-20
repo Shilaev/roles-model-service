@@ -1,6 +1,5 @@
 package com.smk.rolesmodelservice.service;
 
-import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.data.roles_model_link.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
@@ -73,7 +72,7 @@ public class RolesModelLinkService {
     /**
      * Читает связь между флагом и сущностью по их идентификаторам.
      *
-     * @param flagId Идентификатор флага.
+     * @param flagId   Идентификатор флага.
      * @param entityId Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
@@ -133,7 +132,7 @@ public class RolesModelLinkService {
      * Читает связь между библиотечными данными и сущностью по их идентификаторам.
      *
      * @param libraryId Идентификатор библиотечных данных.
-     * @param entityId Идентификатор сущности.
+     * @param entityId  Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
     protected Mono<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(UUID libraryId, UUID entityId) {
@@ -191,7 +190,7 @@ public class RolesModelLinkService {
      * Читает связь между пространством имен и сущностью по их идентификаторам.
      *
      * @param namespaceId Идентификатор пространства имен.
-     * @param entityId Идентификатор сущности.
+     * @param entityId    Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
     protected Mono<ReadNamespaceToEntityDto> readNamespaceToEntityById(UUID namespaceId, UUID entityId) {
@@ -248,7 +247,7 @@ public class RolesModelLinkService {
     /**
      * Читает связь между узлом и сущностью по их идентификаторам.
      *
-     * @param nodeId Идентификатор узла.
+     * @param nodeId   Идентификатор узла.
      * @param entityId Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
@@ -307,7 +306,7 @@ public class RolesModelLinkService {
      * Читает связь между привилегией и сущностью по их идентификаторам.
      *
      * @param privilegeId Идентификатор привилегии.
-     * @param entityId Идентификатор сущности.
+     * @param entityId    Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
     protected Mono<ReadPrivilegeToEntityDto> readPrivilegeToEntityById(UUID privilegeId, UUID entityId) {
@@ -366,7 +365,7 @@ public class RolesModelLinkService {
      * Читает связь между данными ситуации и сущностью по их идентификаторам.
      *
      * @param situationId Идентификатор данных ситуации.
-     * @param entityId Идентификатор сущности.
+     * @param entityId    Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
     protected Mono<ReadSituationDataToEntityDto> readSituationDataToEntityById(UUID situationId, UUID entityId) {
@@ -392,37 +391,36 @@ public class RolesModelLinkService {
 
     //region ========================= Utilities Methods =========================
 
-    /**
-     * Добавляет связи многие-ко-многим между объектами и сущностью.
-     *
-     * @param objectIds Список идентификаторов объектов.
-     * @param entityId Идентификатор сущности.
-     * @param objectClass Класс объектов.
-     * @param entityClass Класс сущности.
-     * @return Результат создания связей.
-     */
-    protected <T> Object addManyToManyLink(List<UUID> objectIds, UUID entityId, Object objectClass, Object entityClass) {
-        if (objectClass instanceof Flag) {
-            var list = objectIds.stream(). map(objId -> new CreateFlagToEntityDto(objId, entityId)).toList();
-            return createFlagToEntity(list);
-        } else if (objectClass instanceof LibraryData) {
-            var list = objectIds.stream().map(objId -> new CreateLibraryDataToEntityDto(objId, entityId)).toList();
-            return createLibraryDataToEntity(list);
-        } else if (objectClass instanceof Namespace) {
-            var list = objectIds.stream().map(objId -> new CreateNamespaceToEntityDto(objId, entityId)).toList();
-            return createNamespaceToEntity(list);
-        } else if (objectClass instanceof Node) {
-            var list = objectIds.stream().map(objId -> new CreateNodeToEntityDto(objId, entityId)).toList();
-            return createNodeToEntity(list);
-        } else if (objectClass instanceof Privilege) {
-            var list = objectIds.stream().map(objId -> new CreatePrivilegeToEntityDto(objId, entityId)).toList();
-            return createPrivilegeToEntity(list);
-        } else if (objectClass instanceof SituationData) {
-            var list = objectIds.stream().map(objId -> new CreateSituationDataToEntityDto(objId, entityId)).toList();
-            return createSituationDataToEntity(list);
+    protected <T> Object addManyToManyLink(UUID objectId, List<UUID> entityIds, Class<T> objectClass) {
+        switch (objectClass.getSimpleName()) {
+            case "Flag" -> {
+                var list = entityIds.stream().map(entId -> new CreateFlagToEntityDto(objectId, entId)).toList();
+                return createFlagToEntity(list).collectList().block();
+            }
+            case "LibraryData" -> {
+                var list = entityIds.stream().map(entId -> new CreateLibraryDataToEntityDto(objectId, entId)).toList();
+                return createLibraryDataToEntity(list).collectList().block();
+            }
+            case "Namespace" -> {
+                var list = entityIds.stream().map(entId -> new CreateNamespaceToEntityDto(objectId, entId)).toList();
+                return createNamespaceToEntity(list).collectList().block();
+            }
+            case "Node" -> {
+                var list = entityIds.stream().map(entId -> new CreateNodeToEntityDto(objectId, entId)).toList();
+                return createNodeToEntity(list).collectList().block();
+            }
+            case "Privilege" -> {
+                var list = entityIds.stream().map(entId -> new CreatePrivilegeToEntityDto(objectId, entId)).toList();
+                return createPrivilegeToEntity(list).collectList().block();
+            }
+            case "SituationData" -> {
+                var list = entityIds.stream().map(entId -> new CreateSituationDataToEntityDto(objectId, entId)).toList();
+                return createSituationDataToEntity(list).collectList().block();
+            }
         }
         return null;
     }
+
 
     //endregion
 }

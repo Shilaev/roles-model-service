@@ -1,11 +1,11 @@
 package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.TestUtils;
-import com.smk.rolesmodelservice.data.roles_model.Node;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
-import com.smk.rolesmodelservice.repository.roles_model.NodeRepository;
+import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
@@ -34,6 +34,7 @@ public class RolesModelServiceTest {
             .withDatabaseName("roles-model")
             .withUsername("roles-model")
             .withPassword("roles-model");
+    @Autowired private RolesModelLinkService rolesModelLinkService;
 
     /**
      * Динамическая регистрация свойств тестконтейнера, чтобы приложение могло обращаться к нему.
@@ -69,6 +70,8 @@ public class RolesModelServiceTest {
     @BeforeEach
     void setUpDatabase() {
         TestUtils.truncateTable(dbClient, "roles_model", "nodes", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "namespaces", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "namespaces_entities", true);
     }
 
     /**
@@ -84,33 +87,171 @@ public class RolesModelServiceTest {
 
     @Autowired private RolesModelService rolesModelService;
 
-    @Test void createNodeTest() {
+    @DisplayName("createNode(). Проверка, что единичная нода создается корректно")
+    @Test void createNodeExpectedCorrect() {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test_namespace",
+                "test_namespace"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        CreateNodeDto testNodeDto = new CreateNodeDto(
+                "TestNodeTitle",
+                "test-node",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto testNode = rolesModelService.createNode(testNodeDto).block();
+
+        ReadNamespaceToEntityDto namespaceToEntity = rolesModelLinkService.readNamespaceToEntityById(testNamespace.id(), testNode.id()).block();
+
+        assertThat(namespaceToEntity.namespaceId()).isEqualTo(testNamespace.id());
+        assertThat(namespaceToEntity.entityId()).isEqualTo(testNode.id());
+        assertThat(testNode).usingRecursiveComparison().ignoringFields("id", "path", "namespace")
+                .isEqualTo(testNodeDto);
+        assertThat(testNode.path()).isEqualTo(testNode.id().toString());
+    }
+
+    @DisplayName("createNode(). Создать 3 ноды. Неймспейс, группа и подгруппа, путь должен быть корректным")
+    @Test void createNodeTreeExpectedCorrectPath() {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test_namespace",
+                "test_namespace"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        // Создаем Неймспейс ноду
         CreateNodeDto namespaceNodeDto = new CreateNodeDto(
                 "Global Namespace",
                 "namespace",
-                null
+                null,
+                testNamespace.id()
         );
-
         ReadNodeDto namespace = rolesModelService.createNode(namespaceNodeDto).block();
 
+        // Создаем групповую ноду
         CreateNodeDto groupNodeDto = new CreateNodeDto(
                 "User Group",
                 "group",
-                namespace.id()
+                namespace.id(),
+                testNamespace.id()
         );
         ReadNodeDto group = rolesModelService.createNode(groupNodeDto).block();
 
+        // Создаем подгрупп ноду
         CreateNodeDto subGroupNodeDto = new CreateNodeDto(
                 "User Sub Group",
                 "group",
-                group.id()
+                group.id(),
+                testNamespace.id()
         );
         ReadNodeDto subGroup = rolesModelService.createNode(subGroupNodeDto).block();
 
+        // Путь Неймспейс ноды верный
+        assertThat(namespace.parentId()).isNull();
+        assertThat(namespace.path()).isEqualTo(namespace.id().toString());
+
+        // Путь Групповой ноды верный
+        assertThat(group.parentId()).isEqualTo(namespace.id());
+        assertThat(group.path()).isEqualTo(namespace.id() + "/" + group.id());
+
+        // Путь подгруппы верный
         assertThat(subGroup.parentId()).isEqualTo(group.id());
         assertThat(subGroup.path()).isEqualTo(namespace.id() + "/" + group.id() + "/" + subGroup.id());
+    }
 
-        System.out.println(subGroup.path());
+    @DisplayName("getNodeById(). Достать 1 ноду по id")
+    @Test void getNodeExpectedCorrectReadNodeDto() {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test_namespace",
+                "test_namespace"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        CreateNodeDto testNodeDto = new CreateNodeDto(
+                "TestNodeTitle",
+                "test-node",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto testNode = rolesModelService.createNode(testNodeDto).block();
+
+        assertThat(testNode).usingRecursiveComparison().ignoringFields("id", "path")
+                .isEqualTo(testNodeDto);
+        assertThat(testNode.path()).isEqualTo(testNode.id().toString());
+    }
+
+    @DisplayName("getNodeById(). Достать 2 ноды по списку id")
+    @Test void getListOfNodesExpectedCorrectReadNodeDto() {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test_namespace",
+                "test_namespace"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        CreateNodeDto testNodeDto1 = new CreateNodeDto(
+                "TestNodeTitle1",
+                "test-node",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto testNode1 = rolesModelService.createNode(testNodeDto1).block();
+
+        CreateNodeDto testNodeDto2 = new CreateNodeDto(
+                "TestNodeTitle2",
+                "test-node",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto testNode2 = rolesModelService.createNode(testNodeDto2).block();
+
+        assertThat(testNode1).usingRecursiveComparison().ignoringFields("id", "path")
+                .isEqualTo(testNodeDto1);
+        assertThat(testNode1.path()).isEqualTo(testNode1.id().toString());
+
+        assertThat(testNode2).usingRecursiveComparison().ignoringFields("id", "path")
+                .isEqualTo(testNodeDto2);
+        assertThat(testNode2.path()).isEqualTo(testNode2.id().toString());
+    }
+
+    @DisplayName("getNodeByPath(). Достать 1 ноду по path")
+    @Test void getNodeByPathExpectedCorrectReadNodeDto() {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test_namespace",
+                "test_namespace"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        // Создаем Неймспейс ноду
+        CreateNodeDto firstNodeDto = new CreateNodeDto(
+                "Global Namespace",
+                "firstNode",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto firstNode = rolesModelService.createNode(firstNodeDto).block();
+
+        // Создаем групповую ноду
+        CreateNodeDto secondNodeDto = new CreateNodeDto(
+                "User Group",
+                "secondNode",
+                firstNode.id(),
+                testNamespace.id()
+        );
+        ReadNodeDto secondNode = rolesModelService.createNode(secondNodeDto).block();
+
+        // Создаем подгрупп ноду
+        CreateNodeDto thirdNodeDto = new CreateNodeDto(
+                "User Sub Group",
+                "thirdNode",
+                secondNode.id(),
+                testNamespace.id()
+        );
+
+        ReadNodeDto thirdNode = rolesModelService.createNode(thirdNodeDto).block();
+        ReadNodeDto nodeByPath = rolesModelService.getNodeByPath(firstNode.id() + "/" + secondNode.id() + "/" + thirdNode.id()).block();
+
+        assertThat(nodeByPath).usingRecursiveComparison().isEqualTo(thirdNode);
     }
 
     // План тестирования методов класса RolesModelService

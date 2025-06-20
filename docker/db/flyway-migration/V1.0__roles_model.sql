@@ -79,7 +79,7 @@ create table roles_model_link.privileges_entities
     entity_id    uuid  -- Уникальный идентификатор сущности
 );
 
-create index idx_entity_id on roles_model_link.privileges_entities(entity_id);
+create index idx_privileges_entities_entity_id on roles_model_link.privileges_entities(entity_id);
 
 -- У сущностей есть такие флаги для фильтрации
 create table roles_model_link.flags_entities
@@ -88,7 +88,7 @@ create table roles_model_link.flags_entities
     entity_id uuid  -- Уникальный идентификатор сущности
 );
 
-create index idx_entity_id on roles_model_link.flags_entities(entity_id);
+create index idx_flags_entities_entity_id on roles_model_link.flags_entities(entity_id);
 
 -- У сущностей есть такие ситуативные данные для фильтрации
 create table roles_model_link.situation_data_entities
@@ -97,7 +97,7 @@ create table roles_model_link.situation_data_entities
     entity_id         uuid  -- Уникальный идентификатор сущности
 );
 
-create index idx_entity_id on roles_model_link.situation_data_entities(entity_id);
+create index idx_situation_data_entities_entity_id on roles_model_link.situation_data_entities(entity_id);
 
 -- У сущностей есть такие библиотечные данные
 create table roles_model_link.library_data_entities
@@ -106,7 +106,7 @@ create table roles_model_link.library_data_entities
     entity_id       uuid  -- Уникальный идентификатор сущности
 );
 
-create index idx_entity_id on roles_model_link.library_data_entities(entity_id);
+create index idx_library_data_entities_entity_id on roles_model_link.library_data_entities(entity_id);
 
 -- Пространство имен содержит внутри такие сущности
 create table roles_model_link.namespaces_entities
@@ -115,7 +115,7 @@ create table roles_model_link.namespaces_entities
     entity_id    uuid  -- Уникальный идентификатор сущности
 );
 
-create index idx_entity_id on roles_model_link.namespaces_entities(entity_id);
+create index idx_namespaces_entities_entity_id on roles_model_link.namespaces_entities(entity_id);
 
 -- Нода содержит внутри такие сущности
 create table roles_model_link.nodes_entities
@@ -124,4 +124,4 @@ create table roles_model_link.nodes_entities
     entity_id uuid  -- Уникальный идентификатор сущности
 );
 
-create index idx_entity_id on roles_model_link.nodes_entities(entity_id);
+create index idx_nodes_entities_entity_id on roles_model_link.nodes_entities(entity_id);
