@@ -21,6 +21,7 @@ public record ReadUserDto(
         List<UUID> situationData,
         List<UUID> libraryData,
         List<UUID> namespaces,
-        List<UUID> privileges
+        List<UUID> privileges,
+        List<UUID> nodes
 ) {
 }

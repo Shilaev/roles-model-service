@@ -1,5 +1,6 @@
 package com.smk.rolesmodelservice.service;
 
+import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.data.roles_model_link.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
@@ -392,35 +393,59 @@ public class RolesModelLinkService {
 
     //region ========================= Utilities Methods =========================
 
-    protected <T> Object addManyToManyLink(UUID objectId, List<UUID> entityIds, Class<T> objectClass) {
-        switch (objectClass.getSimpleName()) {
-            case "Flag" -> {
-                var list = entityIds.stream().map(entId -> new CreateFlagToEntityDto(objectId, entId)).toList();
-                return createFlagToEntity(list).collectList().block();
-            }
-            case "LibraryData" -> {
-                var list = entityIds.stream().map(entId -> new CreateLibraryDataToEntityDto(objectId, entId)).toList();
-                return createLibraryDataToEntity(list).collectList().block();
-            }
-            case "Namespace" -> {
-                var list = entityIds.stream().map(entId -> new CreateNamespaceToEntityDto(objectId, entId)).toList();
-                return createNamespaceToEntity(list).collectList().block();
-            }
-            case "Node" -> {
-                var list = entityIds.stream().map(entId -> new CreateNodeToEntityDto(objectId, entId)).toList();
-                return createNodeToEntity(list).collectList().block();
-            }
-            case "Privilege" -> {
-                var list = entityIds.stream().map(entId -> new CreatePrivilegeToEntityDto(objectId, entId)).toList();
-                return createPrivilegeToEntity(list).collectList().block();
-            }
-            case "SituationData" -> {
-                var list = entityIds.stream().map(entId -> new CreateSituationDataToEntityDto(objectId, entId)).toList();
-                return createSituationDataToEntity(list).collectList().block();
-            }
+    protected <T> Mono<List<?>> addManyToManyLink(UUID objectId, List<UUID> entityIds, Class<T> objectClass) {
+        if (entityIds == null || entityIds.isEmpty()) {
+            return Mono.just(List.of());
         }
-        return null;
+
+        if (objectClass.equals(Flag.class)) {
+            List<CreateFlagToEntityDto> dtos = entityIds.stream()
+                    .map(entId -> new CreateFlagToEntityDto(objectId, entId))
+                    .toList();
+            return createFlagToEntity(dtos)
+                    .collectList()
+                    .map(list -> (List<?>) list);
+        } else if (objectClass.equals(LibraryData.class)) {
+            List<CreateLibraryDataToEntityDto> dtos = entityIds.stream()
+                    .map(entId -> new CreateLibraryDataToEntityDto(objectId, entId))
+                    .toList();
+            return createLibraryDataToEntity(dtos)
+                    .collectList()
+                    .map(list -> (List<?>) list);
+        } else if (objectClass.equals(Namespace.class)) {
+            List<CreateNamespaceToEntityDto> dtos = entityIds.stream()
+                    .map(entId -> new CreateNamespaceToEntityDto(objectId, entId))
+                    .toList();
+            return createNamespaceToEntity(dtos)
+                    .collectList()
+                    .map(list -> (List<?>) list);
+        } else if (objectClass.equals(Node.class)) {
+            List<CreateNodeToEntityDto> dtos = entityIds.stream()
+                    .map(entId -> new CreateNodeToEntityDto(objectId, entId))
+                    .toList();
+            return createNodeToEntity(dtos)
+                    .collectList()
+                    .map(list -> (List<?>) list);
+        } else if (objectClass.equals(Privilege.class)) {
+            List<CreatePrivilegeToEntityDto> dtos = entityIds.stream()
+                    .map(entId -> new CreatePrivilegeToEntityDto(objectId, entId))
+                    .toList();
+            return createPrivilegeToEntity(dtos)
+                    .collectList()
+                    .map(list -> (List<?>) list);
+        } else if (objectClass.equals(SituationData.class)) {
+            List<CreateSituationDataToEntityDto> dtos = entityIds.stream()
+                    .map(entId -> new CreateSituationDataToEntityDto(objectId, entId))
+                    .toList();
+            return createSituationDataToEntity(dtos)
+                    .collectList()
+                    .map(list -> (List<?>) list);
+        } else {
+            return Mono.just(List.of());
+        }
     }
+
+
 
 
     //endregion

@@ -154,56 +154,56 @@ public class RolesModelService {
                         dto.username(),
                         passwordEncoder.encode(dto.password()),
                         dto.isEnabled(),
-                        dto.disabledReason(),
-                        dto.disabledAt(),
+                        dto.isEnabled() == true ? null : dto.disabledReason(),
+                        dto.isEnabled() == true ? null : dto.disabledAt(),
                         dto.isBlocked(),
-                        dto.blockedReason(),
-                        dto.blockedAt()
+                        dto.isBlocked() == true ? null : dto.blockedReason(),
+                        dto.isBlocked() == true ? null : dto.blockedAt()
                 )).flatMap(savedUser -> {
                     // Получаем все связанные данные по пользователю асинхронно
-                    Mono<List<UUID>> flagIds = dto.userFlags().isEmpty()
+                    Mono<List<UUID>> flagIds = dto.userFlags() == null || dto.userFlags().isEmpty()
                             ? Mono.just(List.of())
                             : getFlagsByIds(dto.userFlags()).map(ReadFlagDto::id).collectList()
                             .doOnNext(fIds -> fIds.forEach(fId ->
                                     rolesModelLinkService.addManyToManyLink(fId, List.of(savedUser.getId()), Flag.class))
                             );
 
-                    Mono<List<UUID>> situationDataIds = dto.situationData().isEmpty()
+                    Mono<List<UUID>> situationDataIds = dto.situationData() == null || dto.situationData().isEmpty()
                             ? Mono.just(List.of())
                             : getSituationDataByIds(dto.situationData()).map(ReadSituationDataDto::id).collectList()
                             .doOnNext(sdIds -> sdIds.forEach(sdId ->
                                     rolesModelLinkService.addManyToManyLink(sdId, List.of(savedUser.getId()), SituationData.class))
                             );
 
-                    Mono<List<UUID>> libraryDataIds = dto.libraryData().isEmpty()
+                    Mono<List<UUID>> libraryDataIds = dto.libraryData() == null || dto.libraryData().isEmpty()
                             ? Mono.just(List.of())
                             : getLibraryDataById(dto.libraryData()).map(ReadLibraryDataDto::id).collectList()
                             .doOnNext(ldIds -> ldIds.forEach(ldId ->
                                     rolesModelLinkService.addManyToManyLink(ldId, List.of(savedUser.getId()), LibraryData.class))
                             );
 
-                    Mono<List<UUID>> namespaceIds = dto.namespaces().isEmpty()
+                    Mono<List<UUID>> namespaceIds = dto.namespaces() == null || dto.namespaces().isEmpty()
                             ? Mono.just(List.of())
                             : getNamespacesById(dto.namespaces()).map(ReadNamespaceDto::id).collectList()
                             .doOnNext(nsIds -> nsIds.forEach(nsId ->
                                     rolesModelLinkService.addManyToManyLink(nsId, List.of(savedUser.getId()), Namespace.class))
                             );
 
-                    Mono<List<UUID>> privilegeIds = dto.privileges().isEmpty()
+                    Mono<List<UUID>> privilegeIds = dto.privileges() == null || dto.privileges().isEmpty()
                             ? Mono.just(List.of())
                             : getPrivilegesByIds(dto.privileges()).map(ReadPrivilegesDto::id).collectList()
                             .doOnNext(privIds -> privIds.forEach(privId ->
                                     rolesModelLinkService.addManyToManyLink(privId, List.of(savedUser.getId()), Privilege.class))
                             );
 
-                    Mono<List<UUID>> nodeIds = dto.nodes().isEmpty()
+                    Mono<List<UUID>> nodeIds = dto.nodes() == null || dto.nodes().isEmpty()
                             ? Mono.just(List.of())
                             : getNodeById(dto.nodes()).map(ReadNodeDto::id).collectList()
                             .doOnNext(nIds -> nIds.forEach(nId ->
                                     rolesModelLinkService.addManyToManyLink(nId, List.of(savedUser.getId()), Node.class))
                             );
 
-                    return Mono.zip(flagIds, situationDataIds, libraryDataIds, namespaceIds, privilegeIds)
+                    return Mono.zip(flagIds, situationDataIds, libraryDataIds, namespaceIds, privilegeIds, nodeIds)
                             .map(tuple -> new ReadUserDto(
                                     savedUser.getId(),
                                     savedUser.getUsername(),
@@ -218,7 +218,8 @@ public class RolesModelService {
                                     tuple.getT2(), // situationDataIds
                                     tuple.getT3(), // libraryDataIds
                                     tuple.getT4(), // namespaceIds
-                                    tuple.getT5() // privilegeIds
+                                    tuple.getT5(), // privilegeIds
+                                    tuple.getT6() // nodeIds
                             ));
                 })
                 .onErrorMap(e -> new DBException("Ошибка при сохранении пользователя", e.getCause()));
@@ -408,7 +409,7 @@ public class RolesModelService {
                 .block();
 
         // Добавить ManyToMany к namespace
-        rolesModelLinkService.addManyToManyLink(dto.namespace(), List.of(updatedNode.getId()), Namespace.class);
+        rolesModelLinkService.addManyToManyLink(dto.namespace(), List.of(updatedNode.getId()), Namespace.class).block();
 
         // Возвращаем объект ReadNodeDto с данными о созданной ноде
         return Mono.just(new ReadNodeDto(

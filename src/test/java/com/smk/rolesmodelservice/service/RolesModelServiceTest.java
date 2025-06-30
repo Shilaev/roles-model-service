@@ -7,6 +7,8 @@ import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.User.CreateUserDto;
+import com.smk.rolesmodelservice.dto.roles_model.User.ReadUserDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
@@ -18,12 +20,14 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.r2dbc.core.DatabaseClient;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -111,6 +115,7 @@ public class RolesModelServiceTest {
     //endregion setup
 
     @Autowired private RolesModelService rolesModelService;
+    @Autowired private PasswordEncoder passwordEncoder;
 
     //region ========================= Node tests =========================
 
@@ -539,6 +544,63 @@ public class RolesModelServiceTest {
     //region ========================= User tests =========================
 
     //createUser
+    @DisplayName("createUser(). Создать 1 пользователя")
+    @Test void createUserExpectedCorrect() {
+        //region additional info
+        //namespaces
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test-namespace",
+                "test-description"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        //userflag
+        //situationData
+        //libraryData
+        //privileges
+        //nodes
+
+        //endregion
+
+        CreateUserDto testUserDto = new CreateUserDto(
+                "test-username",
+                "test-username",
+
+                true,
+                null,
+                null,
+
+                false,
+                null,
+                null,
+
+                null,
+                null,
+                null,
+                List.of(testNamespace.id()),
+                null,
+                null
+        );
+
+        ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
+
+        assertThat(testUser.username()).isEqualTo(testUserDto.username());
+        assertThat(passwordEncoder.matches(testUserDto.password(), testUser.password())).isTrue();
+        assertThat(testUser.isEnabled()).isEqualTo(testUserDto.isEnabled());
+        assertThat(testUser.disabledReason()).isEqualTo(testUserDto.disabledReason());
+        assertThat(testUser.disabledAt()).isEqualTo(testUserDto.disabledAt());
+        assertThat(testUser.isBlocked()).isEqualTo(testUserDto.isBlocked());
+        assertThat(testUser.blockedReason()).isEqualTo(testUserDto.blockedReason());
+        assertThat(testUser.blockedAt()).isEqualTo(testUserDto.blockedAt());
+
+        assertThat(testUser.userFlags()).isEqualTo(Collections.emptyList());
+        assertThat(testUser.situationData()).isEqualTo(Collections.emptyList());
+        assertThat(testUser.libraryData()).isEqualTo(Collections.emptyList());
+        assertThat(testUser.namespaces()).isEqualTo(testUserDto.namespaces());
+        assertThat(testUser.privileges()).isEqualTo(Collections.emptyList());
+        assertThat(testUser.nodes()).isEqualTo(Collections.emptyList());
+    }
+
     //getUserById | Users
     //getUserByUsername | Users
     //authenticateUser
