@@ -3,22 +3,29 @@ package com.smk.rolesmodelservice.service;
 import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
+import com.smk.rolesmodelservice.exception_handling.exception.DBException;
+import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
+import com.smk.rolesmodelservice.repository.roles_model.NodeRepository;
+import com.smk.rolesmodelservice.repository.roles_model_link.NodeToEntityRepository;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.catchThrowable;
@@ -40,6 +47,9 @@ public class RolesModelServiceTest {
             .withUsername("roles-model")
             .withPassword("roles-model");
     @Autowired private RolesModelLinkService rolesModelLinkService;
+    @Autowired private NamespaceRepository namespaceRepository;
+    @Autowired private NodeRepository nodeRepository;
+    @Autowired private NodeToEntityRepository nodeToEntityRepository;
 
     /**
      * Динамическая регистрация свойств тестконтейнера, чтобы приложение могло обращаться к нему.
@@ -74,9 +84,19 @@ public class RolesModelServiceTest {
      */
     @BeforeEach
     void setUpDatabase() {
+        TestUtils.truncateTable(dbClient, "roles_model", "flags", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "situation_data", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "library_data", true);
         TestUtils.truncateTable(dbClient, "roles_model", "nodes", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "privileges", true);
         TestUtils.truncateTable(dbClient, "roles_model", "namespaces", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "users", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "privileges_entities", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "flags_entities", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "situation_data_entities", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "library_data_entities", true);
         TestUtils.truncateTable(dbClient, "roles_model_link", "namespaces_entities", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "nodes_entities", true);
     }
 
     /**
@@ -186,7 +206,7 @@ public class RolesModelServiceTest {
         assertThat(subGroup.path()).isEqualTo(namespace.id() + "/" + group.id() + "/" + subGroup.id());
     }
 
-    @DisplayName("createNode(). Првоерка, что нельзя создать ноду с одинаковыми title")
+    @DisplayName("createNode(). Проверка, что нельзя создать ноду с одинаковыми title")
     @Test void shouldFailedCreateNodeWithExistingTitle() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test_namespace",
@@ -210,7 +230,7 @@ public class RolesModelServiceTest {
         );
 
         assertThat(catchThrowable(() -> rolesModelService.createNode(testNodeDto2).block()))
-                .isInstanceOf(DuplicateKeyException.class);
+                .isInstanceOf(DBException.class);
     }
 
     @DisplayName("getNodeById(). Достать 1 ноду по id")
@@ -258,13 +278,9 @@ public class RolesModelServiceTest {
         );
         ReadNodeDto testNode2 = rolesModelService.createNode(testNodeDto2).block();
 
-        assertThat(testNode1).usingRecursiveComparison().ignoringFields("id", "path")
-                .isEqualTo(testNodeDto1);
-        assertThat(testNode1.path()).isEqualTo(testNode1.id().toString());
-
-        assertThat(testNode2).usingRecursiveComparison().ignoringFields("id", "path")
-                .isEqualTo(testNodeDto2);
-        assertThat(testNode2.path()).isEqualTo(testNode2.id().toString());
+        assertThat(rolesModelService.getNodeById(List.of(testNode1.id(), testNode2.id())).collectList().block()).usingRecursiveComparison().ignoringFields("id",
+                        "path")
+                .isEqualTo(List.of(testNodeDto1, testNodeDto2));
     }
 
     @DisplayName("getNodeByPath(). Достать 1 ноду по path")
@@ -361,6 +377,47 @@ public class RolesModelServiceTest {
         assertThat(updatedNode.parentId()).isEqualTo(updatedParentNode.id());
     }
 
+    @DisplayName("generateNodePath(). Правильно генерирует путь для Ноды")
+    @Test void generateNodePathExpectedCorrectReadNodeDto() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test_namespace",
+                "test_namespace"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        // Создаем Неймспейс ноду
+        CreateNodeDto namespaceNodeDto = new CreateNodeDto(
+                "Global Namespace",
+                "namespace",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto namespace = rolesModelService.createNode(namespaceNodeDto).block();
+
+        CreateNodeDto groupNodeDto = new CreateNodeDto(
+                "group node",
+                "group",
+                namespace.id(),
+                testNamespace.id()
+        );
+        ReadNodeDto group = rolesModelService.createNode(groupNodeDto).block();
+
+        CreateNodeDto subGroupNodeDto = new CreateNodeDto(
+                "sub group node",
+                "subgroup",
+                group.id(),
+                testNamespace.id()
+        );
+        ReadNodeDto subGroupNode = rolesModelService.createNode(subGroupNodeDto).block();
+
+        Method generateNodePath = RolesModelService.class.getDeclaredMethod("generateNodePath", UUID.class, UUID.class);
+        generateNodePath.setAccessible(true);
+
+        String generatedPath = (String) generateNodePath.invoke(rolesModelService, subGroupNode.id(), group.id());
+
+        assertThat(generatedPath).isEqualTo(namespace.id() + "/" + group.id() + "/" + subGroupNode.id());
+    }
+
     //endregion
 
     //region ========================= Namespace tests =========================
@@ -394,6 +451,97 @@ public class RolesModelServiceTest {
         assertThat(testNamespaces).usingRecursiveComparison().ignoringFields("id")
                 .isEqualTo(List.of(testNamespaceDto1, testNamespaceDto2));
     }
+
+    @DisplayName("createNamespace(). Проверка, что нельзя создать Namespace, если подобный title уже существует.")
+    @Test void shouldFailedCreateNamespaceWithExistingTitle() {
+        CreateNamespaceDto testNamespaceDto1 = new CreateNamespaceDto(
+                "test-namespace1",
+                "test-description1"
+        );
+        rolesModelService.createNamespace(testNamespaceDto1).block();
+
+        CreateNamespaceDto testNamespaceDto_With_Non_Unique_Title = new CreateNamespaceDto(
+                "test-namespace1",
+                "test-description1"
+        );
+
+        assertThat(catchThrowable(() -> rolesModelService.createNamespace(testNamespaceDto_With_Non_Unique_Title).block()))
+                .isInstanceOf(DBException.class);
+    }
+
+    @DisplayName("getNamespaceById(). Достать 1 неймспейс по id")
+    @Test void getNamespaceByIdExpectedCorrectReadNamespaceDto() {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test-namespace",
+                "test-description"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        assertThat(rolesModelService.getNamespaceById(testNamespace.id()).block())
+                .usingRecursiveComparison().ignoringFields("id")
+                .isEqualTo(testNamespaceDto);
+    }
+
+    @DisplayName("getNamespaceByTitle(). Достать 1 неймспейс по title")
+    @Test void getNamespaceByTitleExpectedCorrectReadNamespaceDto() {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test-namespace",
+                "test-description"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        assertThat(rolesModelService.getNamespaceByTitle(testNamespace.title()).block())
+                .usingRecursiveComparison().ignoringFields("id")
+                .isEqualTo(testNamespaceDto);
+    }
+
+    @DisplayName("getNamespacesById(). Достать несколько неймспейсов по списку Id")
+    @Test void getNamespacesByIdExpectedCorrectReadNamespaceDto() {
+        CreateNamespaceDto testNamespaceDto1 = new CreateNamespaceDto(
+                "test-namespace1",
+                "test-description1"
+        );
+        ReadNamespaceDto testNamespace1 = rolesModelService.createNamespace(testNamespaceDto1).block();
+
+        CreateNamespaceDto testNamespaceDto2 = new CreateNamespaceDto(
+                "test-namespace2",
+                "test-description2"
+        );
+        ReadNamespaceDto testNamespace2 = rolesModelService.createNamespace(testNamespaceDto2).block();
+
+        assertThat(rolesModelService.getNamespacesById(List.of(testNamespace1.id(), testNamespace2.id())).collectList().block())
+                .usingRecursiveComparison().ignoringFields("id")
+                .isEqualTo(List.of(testNamespaceDto1, testNamespaceDto2));
+    }
+
+    @DisplayName("updateNamespace(). Обновить информацию о неймспейсе")
+    @Test void updateNamespaceExpectedCorrect() {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test-namespace",
+                "test-description"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        UpdateNamespaceDto updateNamespaceDto = new UpdateNamespaceDto(
+                testNamespace.id(),
+                "new-title",
+                "new-description"
+        );
+
+        ReadNamespaceDto updatedNamespace = rolesModelService.updateNamespace(updateNamespaceDto).block();
+
+        assertThat(updatedNamespace).usingRecursiveComparison().ignoringFields("id")
+                .isEqualTo(updateNamespaceDto);
+    }
+
+    //endregion
+
+    //region ========================= User tests =========================
+
+    //createUser
+    //getUserById | Users
+    //getUserByUsername | Users
+    //authenticateUser
 
     //endregion
 

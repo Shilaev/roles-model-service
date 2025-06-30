@@ -14,17 +14,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     public ResponseEntity<String> handleDBException(DBException exception) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).contentType(MediaType.APPLICATION_JSON)
-                .body("Ошибка базы данных: " + exception.getMessage() + exception.getCause());
-    }
-
-    public ResponseEntity<String> handleDBException(DuplicateKeyException exception) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).contentType(MediaType.APPLICATION_JSON)
-                .body("Ошибка базы данных: " + exception.getMessage() + exception.getCause());
+                .body("Ошибка базы данных: " + exception.getMessage() + " | " + exception.getCause());
     }
 
     public ResponseEntity<String> handleSecurityException(SecurityException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).contentType(MediaType.APPLICATION_JSON)
-                .body("Ошибка безопасности" + exception.getMessage() + exception.getCause());
+                .body("Ошибка безопасности" + exception.getMessage() + " | " +  exception.getCause());
     }
 
 

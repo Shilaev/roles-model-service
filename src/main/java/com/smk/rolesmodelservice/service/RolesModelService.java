@@ -109,7 +109,7 @@ public class RolesModelService {
      * @param ids Список UUID.
      * @return Flux с DTO Namespaces.
      */
-    public Flux<ReadNamespaceDto> getNamespacesByIds(List<UUID> ids) {
+    public Flux<ReadNamespaceDto> getNamespacesById(List<UUID> ids) {
         return namespaceRepository.readNamespacesById(ids);
     }
 
@@ -184,7 +184,7 @@ public class RolesModelService {
 
                     Mono<List<UUID>> namespaceIds = dto.namespaces().isEmpty()
                             ? Mono.just(List.of())
-                            : getNamespacesByIds(dto.namespaces()).map(ReadNamespaceDto::id).collectList()
+                            : getNamespacesById(dto.namespaces()).map(ReadNamespaceDto::id).collectList()
                             .doOnNext(nsIds -> nsIds.forEach(nsId ->
                                     rolesModelLinkService.addManyToManyLink(nsId, List.of(savedUser.getId()), Namespace.class))
                             );
@@ -230,7 +230,7 @@ public class RolesModelService {
      * @param dtoList Список DTO для создания пользователей.
      * @return Flux с DTO созданных пользователей.
      */
-    public Flux<ReadUserDto> createUsers(List<CreateUserDto> dtoList) {
+    public Flux<ReadUserDto> createUser(List<CreateUserDto> dtoList) {
         return Flux.fromIterable(dtoList)
                 .flatMap(this::createUser)
                 .onErrorMap(e -> new DBException("Ошибка при сохранении пользователей", e.getCause()));
@@ -380,7 +380,7 @@ public class RolesModelService {
                 dto.type(),
                 dto.parentId(),
                 ""
-        ));
+        )).onErrorMap(e -> new DBException("Ошибка при сохранении Node", e.getCause()));
 
         Node node = new Node(
                 dto.title(),
@@ -390,19 +390,22 @@ public class RolesModelService {
         );
 
         // Сохраняем ноду в репозитории
-        node = nodeRepository.save(node).block();
+        node = nodeRepository.save(node)
+                .onErrorMap(e -> new DBException("Ошибка при сохранении Node", e.getCause()))
+                .block();
 
         // Генерируем путь для ноды
         node.setPath(generateNodePath(node.getId(), dto.parentId()));
 
         // Обновляем сохраненную ноду
         Node updatedNode = nodeRepository.save(new Node(
-                node.getId(),
-                node.getTitle(),
-                node.getType(),
-                node.getParentId(),
-                node.getPath()
-        )).block();
+                        node.getId(),
+                        node.getTitle(),
+                        node.getType(),
+                        node.getParentId(),
+                        node.getPath()
+                )).onErrorMap(e -> new DBException("Ошибка при сохранении Node", e.getCause()))
+                .block();
 
         // Добавить ManyToMany к namespace
         rolesModelLinkService.addManyToManyLink(dto.namespace(), List.of(updatedNode.getId()), Namespace.class);
