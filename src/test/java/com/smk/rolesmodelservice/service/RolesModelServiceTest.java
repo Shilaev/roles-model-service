@@ -37,6 +37,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -628,10 +629,15 @@ public class RolesModelServiceTest {
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
 
         //userflag
-        CreateFlagDto testFlagDto = new CreateFlagDto(
-                "testFlag"
+        CreateFlagDto testFlagDto1 = new CreateFlagDto(
+                "testFlag1"
         );
-        ReadFlagDto testFlag = rolesModelService.createFlag(testFlagDto).block();
+        ReadFlagDto testFlag1 = rolesModelService.createFlag(testFlagDto1).block();
+
+        CreateFlagDto testFlagDto2 = new CreateFlagDto(
+                "testFlag2"
+        );
+        ReadFlagDto testFlag2 = rolesModelService.createFlag(testFlagDto2).block();
 
         //situationData
         CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
@@ -669,15 +675,15 @@ public class RolesModelServiceTest {
                 "test-username",
                 "test-username",
 
-                true,
-                null,
-                null,
-
                 false,
-                null,
-                null,
+                "disabled_reason",
+                ZonedDateTime.now(),
 
-                Map.of(testFlag.id(), true),
+                true,
+                "blocked_reason",
+                ZonedDateTime.now(),
+
+                Map.of(testFlag1.id(), true, testFlag2.id(), false),
                 List.of(testSituationData.id()),
                 List.of(testLibraryData.id()),
                 List.of(testNamespace.id()),

@@ -163,8 +163,8 @@ public class RolesModelService {
                         dto.isEnabled() ? null : dto.disabledReason(),
                         dto.isEnabled() ? null : dto.disabledAt(),
                         dto.isBlocked(),
-                        dto.isBlocked() ? null : dto.blockedReason(),
-                        dto.isBlocked() ? null : dto.blockedAt()
+                        dto.isBlocked() ? dto.blockedReason() : null,
+                        dto.isBlocked() ? dto.blockedAt() : null
                 ))
                 .flatMap(savedUser -> {
                     // 1) Сохраняем флаги с булевыми значениями
