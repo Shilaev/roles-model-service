@@ -50,7 +50,8 @@ public class RolesModelLinkService {
     protected Mono<ReadFlagToEntityDto> createFlagToEntity(CreateFlagToEntityDto dto) {
         return flagToEntityRepository.save(new FlagToEntity(
                         dto.flagId(),
-                        dto.entityId()
+                        dto.entityId(),
+                        dto.booleanValue()
                 ))
                 .onErrorMap(e -> new DBException("Ошибка при сохранении связки флаг - сущность", e.getCause()))
                 .map(savedFlagToEntity -> new ReadFlagToEntityDto(
@@ -397,15 +398,7 @@ public class RolesModelLinkService {
         if (entityIds == null || entityIds.isEmpty()) {
             return Mono.just(List.of());
         }
-
-        if (objectClass.equals(Flag.class)) {
-            List<CreateFlagToEntityDto> dtos = entityIds.stream()
-                    .map(entId -> new CreateFlagToEntityDto(objectId, entId))
-                    .toList();
-            return createFlagToEntity(dtos)
-                    .collectList()
-                    .map(list -> (List<?>) list);
-        } else if (objectClass.equals(LibraryData.class)) {
+        if (objectClass.equals(LibraryData.class)) {
             List<CreateLibraryDataToEntityDto> dtos = entityIds.stream()
                     .map(entId -> new CreateLibraryDataToEntityDto(objectId, entId))
                     .toList();
@@ -445,8 +438,13 @@ public class RolesModelLinkService {
         }
     }
 
-
-
+    protected Mono<FlagToEntity> addFlagToEntityLink(UUID flagId, UUID entityId, Boolean value) {
+        return flagToEntityRepository.save(new FlagToEntity(
+                flagId,
+                entityId,
+                value
+        ));
+    }
 
     //endregion
 }

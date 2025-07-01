@@ -1,6 +1,8 @@
 package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.TestUtils;
+import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
+import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
@@ -538,6 +540,31 @@ public class RolesModelServiceTest {
         assertThat(updatedNamespace).usingRecursiveComparison().ignoringFields("id")
                 .isEqualTo(updateNamespaceDto);
     }
+
+    //endregion
+
+    //region ========================= Flag tests =========================
+    @DisplayName("createFlag(). Создать 1 Flag")
+    @Test void createFlagExpectedCorrect() {
+        CreateFlagDto trueFlagDto = new CreateFlagDto(
+                "TrueFlag"
+        );
+        ReadFlagDto trueFlag = rolesModelService.createFlag(trueFlagDto).block();
+
+        assertThat(trueFlag).usingRecursiveComparison().ignoringFields("id")
+                .isEqualTo(trueFlagDto);
+    }
+    //endregion
+
+    //region ========================= Situation Data tests =========================
+
+    //endregion
+
+    //region ========================= Library Data tests =========================
+
+    //endregion
+
+    //region ========================= Privileges tests =========================
 
     //endregion
 

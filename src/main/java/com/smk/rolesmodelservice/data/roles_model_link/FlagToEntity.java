@@ -13,4 +13,5 @@ import java.util.UUID;
 public class FlagToEntity {
     @Column("flag_id") private UUID flagId;
     @Column("entity_id") private UUID entityId;
+    @Column("booleanValue") private Boolean value;
 }

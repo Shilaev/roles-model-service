@@ -4,6 +4,7 @@ import java.util.UUID;
 
 public record CreateFlagToEntityDto(
         UUID flagId,
-        UUID entityId
+        UUID entityId,
+        Boolean booleanValue
 ) {
 }

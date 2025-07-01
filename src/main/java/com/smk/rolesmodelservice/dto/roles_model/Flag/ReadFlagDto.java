@@ -4,7 +4,6 @@ import java.util.UUID;
 
 public record ReadFlagDto(
         UUID id,
-        String title,
-        Boolean booleanValue
+        String title
 ) {
 }

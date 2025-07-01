@@ -17,7 +17,6 @@ import java.util.UUID;
 public class Flag implements Persistable<UUID> {
     @Id private UUID id;
     @Column("title") private String title;
-    @Column("boolean_value") private Boolean booleanValue;
 
     @Transient @JsonIgnore
     private boolean isNew = false;
@@ -26,16 +25,14 @@ public class Flag implements Persistable<UUID> {
         return isNew;
     }
 
-    public Flag(String title, Boolean booleanValue) {
+    public Flag(String title) {
         this.isNew = true;
         this.id = UUID.randomUUID();
         this.title = title;
-        this.booleanValue = booleanValue;
     }
 
-    public Flag(UUID id, String title, Boolean booleanValue) {
+    public Flag(UUID id, String title) {
         this.id = id;
         this.title = title;
-        this.booleanValue = booleanValue;
     }
 }

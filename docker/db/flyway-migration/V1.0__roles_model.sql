@@ -4,9 +4,8 @@ create schema if not exists roles_model;
 -- Таблица для хранения флагов, которые могут использоваться для фильтрации сущностей
 create table roles_model.flags
 (
-    id            uuid primary key,   -- Уникальный идентификатор флага
-    title         varchar(30) unique, -- Название флага (уникальное)
-    boolean_value boolean             -- Логическое значение флага
+    id    uuid primary key,  -- Уникальный идентификатор флага
+    title varchar(30) unique -- Название флага (уникальное)
 );
 
 -- Таблица для хранения ситуативных данных, таких как текстовые или числовые значения
@@ -29,11 +28,11 @@ create table roles_model.library_data
 -- Структура данных организована в виде дерева
 create table roles_model.nodes
 (
-    id                uuid primary key,                                -- Уникальный идентификатор узла
-    title             varchar(30) unique,                              -- Название узла (уникальное)
-    type              varchar(30),                                     -- Тип узла
-    parent_id         uuid references roles_model.nodes (id),          -- Ссылка на родительский узел
-    path text                                                          -- Путь к узлу
+    id        uuid primary key,                       -- Уникальный идентификатор узла
+    title     varchar(30) unique,                     -- Название узла (уникальное)
+    type      varchar(30),                            -- Тип узла
+    parent_id uuid references roles_model.nodes (id), -- Ссылка на родительский узел
+    path      text                                    -- Путь к узлу
 );
 
 create unique index idx_unique_nodes_path on roles_model.nodes (path);
@@ -41,32 +40,32 @@ create unique index idx_unique_nodes_path on roles_model.nodes (path);
 -- Таблица для хранения привилегий, которые могут быть связаны с пользователями
 create table roles_model.privileges
 (
-    id                uuid primary key,                                -- Уникальный идентификатор привилегии
-    title             varchar(30) unique                               -- Название привилегии (уникальное)
+    id    uuid primary key,  -- Уникальный идентификатор привилегии
+    title varchar(30) unique -- Название привилегии (уникальное)
 );
 
 -- Таблица для хранения сервисов, к которым привязаны пользователи и другие сущности
 create table roles_model.namespaces
 (
-    id                uuid primary key,                                -- Уникальный идентификатор сервиса
-    title             varchar(30) unique,                              -- Название сервиса (уникальное)
-    description       varchar(300)                                     -- Описание сервиса
+    id          uuid primary key,   -- Уникальный идентификатор сервиса
+    title       varchar(30) unique, -- Название сервиса (уникальное)
+    description varchar(300)        -- Описание сервиса
 );
 
 -- Таблица для хранения базовой информации о пользователях
 create table roles_model.users
 (
-    id                uuid primary key,                                -- Уникальный идентификатор пользователя
-    username          varchar(200) unique,                             -- Уникальное имя пользователя
-    password          varchar(500),                                     -- Пароль пользователя
+    id              uuid primary key,         -- Уникальный идентификатор пользователя
+    username        varchar(200) unique,      -- Уникальное имя пользователя
+    password        varchar(500),             -- Пароль пользователя
 
-    is_enabled        boolean,                                         -- Статус активности пользователя
-    disabled_reason   varchar(100),                                    -- Причина отключения пользователя
-    disabled_at       timestamp with time zone,                        -- Время отключения пользователя
+    is_enabled      boolean,                  -- Статус активности пользователя
+    disabled_reason varchar(100),             -- Причина отключения пользователя
+    disabled_at     timestamp with time zone, -- Время отключения пользователя
 
-    is_blocked        boolean,                                         -- Статус блокировки пользователя
-    blocked_reason    varchar(100),                                    -- Причина блокировки пользователя
-    blocked_at        timestamp with time zone                        -- Время блокировки пользователя
+    is_blocked      boolean,                  -- Статус блокировки пользователя
+    blocked_reason  varchar(100),             -- Причина блокировки пользователя
+    blocked_at      timestamp with time zone  -- Время блокировки пользователя
 );
 
 -- Создание схемы для хранения связей между сущностями и флагами
@@ -79,16 +78,17 @@ create table roles_model_link.privileges_entities
     entity_id    uuid  -- Уникальный идентификатор сущности
 );
 
-create index idx_privileges_entities_entity_id on roles_model_link.privileges_entities(entity_id);
+create index idx_privileges_entities_entity_id on roles_model_link.privileges_entities (entity_id);
 
 -- У сущностей есть такие флаги для фильтрации
 create table roles_model_link.flags_entities
 (
-    flag_id   uuid, -- Уникальный идентификатор флага
-    entity_id uuid  -- Уникальный идентификатор сущности
+    flag_id      uuid, -- Уникальный идентификатор флага
+    entity_id    uuid, -- Уникальный идентификатор сущности
+    booleanValue bool  -- Значение флага для каждой связки
 );
 
-create index idx_flags_entities_entity_id on roles_model_link.flags_entities(entity_id);
+create index idx_flags_entities_entity_id on roles_model_link.flags_entities (entity_id);
 
 -- У сущностей есть такие ситуативные данные для фильтрации
 create table roles_model_link.situation_data_entities
@@ -97,7 +97,7 @@ create table roles_model_link.situation_data_entities
     entity_id         uuid  -- Уникальный идентификатор сущности
 );
 
-create index idx_situation_data_entities_entity_id on roles_model_link.situation_data_entities(entity_id);
+create index idx_situation_data_entities_entity_id on roles_model_link.situation_data_entities (entity_id);
 
 -- У сущностей есть такие библиотечные данные
 create table roles_model_link.library_data_entities
@@ -106,7 +106,7 @@ create table roles_model_link.library_data_entities
     entity_id       uuid  -- Уникальный идентификатор сущности
 );
 
-create index idx_library_data_entities_entity_id on roles_model_link.library_data_entities(entity_id);
+create index idx_library_data_entities_entity_id on roles_model_link.library_data_entities (entity_id);
 
 -- Пространство имен содержит внутри такие сущности
 create table roles_model_link.namespaces_entities
@@ -115,7 +115,7 @@ create table roles_model_link.namespaces_entities
     entity_id    uuid  -- Уникальный идентификатор сущности
 );
 
-create index idx_namespaces_entities_entity_id on roles_model_link.namespaces_entities(entity_id);
+create index idx_namespaces_entities_entity_id on roles_model_link.namespaces_entities (entity_id);
 
 -- Нода содержит внутри такие сущности
 create table roles_model_link.nodes_entities
@@ -124,4 +124,4 @@ create table roles_model_link.nodes_entities
     entity_id uuid  -- Уникальный идентификатор сущности
 );
 
-create index idx_nodes_entities_entity_id on roles_model_link.nodes_entities(entity_id);
+create index idx_nodes_entities_entity_id on roles_model_link.nodes_entities (entity_id);
