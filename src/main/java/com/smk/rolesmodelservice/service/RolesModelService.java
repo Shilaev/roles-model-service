@@ -129,6 +129,7 @@ public class RolesModelService {
         return namespaceRepository.readNamespaceById(updates.id())
                 .switchIfEmpty(Mono.error(new DBException("Namespace не найден по ID: " + updates.id())))
                 .flatMap(existingNamespace -> {
+                    // Определяем обновлённые поля, если они заданы и отличаются от текущих
                     String updatedTitle =
                             (updates.title() != null && !updates.title().isBlank() && !updates.title().equals(existingNamespace.title()))
                                     ? updates.title()
@@ -248,6 +249,7 @@ public class RolesModelService {
                                 );
                     }
 
+                    // Объединяем все результаты и создаём ReadUserDto с полной информацией
                     return Mono.zip(flagMapsMono, situationDataIdsMono, libraryDataIdsMono, namespaceIdsMono, privilegeIdsMono, nodeIdsMono)
                             .map(tuple -> new ReadUserDto(
                                     savedUser.getId(),
@@ -318,6 +320,7 @@ public class RolesModelService {
                     if (!passwordMatches) {
                         return Mono.error(new SecurityException("Неверное имя пользователя или пароль"));
                     }
+                    // Генерация JWT с данными пользователя и сроком действия
                     String jwt = jwtMarshallerService.serialize(new JwtDto(
                             user.id(),
                             user.username(),
@@ -336,6 +339,12 @@ public class RolesModelService {
 
     //region ========================= Flag Methods =========================
 
+    /**
+     * Создает новый флаг.
+     *
+     * @param dto DTO с данными для создания флага.
+     * @return Mono с DTO созданного флага.
+     */
     public Mono<ReadFlagDto> createFlag(CreateFlagDto dto) {
         return flagRepository.save(new Flag(
                         dto.title()
@@ -371,6 +380,12 @@ public class RolesModelService {
 
     //region ========================= SituationData Methods =========================
 
+    /**
+     * Создает новые данные ситуации.
+     *
+     * @param dto DTO с данными для создания SituationData.
+     * @return Mono с DTO созданных данных ситуации.
+     */
     public Mono<ReadSituationDataDto> createSituationData(CreateSituationDataDto dto) {
         return situationDataRepository.save(new SituationData(
                         dto.title(),
@@ -410,6 +425,12 @@ public class RolesModelService {
 
     //region ========================= LibraryData Methods =========================
 
+    /**
+     * Создает новые библиотечные данные.
+     *
+     * @param dto DTO с данными для создания LibraryData.
+     * @return Mono с DTO созданных библиотечных данных.
+     */
     public Mono<ReadLibraryDataDto> createLibraryData(CreateLibraryDataDto dto) {
         return libraryDataRepository.save(new LibraryData(
                         dto.data()
@@ -478,7 +499,7 @@ public class RolesModelService {
         // Генерируем путь для ноды
         node.setPath(generateNodePath(node.getId(), dto.parentId()));
 
-        // Обновляем сохраненную ноду
+        // Обновляем сохраненную ноду с новым путем
         Node updatedNode = nodeRepository.save(new Node(
                         node.getId(),
                         node.getTitle(),
@@ -488,7 +509,7 @@ public class RolesModelService {
                 )).onErrorMap(e -> new DBException("Ошибка при сохранении Node", e.getCause()))
                 .block();
 
-        // Добавить ManyToMany к namespace
+        // Добавить ManyToMany связь к namespace
         rolesModelLinkService.addManyToManyLink(dto.namespace(), List.of(updatedNode.getId()), Namespace.class).block();
 
         // Возвращаем объект ReadNodeDto с данными о созданной ноде
@@ -508,20 +529,28 @@ public class RolesModelService {
      * начиная с идентификатора родительской ноды. Если родительская нода не найдена,
      * выбрасывается исключение. Рекурсия продолжается, пока не будет достигнут корень дерева.
      *
-     * @param parentId идентификатор родительской ноды.
+     * @param currentNodeId идентификатор текущей ноды.
+     * @param parentId      идентификатор родительской ноды.
      * @return строка, представляющая путь от текущей ноды до корня дерева.
      */
     private String generateNodePath(UUID currentNodeId, UUID parentId) {
-        // если текущего родителя нет, то путь пустой.
+        // если текущего родителя нет, то путь состоит из текущего ID
         if (parentId == null) return currentNodeId.toString();
 
         // получаем родительскую ноду, если она не найдена, то ошибка
         ReadNodeDto parentNode = nodeRepository.readNodeById(parentId).block();
         if (parentNode == null) throw new DBException("Родительская нода не найдена по ID: " + parentId);
 
+        // рекурсивно формируем путь
         return parentNode.path() + "/" + currentNodeId.toString();
     }
 
+    /**
+     * Обновляет существующую ноду по ID.
+     *
+     * @param dto DTO с обновлениями ноды.
+     * @return Mono с DTO обновленной ноды.
+     */
     public Mono<ReadNodeDto> updateNodeById(UpdateNodeDto dto) {
         ReadNodeDto originalNode = getNodeById(dto.id()).block();
 
@@ -534,6 +563,7 @@ public class RolesModelService {
 
         updatedNode = nodeRepository.save(updatedNode).block();
 
+        // Возвращаем DTO с обновленным путем
         return Mono.just(new ReadNodeDto(
                 updatedNode.getId(),
                 updatedNode.getTitle(),
@@ -546,8 +576,8 @@ public class RolesModelService {
     /**
      * Получить Ноду по ID.
      *
-     * @param id UUID библиотечных данных.
-     * @return Mono с DTO библиотечных данных.
+     * @param id UUID ноды.
+     * @return Mono с DTO ноды.
      */
     public Mono<ReadNodeDto> getNodeById(UUID id) {
         return nodeRepository.readNodeById(id)
@@ -558,7 +588,7 @@ public class RolesModelService {
      * Получить Список Нод по списку ID.
      *
      * @param ids Список UUID.
-     * @return Flux с DTO Ноды.
+     * @return Flux с DTO Нод.
      */
     public Flux<ReadNodeDto> getNodeById(List<UUID> ids) {
         return nodeRepository.readNodeById(ids);
@@ -567,7 +597,7 @@ public class RolesModelService {
     /**
      * Получить Ноду по Path.
      *
-     * @param path String path.
+     * @param path Строка пути.
      * @return Mono с DTO ноды.
      */
     public Mono<ReadNodeDto> getNodeByPath(String path) {
@@ -578,6 +608,12 @@ public class RolesModelService {
 
     //region ========================= Privileges Methods =========================
 
+    /**
+     * Создает новую привилегию.
+     *
+     * @param dto DTO с данными для создания привилегии.
+     * @return Mono с DTO созданной привилегии.
+     */
     public Mono<ReadPrivilegesDto> createPrivileges(CreatePrivilegesDto dto) {
         return privilegeRepository.save(new Privilege(
                         dto.title()

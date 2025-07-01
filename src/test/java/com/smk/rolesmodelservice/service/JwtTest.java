@@ -24,7 +24,7 @@ class JwtTest {
     private static final Logger log = LoggerFactory.getLogger(JwtTest.class); // Логгер для вывода информации
     @Autowired private JwtMarshallerService jwtMarshallerService; // Сервис для работы с JWT
 
-    @DisplayName("serialize()") // Название теста
+    @DisplayName("serialize()")
     @Test
     void SerializeShouldGenerateJwtString() {
         // Создание объекта JwtDto с тестовыми данными
@@ -46,7 +46,7 @@ class JwtTest {
         assertThat(jwt).isNotBlank();
     }
 
-    @DisplayName("deserialize()") // Название теста
+    @DisplayName("deserialize()")
     @Test
     void DeserializeShouldConvertJwtToJwtDtoCorrectly() {
         // Создание объекта JwtDto с тестовыми данными
