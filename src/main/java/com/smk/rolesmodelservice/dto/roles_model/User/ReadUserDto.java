@@ -2,6 +2,7 @@ package com.smk.rolesmodelservice.dto.roles_model.User;
 
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public record ReadUserDto(
@@ -17,7 +18,7 @@ public record ReadUserDto(
         String blockedReason,
         ZonedDateTime blockedAt,
 
-        List<UUID> userFlags,
+        Map<UUID, Boolean> userFlags,
         List<UUID> situationData,
         List<UUID> libraryData,
         List<UUID> namespaces,

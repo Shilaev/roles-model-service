@@ -6,6 +6,6 @@ public record ReadSituationDataDto(
         UUID id,
         String title,
         String varcharValue,
-        String intValue
+        int intValue
 ) {
 }
