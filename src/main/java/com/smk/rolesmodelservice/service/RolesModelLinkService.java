@@ -56,7 +56,9 @@ public class RolesModelLinkService {
                 .onErrorMap(e -> new DBException("Ошибка при сохранении связки флаг - сущность", e.getCause()))
                 .map(savedFlagToEntity -> new ReadFlagToEntityDto(
                         savedFlagToEntity.getFlagId(),
-                        savedFlagToEntity.getEntityId()));
+                        savedFlagToEntity.getEntityId(),
+                        savedFlagToEntity.getBooleanValue()
+                ));
     }
 
     /**

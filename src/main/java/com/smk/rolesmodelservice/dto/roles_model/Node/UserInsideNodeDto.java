@@ -7,6 +7,6 @@ import java.util.UUID;
 
 public record UserInsideNodeDto(
         UUID nodeId,
-        List<ReadUserDto> readUserDtoList
+        List<ReadUserDto> readUserWithoutFlagDtoList
 ) {
 }

@@ -23,6 +23,8 @@ import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadName
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
 import com.smk.rolesmodelservice.repository.roles_model.NodeRepository;
+import com.smk.rolesmodelservice.repository.roles_model.UserRepository;
+import com.smk.rolesmodelservice.repository.roles_model_link.FlagToEntityRepository;
 import com.smk.rolesmodelservice.repository.roles_model_link.NodeToEntityRepository;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
@@ -38,6 +40,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -733,7 +736,7 @@ public class RolesModelServiceTest {
     //region ========================= User tests =========================
 
     //createUser
-    @DisplayName("createUser(). Создать 1 пользователя. Заблокирован")
+    @DisplayName("createUser(). Создать 1 пользователя. Заблокированый пользователь")
     @Test void createUserExpectedCorrect1() throws JsonProcessingException {
         //region additional info
         //namespaces
@@ -825,8 +828,8 @@ public class RolesModelServiceTest {
         assertThat(testUser.nodes()).isEqualTo(testUserDto.nodes());
     }
 
-    @DisplayName("createUser(). Создать 1 пользователя. Разблокирован")
-    @Test void createUserExpectedCorrect2() throws JsonProcessingException {
+    @DisplayName("getUserOnlyById(). Достать 1 пользователя. Заблокированый пользователь")
+    @Test void getUserExpectedCorrect() throws JsonProcessingException {
         //region additional info
         //namespaces
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
@@ -882,11 +885,11 @@ public class RolesModelServiceTest {
                 "test-username",
                 "test-username",
 
-                true,
+                false,
                 "disabled_reason",
                 ZonedDateTime.now(),
 
-                false,
+                true,
                 "blocked_reason",
                 ZonedDateTime.now(),
 
@@ -900,25 +903,30 @@ public class RolesModelServiceTest {
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
 
-        assertThat(testUser.username()).isEqualTo(testUserDto.username());
-        assertThat(passwordEncoder.matches(testUserDto.password(), testUser.password())).isTrue();
-        assertThat(testUser.isEnabled()).isEqualTo(testUserDto.isEnabled());
-        assertThat(testUser.disabledReason()).isNull();
-        assertThat(testUser.disabledAt()).isNull();
-        assertThat(testUser.isBlocked()).isEqualTo(testUserDto.isBlocked());
-        assertThat(testUser.blockedReason()).isNull();
-        assertThat(testUser.blockedAt()).isNull();
+        ReadUserDto userFromDb = rolesModelService.getUserById(testUser.id()).block();
 
-        assertThat(testUser.userFlags()).isEqualTo(testUserDto.userFlags());
-        assertThat(testUser.situationData()).isEqualTo(testUserDto.situationData());
-        assertThat(testUser.libraryData()).isEqualTo(testUserDto.libraryData());
-        assertThat(testUser.namespaces()).isEqualTo(testUserDto.namespaces());
-        assertThat(testUser.privileges()).isEqualTo(testUserDto.privileges());
-        assertThat(testUser.nodes()).isEqualTo(testUserDto.nodes());
+        assertThat(testUser.id()).isEqualTo(userFromDb.id());
+        assertThat(testUser.username()).isEqualTo(userFromDb.username());
+        assertThat(userFromDb.password()).isEqualTo(testUser.password());
+        assertThat(testUser.isEnabled()).isEqualTo(userFromDb.isEnabled());
+        assertThat(testUser.disabledReason()).isEqualTo(userFromDb.disabledReason());
+        assertThat(testUser.disabledAt().truncatedTo(ChronoUnit.MINUTES))
+                .isEqualTo(userFromDb.disabledAt().truncatedTo(ChronoUnit.MINUTES));
+        assertThat(testUser.isBlocked()).isEqualTo(userFromDb.isBlocked());
+        assertThat(testUser.blockedReason()).isEqualTo(userFromDb.blockedReason());
+        assertThat(testUser.blockedAt().truncatedTo(ChronoUnit.MINUTES))
+                .isEqualTo(userFromDb.blockedAt().truncatedTo(ChronoUnit.MINUTES));
+        assertThat(testUser.userFlags()).isEqualTo(userFromDb.userFlags());
+
+        assertThat(testUser.situationData()).isEqualTo(userFromDb.situationData());
+        assertThat(testUser.libraryData()).isEqualTo(userFromDb.libraryData());
+        assertThat(testUser.namespaces()).isEqualTo(userFromDb.namespaces());
+        assertThat(testUser.privileges()).isEqualTo(userFromDb.privileges());
+        assertThat(testUser.nodes()).isEqualTo(userFromDb.nodes());
     }
 
-    //getUserById | Users
-    //getUserByUsername | Users
+    //getUserOnlyById | Users
+    //getUserOnlyByUsername | Users
     //authenticateUser
 
     //endregion

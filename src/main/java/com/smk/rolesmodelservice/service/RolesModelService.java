@@ -16,9 +16,8 @@ import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegesDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
-import com.smk.rolesmodelservice.dto.roles_model.User.AuthenticateUserDto;
-import com.smk.rolesmodelservice.dto.roles_model.User.CreateUserDto;
-import com.smk.rolesmodelservice.dto.roles_model.User.ReadUserDto;
+import com.smk.rolesmodelservice.dto.roles_model.User.*;
+import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.*;
 import com.smk.rolesmodelservice.repository.roles_model_link.PrivilegeToEntityRepository;
@@ -35,6 +34,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -174,7 +174,8 @@ public class RolesModelService {
                         flagMapsMono = Mono.just(Collections.emptyMap());
                     } else {
                         flagMapsMono = Flux.fromIterable(dto.userFlags().entrySet())
-                                .flatMap(entry -> rolesModelLinkService.addFlagToEntityLink(entry.getKey(), savedUser.getId(), entry.getValue()))
+                                .flatMap(entry -> rolesModelLinkService.addFlagToEntityLink(entry.getKey(),
+                                        savedUser.getId(), entry.getValue()))
                                 // Ждём завершения всех
                                 .then(Mono.just(dto.userFlags()));
                     }
@@ -272,7 +273,6 @@ public class RolesModelService {
                 .onErrorMap(e -> new DBException("Ошибка при сохранении пользователя", e.getCause()));
     }
 
-
     /**
      * Создает несколько Users.
      *
@@ -291,9 +291,83 @@ public class RolesModelService {
      * @param id UUID пользователя.
      * @return Mono с DTO пользователя.
      */
-    public Mono<ReadUserDto> getUserById(UUID id) {
-        return userRepository.readUserById(id)
+    public Mono<ReadUserOnlyDto> getUserOnlyById(UUID id) {
+        return userRepository.readUserOnlyById(id)
                 .switchIfEmpty(Mono.error(new DBException("Пользователь не найден по ID: " + id)));
+    }
+
+    public Mono<ReadUserDto> getUserById(UUID id) {
+        return Mono.zip(userRepository.readUserOnlyById(id),
+                        userRepository.readUserFlags(id).collectList()
+                                .map(flags -> flags.stream()
+                                        .collect(Collectors.toMap(
+                                                ReadFlagToEntityDto::flagId,
+                                                ReadFlagToEntityDto::booleanValue))),
+                        userRepository.readSituationDataByUserId(id).collectList()
+                                .map(list -> list.stream()
+                                        .map(ReadSituationDataDto::id)
+                                        .collect(Collectors.toList())),
+                        userRepository.readLibraryDataByUserId(id).collectList()
+                                .map(list -> list.stream()
+                                        .map(ReadLibraryDataDto::id)
+                                        .collect(Collectors.toList())),
+                        userRepository.readNamespacesByUserId(id).collectList()
+                                .map(list -> list.stream()
+                                        .map(ReadNamespaceDto::id)
+                                        .collect(Collectors.toList())),
+                        userRepository.readPrivilegesByUserId(id).collectList()
+                                .map(list -> list.stream()
+                                        .map(ReadPrivilegesDto::id)
+                                        .collect(Collectors.toList())),
+                        userRepository.readNodesByUserId(id).collectList()
+                                .map(list -> list.stream()
+                                        .map(ReadNodeDto::id)
+                                        .collect(Collectors.toList()))
+                )
+                .map(tuple -> {
+                    return new ReadUserDto(
+                            tuple.getT1().id(),
+                            tuple.getT1().username(),
+                            tuple.getT1().password(),
+                            tuple.getT1().isEnabled(),
+                            tuple.getT1().disabledReason(),
+                            tuple.getT1().disabledAt(),
+                            tuple.getT1().isBlocked(),
+                            tuple.getT1().blockedReason(),
+                            tuple.getT1().blockedAt(),
+                            tuple.getT2(),
+                            tuple.getT3(),
+                            tuple.getT4(),
+                            tuple.getT5(),
+                            tuple.getT6(),
+                            tuple.getT7()
+                    );
+                });
+
+    }
+
+    public Mono<ReadUserWithFlagDto> getUserByIdWithFlag(UUID id) {
+        return Mono.zip(userRepository.readUserOnlyById(id), userRepository.readUserFlags(id).collectList())
+                .map(tuple -> {
+                    ReadUserOnlyDto user = tuple.getT1();
+                    List<ReadFlagToEntityDto> flags = tuple.getT2();
+
+                    return new ReadUserWithFlagDto(
+                            user.id(),
+                            user.username(),
+                            user.password(),
+                            user.isEnabled(),
+                            user.disabledReason(),
+                            user.disabledAt(),
+                            user.isBlocked(),
+                            user.blockedReason(),
+                            user.blockedAt(),
+                            flags.stream().collect(Collectors.toMap(
+                                    ReadFlagToEntityDto::entityId,
+                                    ReadFlagToEntityDto::booleanValue)
+                            )
+                    );
+                });
     }
 
     /**
@@ -302,8 +376,8 @@ public class RolesModelService {
      * @param username Имя пользователя.
      * @return Mono с DTO пользователя.
      */
-    public Mono<ReadUserDto> getUserByUsername(String username) {
-        return userRepository.readUserByUsername(username)
+    public Mono<ReadUserOnlyDto> getUserOnlyByUsername(String username) {
+        return userRepository.readUserOnlyByUsername(username)
                 .switchIfEmpty(Mono.error(new DBException("Пользователь не найден по имени: " + username)));
     }
 
@@ -314,7 +388,7 @@ public class RolesModelService {
      * @return Mono<Void> с результатом аутентификации (успех или ошибка).
      */
     public Mono<Void> authenticateUser(AuthenticateUserDto authDto) {
-        return getUserByUsername(authDto.username())
+        return getUserOnlyByUsername(authDto.username())
                 .flatMap(user -> {
                     boolean passwordMatches = passwordEncoder.matches(authDto.password(), user.password());
                     if (!passwordMatches) {
@@ -325,7 +399,7 @@ public class RolesModelService {
                             user.id(),
                             user.username(),
                             userRepository.readPrivilegesByUserId(user.id())
-                                    .map(privilege -> privilege.getId())
+                                    .map(privilege -> privilege.id())
                                     .collectList().block(),
                             authDto.namespaceName(),
                             ZonedDateTime.now(),

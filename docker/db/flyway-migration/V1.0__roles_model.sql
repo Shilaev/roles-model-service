@@ -85,7 +85,7 @@ create table roles_model_link.flags_entities
 (
     flag_id      uuid, -- Уникальный идентификатор флага
     entity_id    uuid, -- Уникальный идентификатор сущности
-    booleanValue bool  -- Значение флага для каждой связки
+    boolean_value bool  -- Значение флага для каждой связки
 );
 
 create index idx_flags_entities_entity_id on roles_model_link.flags_entities (entity_id);
