@@ -184,7 +184,7 @@ public class RolesModelService {
                     if (dto.situationData() == null || dto.situationData().isEmpty()) {
                         situationDataIdsMono = Mono.just(List.of());
                     } else {
-                        situationDataIdsMono = getSituationDataByIds(dto.situationData())
+                        situationDataIdsMono = getSituationDataById(dto.situationData())
                                 .map(ReadSituationDataDto::id)
                                 .collectList()
                                 .flatMap(sdIds -> Flux.fromIterable(sdIds)
@@ -226,7 +226,7 @@ public class RolesModelService {
                     if (dto.privileges() == null || dto.privileges().isEmpty()) {
                         privilegeIdsMono = Mono.just(List.of());
                     } else {
-                        privilegeIdsMono = getPrivilegesByIds(dto.privileges())
+                        privilegeIdsMono = getPrivilegesById(dto.privileges())
                                 .map(ReadPrivilegesDto::id)
                                 .collectList()
                                 .flatMap(privIds -> Flux.fromIterable(privIds)
@@ -372,7 +372,7 @@ public class RolesModelService {
      * @param ids Список UUID.
      * @return Flux с DTO флагов.
      */
-    public Flux<ReadFlagDto> getFlagsByIds(List<UUID> ids) {
+    public Flux<ReadFlagDto> getFlagById(List<UUID> ids) {
         return flagRepository.readFlagsById(ids).switchIfEmpty(Mono.error(new DBException("Данные не найдены по ID: " + ids)));
     }
 
@@ -417,7 +417,7 @@ public class RolesModelService {
      * @param ids Список UUID.
      * @return Flux с DTO данных ситуации.
      */
-    public Flux<ReadSituationDataDto> getSituationDataByIds(List<UUID> ids) {
+    public Flux<ReadSituationDataDto> getSituationDataById(List<UUID> ids) {
         return situationDataRepository.readAllSituationDataById(ids);
     }
 
@@ -460,6 +460,46 @@ public class RolesModelService {
      */
     public Flux<ReadLibraryDataDto> getLibraryDataById(List<UUID> ids) {
         return libraryDataRepository.readLibraryDataById(ids);
+    }
+
+    //endregion
+
+    //region ========================= Privileges Methods =========================
+
+    /**
+     * Создает новую привилегию.
+     *
+     * @param dto DTO с данными для создания привилегии.
+     * @return Mono с DTO созданной привилегии.
+     */
+    public Mono<ReadPrivilegesDto> createPrivileges(CreatePrivilegesDto dto) {
+        return privilegeRepository.save(new Privilege(
+                        dto.title()
+                )).onErrorMap(e -> new DBException("Ошибка при сохранении Privilege", e.getCause()))
+                .map(savedPrivilege -> new ReadPrivilegesDto(
+                        savedPrivilege.getId(),
+                        savedPrivilege.getTitle()
+                ));
+    }
+
+    /**
+     * Получить привилегию по ID.
+     *
+     * @param id UUID.
+     * @return Flux с DTO привилегий.
+     */
+    public Mono<ReadPrivilegesDto> getPrivilegesById(UUID id) {
+        return privilegeRepository.readPrivilegeById(id);
+    }
+
+    /**
+     * Получить привилегии по списку ID.
+     *
+     * @param ids Список UUID.
+     * @return Flux с DTO привилегий.
+     */
+    public Flux<ReadPrivilegesDto> getPrivilegesById(List<UUID> ids) {
+        return privilegeRepository.readPrivilegesById(ids);
     }
 
     //endregion
@@ -602,36 +642,6 @@ public class RolesModelService {
      */
     public Mono<ReadNodeDto> getNodeByPath(String path) {
         return nodeRepository.readNodeByPath(path);
-    }
-
-    //endregion
-
-    //region ========================= Privileges Methods =========================
-
-    /**
-     * Создает новую привилегию.
-     *
-     * @param dto DTO с данными для создания привилегии.
-     * @return Mono с DTO созданной привилегии.
-     */
-    public Mono<ReadPrivilegesDto> createPrivileges(CreatePrivilegesDto dto) {
-        return privilegeRepository.save(new Privilege(
-                        dto.title()
-                )).onErrorMap(e -> new DBException("Ошибка при сохранении Privilege", e.getCause()))
-                .map(savedPrivilege -> new ReadPrivilegesDto(
-                        savedPrivilege.getId(),
-                        savedPrivilege.getTitle()
-                ));
-    }
-
-    /**
-     * Получить привилегии по списку ID.
-     *
-     * @param ids Список UUID.
-     * @return Flux с DTO привилегий.
-     */
-    public Flux<ReadPrivilegesDto> getPrivilegesByIds(List<UUID> ids) {
-        return privilegeRepository.readPrivilegesById(ids);
     }
 
     //endregion
