@@ -52,7 +52,6 @@ public class RolesModelService {
     private final RolesModelLinkService rolesModelLinkService;
     private final PasswordEncoder passwordEncoder;
     private final PrivilegeRepository privilegeRepository;
-    private final PrivilegeToEntityRepository privilegeToEntityRepository;
     private final JwtMarshallerService jwtMarshallerService;
 
     //endregion
