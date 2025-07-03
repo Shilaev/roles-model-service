@@ -3,6 +3,7 @@ package com.smk.rolesmodelservice.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.smk.rolesmodelservice.TestUtils;
+import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.CreateLibraryDataDto;
@@ -17,14 +18,13 @@ import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegesDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
+import com.smk.rolesmodelservice.dto.roles_model.User.AuthenticateUserDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.CreateUserDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.ReadUserDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
 import com.smk.rolesmodelservice.repository.roles_model.NodeRepository;
-import com.smk.rolesmodelservice.repository.roles_model.UserRepository;
-import com.smk.rolesmodelservice.repository.roles_model_link.FlagToEntityRepository;
 import com.smk.rolesmodelservice.repository.roles_model_link.NodeToEntityRepository;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
@@ -44,6 +44,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.catchThrowable;
@@ -68,6 +69,7 @@ public class RolesModelServiceTest {
     @Autowired private NamespaceRepository namespaceRepository;
     @Autowired private NodeRepository nodeRepository;
     @Autowired private NodeToEntityRepository nodeToEntityRepository;
+    @Autowired private JwtMarshallerService jwtMarshallerService;
 
     /**
      * Динамическая регистрация свойств тестконтейнера, чтобы приложение могло обращаться к нему.
@@ -923,6 +925,97 @@ public class RolesModelServiceTest {
         assertThat(testUser.namespaces()).isEqualTo(userFromDb.namespaces());
         assertThat(testUser.privileges()).isEqualTo(userFromDb.privileges());
         assertThat(testUser.nodes()).isEqualTo(userFromDb.nodes());
+    }
+
+    @DisplayName("authenticateUser(). Аутентификация пользователя")
+    @Test void authenticateUserCorrect() throws JsonProcessingException {
+        //region additional info
+        //namespaces
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test-namespace",
+                "test-description"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        //userflag
+        CreateFlagDto testFlagDto1 = new CreateFlagDto(
+                "testFlag1"
+        );
+        ReadFlagDto testFlag1 = rolesModelService.createFlag(testFlagDto1).block();
+
+        CreateFlagDto testFlagDto2 = new CreateFlagDto(
+                "testFlag2"
+        );
+        ReadFlagDto testFlag2 = rolesModelService.createFlag(testFlagDto2).block();
+
+        //situationData
+        CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
+                "test-situation-data",
+                "test-varchar-value",
+                0
+        );
+        ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
+
+        //libraryData
+        ObjectMapper mapper = new ObjectMapper();
+        CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                mapper.readTree("{\"key\":\"value\"}")
+        );
+        ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
+
+        //privileges
+        CreatePrivilegesDto testPrivilegesDto = new CreatePrivilegesDto(
+                "test-privilege"
+        );
+        ReadPrivilegesDto testPrivilege = rolesModelService.createPrivileges(testPrivilegesDto).block();
+
+        //nodes
+        CreateNodeDto testNodeDto = new CreateNodeDto(
+                "TestNodeTitle",
+                "test-node",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto testNode = rolesModelService.createNode(testNodeDto).block();
+
+        //endregion
+
+        CreateUserDto testUserDto = new CreateUserDto(
+                "test-username",
+                "test-username",
+
+                true,
+                "disabled_reason",
+                ZonedDateTime.now(),
+
+                false,
+                "blocked_reason",
+                ZonedDateTime.now(),
+
+                Map.of(testFlag1.id(), true, testFlag2.id(), false),
+                List.of(testSituationData.id()),
+                List.of(testLibraryData.id()),
+                List.of(testNamespace.id()),
+                List.of(testPrivilege.id()),
+                List.of(testNode.id())
+        );
+
+        ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
+
+        AuthenticateUserDto authenticateUserDto = new AuthenticateUserDto(
+                testUserDto.username(),
+                testUserDto.password(),
+                testUserDto.namespaces().stream()
+                        .map(uuid -> namespaceRepository.readNamespaceById(uuid).block().title()).toList()
+        );
+
+        String testUserJWT = rolesModelService.authenticateUser(authenticateUserDto).block();
+
+        JwtDto deserializeUserJwt = jwtMarshallerService.deserialize(testUserJWT);
+        assertThat(deserializeUserJwt.userId()).isEqualTo(testUser.id());
+        assertThat(deserializeUserJwt.username()).isEqualTo(testUser.username());
+        assertThat(deserializeUserJwt.privileges()).isEqualTo(testUser.privileges());
+        assertThat(deserializeUserJwt.namespaceNames()).isEqualTo(testUser.namespaces().stream().map(uuid -> namespaceRepository.readNamespaceById(uuid).block().title()).toList());
     }
 
     //getUserOnlyById | Users

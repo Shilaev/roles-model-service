@@ -387,27 +387,31 @@ public class RolesModelService {
      * @param authDto DTO с данными для аутентификации.
      * @return Mono<Void> с результатом аутентификации (успех или ошибка).
      */
-    public Mono<Void> authenticateUser(AuthenticateUserDto authDto) {
+    public Mono<String> authenticateUser(AuthenticateUserDto authDto) {
         return getUserOnlyByUsername(authDto.username())
                 .flatMap(user -> {
                     boolean passwordMatches = passwordEncoder.matches(authDto.password(), user.password());
                     if (!passwordMatches) {
                         return Mono.error(new SecurityException("Неверное имя пользователя или пароль"));
                     }
-                    // Генерация JWT с данными пользователя и сроком действия
-                    String jwt = jwtMarshallerService.serialize(new JwtDto(
-                            user.id(),
-                            user.username(),
-                            userRepository.readPrivilegesByUserId(user.id())
-                                    .map(privilege -> privilege.id())
-                                    .collectList().block(),
-                            authDto.namespaceName(),
-                            ZonedDateTime.now(),
-                            ZonedDateTime.now().plus(expiresAfter, ChronoUnit.HOURS)
-                    ));
-                    return Mono.empty();
+                    // Получаем привилегии реактивно
+                    return userRepository.readPrivilegesByUserId(user.id())
+                            .map(privilege -> privilege.id())
+                            .collectList()
+                            .map(privilegeIds -> {
+                                // Генерируем JWT уже внутри map
+                                return jwtMarshallerService.serialize(new JwtDto(
+                                        user.id(),
+                                        user.username(),
+                                        privilegeIds,
+                                        authDto.namespaceName(),
+                                        ZonedDateTime.now(),
+                                        ZonedDateTime.now().plus(expiresAfter, ChronoUnit.HOURS)
+                                ));
+                            });
                 });
     }
+
 
     //endregion
 
