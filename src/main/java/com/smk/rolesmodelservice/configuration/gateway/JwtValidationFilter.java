@@ -61,10 +61,8 @@ public class JwtValidationFilter implements GatewayFilter, Ordered {
                     deserializedJwt.namespaceNames())
                     .flatMap(hasAccess -> {
                         if (hasAccess) {
-                            // Если доступ разрешен, продолжайте выполнение цепочки фильтров
                             return chain.filter(exchange);
                         } else {
-                            // Если доступ запрещен, возвращаем ошибку
                             return Mono.error(new AccessDeniedException("Access denied"));
                         }
                     });
