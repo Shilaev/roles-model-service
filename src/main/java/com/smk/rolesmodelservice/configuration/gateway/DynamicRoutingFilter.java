@@ -18,9 +18,6 @@ public class DynamicRoutingFilter extends AbstractChangeRequestUriGatewayFilterF
     @Override
     protected Optional<URI> determineRequestUri(ServerWebExchange exchange, Config config) {
         String originalPath = exchange.getRequest().getURI().getPath();
-
-        // Пример логики: если путь содержит /api/v1/roles-model, меняем хост и порт
-        if (originalPath.startsWith("/api/v1/roles-model")) {
             URI newUri = UriComponentsBuilder.newInstance()
                     .scheme("http")
                     .host("localhost")
@@ -31,10 +28,6 @@ public class DynamicRoutingFilter extends AbstractChangeRequestUriGatewayFilterF
                     .toUri();
 
             return Optional.of(newUri);
-        }
-
-        // Если не нужно менять URI — вернуть пустой Optional, тогда URI не изменится
-        return Optional.empty();
     }
 
     public static class Config {

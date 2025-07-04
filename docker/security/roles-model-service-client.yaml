@@ -1,0 +1,5 @@
+security:
+  privilege-mapping:
+    - path: [ "**/get/**", "**/delete/**", "**/post/**", "**/patch/**", "**/put/**" ]
+      methods: [ "ALL" ]
+      privileges: [ "ADMIN" ]

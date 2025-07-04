@@ -2,7 +2,7 @@ package com.smk.rolesmodelservice.dto.roles_model.Privilege;
 
 import java.util.UUID;
 
-public record ReadPrivilegesDto(
+public record ReadPrivilegeDto(
         UUID id,
         String title
 ) {

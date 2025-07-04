@@ -1,7 +1,7 @@
 package com.smk.rolesmodelservice.repository.roles_model;
 
 import com.smk.rolesmodelservice.data.roles_model.Privilege;
-import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
+import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegeDto;
 import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.r2dbc.repository.R2dbcRepository;
 import org.springframework.stereotype.Repository;
@@ -13,10 +13,10 @@ import java.util.UUID;
 
 @Repository
 public interface PrivilegeRepository extends R2dbcRepository<Privilege, UUID> {
-    Mono<ReadPrivilegesDto> readPrivilegeById(UUID id);
+    Mono<ReadPrivilegeDto> readPrivilegeById(UUID id);
 
-    Mono<ReadPrivilegesDto> readPrivilegeByTitle(String title);
+    Mono<ReadPrivilegeDto> readPrivilegeByTitle(String title);
 
     @Query("SELECT * FROM roles_model.privileges f WHERE f.id IN (:ids)")
-    Flux<ReadPrivilegesDto> readPrivilegesById(List<UUID> ids);
+    Flux<ReadPrivilegeDto> readPrivilegesById(List<UUID> ids);
 }

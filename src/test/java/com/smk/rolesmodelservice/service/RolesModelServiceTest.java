@@ -14,8 +14,8 @@ import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
-import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegesDto;
-import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
+import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegeDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.AuthenticateUserDto;
@@ -24,8 +24,6 @@ import com.smk.rolesmodelservice.dto.roles_model.User.ReadUserDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
-import com.smk.rolesmodelservice.repository.roles_model.NodeRepository;
-import com.smk.rolesmodelservice.repository.roles_model_link.NodeToEntityRepository;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
@@ -44,7 +42,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Function;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.catchThrowable;
@@ -693,12 +690,12 @@ public class RolesModelServiceTest {
 
     //region ========================= Privileges tests =========================
 
-    @DisplayName("createPrivileges(). Создать 1 Privilege")
-    @Test void createPrivilegesExpectedCorrect() {
-        CreatePrivilegesDto testPrivilegesDto = new CreatePrivilegesDto(
+    @DisplayName("createPrivilege(). Создать 1 Privilege")
+    @Test void createPrivilegeExpectedCorrect() {
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
                 "test-privilege"
         );
-        ReadPrivilegesDto testPrivilege = rolesModelService.createPrivileges(testPrivilegesDto).block();
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
 
         assertThat(testPrivilege).usingRecursiveComparison().ignoringFields("id")
                 .isEqualTo(testPrivilegesDto);
@@ -706,10 +703,10 @@ public class RolesModelServiceTest {
 
     @DisplayName("getPrivilegesById(). Достать 1 Privilege")
     @Test void getPrivilegesByIdExpectedCorrect() {
-        CreatePrivilegesDto testPrivilegesDto = new CreatePrivilegesDto(
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
                 "test-privilege"
         );
-        ReadPrivilegesDto testPrivilege = rolesModelService.createPrivileges(testPrivilegesDto).block();
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
 
         assertThat(rolesModelService.getPrivilegesById(testPrivilege.id()).block())
                 .isEqualTo(testPrivilege);
@@ -717,15 +714,15 @@ public class RolesModelServiceTest {
 
     @DisplayName("getPrivilegesById(). Достать 2 Privilege")
     @Test void getSeveralPrivilegesByIdExpectedCorrect() {
-        CreatePrivilegesDto testPrivilegesDto1 = new CreatePrivilegesDto(
+        CreatePrivilegeDto testPrivilegesDto1 = new CreatePrivilegeDto(
                 "test-privilege1"
         );
-        ReadPrivilegesDto testPrivilege1 = rolesModelService.createPrivileges(testPrivilegesDto1).block();
+        ReadPrivilegeDto testPrivilege1 = rolesModelService.createPrivilege(testPrivilegesDto1).block();
 
-        CreatePrivilegesDto testPrivilegesDto2 = new CreatePrivilegesDto(
+        CreatePrivilegeDto testPrivilegesDto2 = new CreatePrivilegeDto(
                 "test-privilege2"
         );
-        ReadPrivilegesDto testPrivilege2 = rolesModelService.createPrivileges(testPrivilegesDto2).block();
+        ReadPrivilegeDto testPrivilege2 = rolesModelService.createPrivilege(testPrivilegesDto2).block();
 
         assertThat(rolesModelService.getPrivilegesById(List.of(testPrivilege1.id(), testPrivilege2.id())).collectList().block())
                 .isEqualTo(List.of(testPrivilege1, testPrivilege2));
@@ -773,10 +770,10 @@ public class RolesModelServiceTest {
         ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
 
         //privileges
-        CreatePrivilegesDto testPrivilegesDto = new CreatePrivilegesDto(
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
                 "test-privilege"
         );
-        ReadPrivilegesDto testPrivilege = rolesModelService.createPrivileges(testPrivilegesDto).block();
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
 
         //nodes
         CreateNodeDto testNodeDto = new CreateNodeDto(
@@ -865,10 +862,10 @@ public class RolesModelServiceTest {
         ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
 
         //privileges
-        CreatePrivilegesDto testPrivilegesDto = new CreatePrivilegesDto(
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
                 "test-privilege"
         );
-        ReadPrivilegesDto testPrivilege = rolesModelService.createPrivileges(testPrivilegesDto).block();
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
 
         //nodes
         CreateNodeDto testNodeDto = new CreateNodeDto(
@@ -962,10 +959,10 @@ public class RolesModelServiceTest {
         ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
 
         //privileges
-        CreatePrivilegesDto testPrivilegesDto = new CreatePrivilegesDto(
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
                 "test-privilege"
         );
-        ReadPrivilegesDto testPrivilege = rolesModelService.createPrivileges(testPrivilegesDto).block();
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
 
         //nodes
         CreateNodeDto testNodeDto = new CreateNodeDto(

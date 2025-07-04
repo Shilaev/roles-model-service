@@ -4,7 +4,7 @@ import com.smk.rolesmodelservice.data.roles_model.User;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.ReadLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
-import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
+import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegeDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.ReadUserOnlyDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
@@ -68,7 +68,7 @@ public interface UserRepository extends R2dbcRepository<User, UUID> {
             JOIN roles_model.users usr ON usr.id = pe.entity_id
             WHERE usr.id = :id
             """)
-    Flux<ReadPrivilegesDto> readPrivilegesByUserId(UUID id);
+    Flux<ReadPrivilegeDto> readPrivilegesByUserId(UUID id);
 
     @Query("""
             SELECT *

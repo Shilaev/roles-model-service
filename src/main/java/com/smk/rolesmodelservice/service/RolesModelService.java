@@ -12,15 +12,14 @@ import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
-import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegesDto;
-import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegesDto;
+import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegeDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.*;
-import com.smk.rolesmodelservice.repository.roles_model_link.PrivilegeToEntityRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -227,7 +226,7 @@ public class RolesModelService {
                         privilegeIdsMono = Mono.just(List.of());
                     } else {
                         privilegeIdsMono = getPrivilegesById(dto.privileges())
-                                .map(ReadPrivilegesDto::id)
+                                .map(ReadPrivilegeDto::id)
                                 .collectList()
                                 .flatMap(privIds -> Flux.fromIterable(privIds)
                                         .flatMap(privId -> rolesModelLinkService.addManyToManyLink(privId, List.of(savedUser.getId()), Privilege.class))
@@ -316,7 +315,7 @@ public class RolesModelService {
                                         .collect(Collectors.toList())),
                         userRepository.readPrivilegesByUserId(id).collectList()
                                 .map(list -> list.stream()
-                                        .map(ReadPrivilegesDto::id)
+                                        .map(ReadPrivilegeDto::id)
                                         .collect(Collectors.toList())),
                         userRepository.readNodesByUserId(id).collectList()
                                 .map(list -> list.stream()
@@ -549,11 +548,11 @@ public class RolesModelService {
      * @param dto DTO с данными для создания привилегии.
      * @return Mono с DTO созданной привилегии.
      */
-    public Mono<ReadPrivilegesDto> createPrivileges(CreatePrivilegesDto dto) {
+    public Mono<ReadPrivilegeDto> createPrivilege(CreatePrivilegeDto dto) {
         return privilegeRepository.save(new Privilege(
                         dto.title()
                 )).onErrorMap(e -> new DBException("Ошибка при сохранении Privilege", e.getCause()))
-                .map(savedPrivilege -> new ReadPrivilegesDto(
+                .map(savedPrivilege -> new ReadPrivilegeDto(
                         savedPrivilege.getId(),
                         savedPrivilege.getTitle()
                 ));
@@ -565,7 +564,7 @@ public class RolesModelService {
      * @param id UUID.
      * @return Flux с DTO привилегий.
      */
-    public Mono<ReadPrivilegesDto> getPrivilegesById(UUID id) {
+    public Mono<ReadPrivilegeDto> getPrivilegesById(UUID id) {
         return privilegeRepository.readPrivilegeById(id);
     }
 
@@ -575,7 +574,7 @@ public class RolesModelService {
      * @param ids Список UUID.
      * @return Flux с DTO привилегий.
      */
-    public Flux<ReadPrivilegesDto> getPrivilegesById(List<UUID> ids) {
+    public Flux<ReadPrivilegeDto> getPrivilegesById(List<UUID> ids) {
         return privilegeRepository.readPrivilegesById(ids);
     }
 
