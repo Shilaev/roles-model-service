@@ -2,6 +2,8 @@ package com.smk.rolesmodelservice.configuration.gateway;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.gateway.filter.GatewayFilter;
+import org.springframework.cloud.gateway.filter.factory.AbstractChangeRequestUriGatewayFilterFactory;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
@@ -9,6 +11,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsWebFilter;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
+import org.springframework.web.server.ServerWebExchange;
+
+import java.net.URI;
+import java.util.Map;
+import java.util.Optional;
 
 @Configuration
 public class ApiGatewayConfig {
@@ -16,31 +23,26 @@ public class ApiGatewayConfig {
     @Value("${server.port}")
     private String port;
     private final JwtValidationFilter jwtValidationFilter;
+    private final DynamicRoutingFilter dynamicRoutingFilter;
 
     @Autowired
-    public ApiGatewayConfig(JwtValidationFilter jwtValidationFilter) {
+    public ApiGatewayConfig(JwtValidationFilter jwtValidationFilter, DynamicRoutingFilter dynamicRoutingFilter) {
         this.jwtValidationFilter = jwtValidationFilter;
+        this.dynamicRoutingFilter = dynamicRoutingFilter;
     }
 
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-//                .route("roles_model_api_route", r -> r.path("/api/v1/roles-model/{segment}")
-//                        .filters(f -> f.rewritePath("/api/v1/roles-model/(?<segment>.*)", "/roles-model/${segment}")
-//                                .filter(new JwtValidationFilter()))
-//                        .uri("http://localhost:" + port)
-//                )
-                .route("roles-model-service-client", r -> r.path("/test-api/**")
-                        .filters(f -> f.filter(jwtValidationFilter))
-                        .uri("http://localhost:9090")
+                .route("dynamic_route", r -> r.path("/api/v1/roles-model/**")
+                        .filters(f -> f
+                                .filter(jwtValidationFilter)
+                                .filter(dynamicRoutingFilter.apply(new DynamicRoutingFilter.Config()))
+                        )
+                        .uri("no://op")
                 )
                 .build();
     }
-
-//       .route("backend", r -> r.path("/api/**")
-//            .filters(f -> f.filter(new JwtValidationFilter()))
-//            .uri("http://ui4vs-back:8080"))
-
 
     @Bean
     public CorsWebFilter corsWebFilter() {
@@ -55,4 +57,14 @@ public class ApiGatewayConfig {
 
         return new CorsWebFilter(source);
     }
+
+
+    //                .route("dynamic_route", r -> r.path("/api/v1/roles-model/**")
+//                        .filters(f -> f
+//                                .rewritePath("/api/v1/roles-model/(?<segment>.*)", "/roles-model/${segment}")
+//                                .filter(jwtValidationFilter)
+//                                .filter(dynamicRoutingFilter)
+//                        )
+//                        .uri("http://postman-echo.com")
+//                )
 }

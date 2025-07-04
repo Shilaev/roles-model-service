@@ -8,6 +8,7 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.core.Ordered;
 import org.springframework.http.HttpCookie;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
@@ -26,10 +27,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-@Slf4j
 @Component
 @RequiredArgsConstructor
-public class JwtValidationFilter implements GatewayFilter {
+public class JwtValidationFilter implements GatewayFilter, Ordered {
     private static final AntPathMatcher pathMatcher = new AntPathMatcher();
     private final JwtMarshallerService jwtMarshallerService;
 
@@ -50,7 +50,7 @@ public class JwtValidationFilter implements GatewayFilter {
             deserializedJwt = jwtMarshallerService.deserialize(serializedJwt);
 
             //  Проверяем не просрочен ли токен
-            if (deserializedJwt.expiresAt().isAfter(ZonedDateTime.now()))
+            if (ZonedDateTime.now().isAfter(deserializedJwt.expiresAt()))
                 return Mono.error(new SecurityException("JWT просрочен")); // Если просрочен
             // Проверяем есть ли разрешение на доступ
             if (hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(), deserializedJwt.namespaceNames()))
@@ -82,7 +82,7 @@ public class JwtValidationFilter implements GatewayFilter {
                 // Проверяем, соответствует ли URL одному из путей
                 for (String path : paths) {
                     // Проверяем, соответствует ли метод
-                    if (pathMatcher.match(path.toUpperCase(), url.toUpperCase()))
+                    if (pathMatcher.match("/" + path.toUpperCase(), url.toUpperCase()))
                         if (methods.contains(method.toUpperCase()) || methods.contains("ALL")) {
                             // Если PERMIT_ALL, то сразу true
                             if (privilegesFromYaml.contains("PERMIT_ALL")) return true;
@@ -97,4 +97,7 @@ public class JwtValidationFilter implements GatewayFilter {
         return false; // Доступ запрещен
     }
 
+    @Override public int getOrder() {
+        return 0;
+    }
 }

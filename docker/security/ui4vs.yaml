@@ -1,13 +1,21 @@
 security:
   privilege-mapping:
-    - path: ["/secured-info/**"]
-      methods: ["POST", "GET", "UPDATE", "DELETE"]
-      privileges: ["ADMIN"]
-
-    - path: ["/public-info/**"]
-      methods: ["GET", "POST"]
+    - path: ["**/secured-info/**"]
+      methods: ["ALL"]
       privileges: ["PERMIT_ALL"]
 
-    - path: ["/test-api/secured-info", "/test-api/post-info"]
-      methods: ["ALL"]
-      privileges: ["USER", "SIA-USER"]
+
+
+#security:
+#  privilege-mapping:
+#    - path: ["/secured-info/**"]
+#      methods: ["POST", "GET", "UPDATE", "DELETE"]
+#      privileges: ["ADMIN"]
+#
+#    - path: ["/public-info/**"]
+#      methods: ["GET", "POST"]
+#      privileges: ["PERMIT_ALL"]
+#
+#    - path: ["/test-api/secured-info", "/test-api/post-info"]
+#      methods: ["ALL"]
+#      privileges: ["USER", "SIA-USER"]
