@@ -13,8 +13,8 @@ import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 @Configuration
 public class ApiGatewayConfig {
 
-    @Value("${server.port}")
-    private String port;
+    @Value("${server.host}") private String host;
+    @Value("${server.port}") private String port;
     private final JwtValidationFilter jwtValidationFilter;
     private final DynamicRoutingFilter dynamicRoutingFilter;
 
@@ -28,7 +28,9 @@ public class ApiGatewayConfig {
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
                 .route("register_route", r -> r.path("/roles-model/**")
-                        .uri("http://localhost:" + port)
+                        .filters(f -> f
+                                .filter(jwtValidationFilter))
+                        .uri("http://" + host + ":" + port)
                 )
                 .route("dynamic_route", r -> r.alwaysTrue()
                         .filters(f -> f

@@ -593,50 +593,37 @@ public class RolesModelService {
      * @return Mono<ReadNodeDto> объект, представляющий созданную ноду с ее данными, включая сгенерированный путь.
      */
     public Mono<ReadNodeDto> createNode(CreateNodeDto dto) {
-        nodeRepository.save(new Node(
+        Node nodeToSave = new Node(
                 dto.title(),
                 dto.type(),
                 dto.parentId(),
-                ""
-        )).onErrorMap(e -> new DBException("Ошибка при сохранении Node", e.getCause()));
-
-        Node node = new Node(
-                dto.title(),
-                dto.type(),
-                dto.parentId(),
-                null // Путь будет сгенерирован позже
+                "" // временный путь
         );
 
-        // Сохраняем ноду в репозитории
-        node = nodeRepository.save(node)
+        return nodeRepository.save(nodeToSave)
                 .onErrorMap(e -> new DBException("Ошибка при сохранении Node", e.getCause()))
-                .block();
-
-        // Генерируем путь для ноды
-        node.setPath(generateNodePath(node.getId(), dto.parentId()));
-
-        // Обновляем сохраненную ноду с новым путем
-        Node updatedNode = nodeRepository.save(new Node(
-                        node.getId(),
-                        node.getTitle(),
-                        node.getType(),
-                        node.getParentId(),
-                        node.getPath()
-                )).onErrorMap(e -> new DBException("Ошибка при сохранении Node", e.getCause()))
-                .block();
-
-        // Добавить ManyToMany связь к namespace
-        rolesModelLinkService.addManyToManyLink(dto.namespace(), List.of(updatedNode.getId()), Namespace.class).block();
-
-        // Возвращаем объект ReadNodeDto с данными о созданной ноде
-        return Mono.just(new ReadNodeDto(
-                updatedNode.getId(),
-                updatedNode.getTitle(),
-                updatedNode.getType(),
-                updatedNode.getParentId(),
-                updatedNode.getPath()
-        ));
+                .flatMap(savedNode ->
+                        generateNodePath(savedNode.getId(), savedNode.getParentId())
+                                .flatMap(path -> {
+                                    savedNode.setPath(path);
+                                    savedNode.setNew(false);
+                                    return nodeRepository.save(savedNode)
+                                            .onErrorMap(e -> new DBException("Ошибка при обновлении пути Node", e.getCause()));
+                                })
+                )
+                .flatMap(updatedNode ->
+                        rolesModelLinkService.addManyToManyLink(dto.namespace(), List.of(updatedNode.getId()), Namespace.class)
+                                .thenReturn(updatedNode)
+                )
+                .map(updatedNode -> new ReadNodeDto(
+                        updatedNode.getId(),
+                        updatedNode.getTitle(),
+                        updatedNode.getType(),
+                        updatedNode.getParentId(),
+                        updatedNode.getPath()
+                ));
     }
+
 
     /**
      * Рекурсивно генерирует путь до ноды.
@@ -649,16 +636,18 @@ public class RolesModelService {
      * @param parentId      идентификатор родительской ноды.
      * @return строка, представляющая путь от текущей ноды до корня дерева.
      */
-    private String generateNodePath(UUID currentNodeId, UUID parentId) {
-        // если текущего родителя нет, то путь состоит из текущего ID
-        if (parentId == null) return currentNodeId.toString();
+    private Mono<String> generateNodePath(UUID currentNodeId, UUID parentId) {
+        if (parentId == null) {
+            // Базовый случай: если нет родителя, путь — это текущий ID
+            return Mono.just(currentNodeId.toString());
+        }
 
-        // получаем родительскую ноду, если она не найдена, то ошибка
-        ReadNodeDto parentNode = nodeRepository.readNodeById(parentId).block();
-        if (parentNode == null) throw new DBException("Родительская нода не найдена по ID: " + parentId);
-
-        // рекурсивно формируем путь
-        return parentNode.path() + "/" + currentNodeId.toString();
+        return nodeRepository.readNodeById(parentId)
+                .switchIfEmpty(Mono.error(new DBException("Родительская нода не найдена по ID: " + parentId)))
+                .flatMap(parentNode ->
+                        generateNodePath(parentNode.id(), parentNode.parentId())
+                                .map(parentPath -> parentPath + "/" + currentNodeId.toString())
+                );
     }
 
     /**
@@ -668,26 +657,35 @@ public class RolesModelService {
      * @return Mono с DTO обновленной ноды.
      */
     public Mono<ReadNodeDto> updateNodeById(UpdateNodeDto dto) {
-        ReadNodeDto originalNode = getNodeById(dto.id()).block();
+        return getNodeById(dto.id())
+                .switchIfEmpty(Mono.error(new DBException("Нода не найдена по ID: " + dto.id())))
+                .flatMap(originalNode -> {
+                    Node updatedNode = new Node();
+                    updatedNode.setId(dto.id());
+                    updatedNode.setTitle(dto.title() != null ? dto.title() : originalNode.title());
+                    updatedNode.setType(dto.type() != null ? dto.type() : originalNode.type());
+                    updatedNode.setParentId(dto.parentId() != null ? dto.parentId() : originalNode.parentId());
+                    updatedNode.setPath(null); // путь будет обновлен ниже
 
-        Node updatedNode = new Node();
-
-        updatedNode.setId(dto.id());
-        updatedNode.setTitle(dto.title() != null ? dto.title() : originalNode.title());
-        updatedNode.setType(dto.type() != null ? dto.type() : originalNode.type());
-        updatedNode.setParentId(dto.parentId() != null ? dto.parentId() : originalNode.parentId());
-
-        updatedNode = nodeRepository.save(updatedNode).block();
-
-        // Возвращаем DTO с обновленным путем
-        return Mono.just(new ReadNodeDto(
-                updatedNode.getId(),
-                updatedNode.getTitle(),
-                updatedNode.getType(),
-                updatedNode.getParentId(),
-                generateNodePath(updatedNode.getId(), updatedNode.getParentId())
-        ));
+                    return nodeRepository.save(updatedNode)
+                            .onErrorMap(e -> new DBException("Ошибка при сохранении обновленной ноды", e.getCause()));
+                })
+                .flatMap(savedNode ->
+                        generateNodePath(savedNode.getId(), savedNode.getParentId())
+                                .flatMap(path -> {
+                                    savedNode.setPath(path);
+                                    return nodeRepository.save(savedNode);
+                                })
+                )
+                .map(updatedNode -> new ReadNodeDto(
+                        updatedNode.getId(),
+                        updatedNode.getTitle(),
+                        updatedNode.getType(),
+                        updatedNode.getParentId(),
+                        updatedNode.getPath()
+                ));
     }
+
 
     /**
      * Получить Ноду по ID.

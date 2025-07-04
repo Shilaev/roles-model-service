@@ -41,40 +41,50 @@ public class JwtValidationFilter implements GatewayFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String url = exchange.getRequest().getURI().getPath();
 
-        MultiValueMap<String, HttpCookie> cookies = exchange.getRequest().getCookies();
+        return hasAccess(url).flatMap(isInitializedRequest -> {
+            if (isInitializedRequest) return chain.filter(exchange);
+            else {
+                MultiValueMap<String, HttpCookie> cookies = exchange.getRequest().getCookies();
+                // Ищем в Cookie jwt токен
+                if (cookies.containsKey("jwt")) {
+                    String serializedJwt = Optional.ofNullable(cookies.getFirst("jwt"))
+                            .map(HttpCookie::getValue)
+                            .orElseThrow(() -> new SecurityException("Отсутствует JWT"));
 
-        // Ищем в Cookie jwt токен
-        if (cookies.containsKey("jwt")) {
-            String serializedJwt = Optional.ofNullable(cookies.getFirst("jwt"))
-                    .map(HttpCookie::getValue)
-                    .orElseThrow(() -> new SecurityException("Отсутствует JWT"));
+                    JwtDto deserializedJwt = jwtMarshallerService.deserialize(serializedJwt);
 
-            JwtDto deserializedJwt = jwtMarshallerService.deserialize(serializedJwt);
+                    // Проверяем не просрочен ли токен
+                    if (ZonedDateTime.now().isAfter(deserializedJwt.expiresAt())) {
+                        return Mono.error(new SecurityException("JWT просрочен")); // Если просрочен
+                    }
 
-            // Проверяем не просрочен ли токен
-            if (ZonedDateTime.now().isAfter(deserializedJwt.expiresAt())) {
-                return Mono.error(new SecurityException("JWT просрочен")); // Если просрочен
+                    // Проверяем есть ли разрешение на доступ
+                    return hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(),
+                            deserializedJwt.namespaceNames())
+                            .flatMap(hasAccess -> {
+                                if (hasAccess) {
+                                    return chain.filter(exchange);
+                                } else {
+                                    return Mono.error(new AccessDeniedException("Access denied"));
+                                }
+                            });
+                } else {
+                    return Mono.error(new SecurityException("Отсутствует JWT")); // Если нет jwt токена
+                }
             }
-
-            // Проверяем есть ли разрешение на доступ
-            return hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(),
-                    deserializedJwt.namespaceNames())
-                    .flatMap(hasAccess -> {
-                        if (hasAccess) {
-                            return chain.filter(exchange);
-                        } else {
-                            return Mono.error(new AccessDeniedException("Access denied"));
-                        }
-                    });
-        } else {
-            return Mono.error(new SecurityException("Отсутствует JWT")); // Если нет jwt токена
-        }
+        });
     }
 
+    private Mono<Boolean> hasAccess(String url) {
+        return Mono.just(pathMatcher.match("/roles-model/auth/first-initialization", url));
+    }
 
     private Mono<Boolean> hasAccess(String method, String url, List<UUID> privileges, List<String> namespaceNames) {
         return Flux.fromIterable(namespaceNames)
                 .flatMap(namespace -> {
+
+                    if (namespace.equals("root-namespace")) return Mono.just(Boolean.TRUE);
+
                     String yamlFileLocation = Paths.get("docker", "security", namespace + ".yaml").toAbsolutePath().toString();
                     InputStream inputStream;
                     try {
@@ -112,7 +122,6 @@ public class JwtValidationFilter implements GatewayFilter, Ordered {
                 })
                 .any(Boolean::booleanValue);
     }
-
 
     @Override public int getOrder() {
         return Ordered.HIGHEST_PRECEDENCE;

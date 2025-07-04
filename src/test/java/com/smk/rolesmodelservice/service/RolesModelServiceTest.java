@@ -34,6 +34,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+import reactor.core.publisher.Mono;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -429,9 +430,11 @@ public class RolesModelServiceTest {
         Method generateNodePath = RolesModelService.class.getDeclaredMethod("generateNodePath", UUID.class, UUID.class);
         generateNodePath.setAccessible(true);
 
-        String generatedPath = (String) generateNodePath.invoke(rolesModelService, subGroupNode.id(), group.id());
+        String generatedPath = ((Mono<String>) generateNodePath.invoke(rolesModelService, subGroupNode.id(), group.id())).block();
+
 
         assertThat(generatedPath).isEqualTo(namespace.id() + "/" + group.id() + "/" + subGroupNode.id());
+
     }
 
     //endregion

@@ -1,5 +1,6 @@
 server:
   port: 9970
+  host: localhost
 
 spring:
   application:
