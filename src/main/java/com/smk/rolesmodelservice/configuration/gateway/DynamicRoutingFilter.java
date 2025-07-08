@@ -66,7 +66,7 @@ public class DynamicRoutingFilter extends AbstractChangeRequestUriGatewayFilterF
                     deserializedJwt.namespaceNames()
             );
 
-            return Optional.of(newUri);
+            return Optional.    of(newUri);
         }
 
         return Optional.empty();

@@ -1,8 +1,8 @@
 security:
   privilege-mapping:
-    - path: [ "**/get/**", "**/delete/**", "**/post/**", "**/patch/**", "**/put/**" ]
+    - path: [ "/**/get/**", "/**/delete/**", "/**/post/**", "/**/patch/**", "/**/put/**" ]
       methods: [ "ALL" ]
       privileges: [ "ADMIN" ]
   address-mapping: # source -> listener
-   - [ "localhost:55215", "localhost:9090" ]
+   - [ "localhost:55685", "localhost:9090" ]
    - [ "localhost:4444", "localhost:3333" ]

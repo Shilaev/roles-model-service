@@ -106,7 +106,7 @@ public class JwtValidationFilter implements GatewayFilter, Ordered {
                                 List<String> privilegesFromYaml = (List<String>) pathMap.get("privileges");
 
                                 return Flux.fromIterable(paths)
-                                        .filter(path -> pathMatcher.match("/" + path.toUpperCase(), url.toUpperCase()))
+                                        .filter(path -> pathMatcher.match(path.toUpperCase(), url.toUpperCase()))
                                         .filter(path -> methods.contains(method.toUpperCase()) || methods.contains("ALL"))
                                         .flatMap(path -> {
                                             if (privilegesFromYaml.contains("PERMIT_ALL")) {
