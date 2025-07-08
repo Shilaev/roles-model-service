@@ -624,7 +624,6 @@ public class RolesModelService {
                 ));
     }
 
-
     /**
      * Рекурсивно генерирует путь до ноды.
      * <p>
@@ -656,7 +655,7 @@ public class RolesModelService {
      * @param dto DTO с обновлениями ноды.
      * @return Mono с DTO обновленной ноды.
      */
-    public Mono<ReadNodeDto> updateNodeById(UpdateNodeDto dto) {
+    public Mono<ReadNodeDto> updateNode(UpdateNodeDto dto) {
         return getNodeById(dto.id())
                 .switchIfEmpty(Mono.error(new DBException("Нода не найдена по ID: " + dto.id())))
                 .flatMap(originalNode -> {
@@ -685,7 +684,6 @@ public class RolesModelService {
                         updatedNode.getPath()
                 ));
     }
-
 
     /**
      * Получить Ноду по ID.

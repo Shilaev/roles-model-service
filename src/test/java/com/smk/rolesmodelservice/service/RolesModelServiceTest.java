@@ -34,7 +34,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.lang.reflect.InvocationTargetException;
@@ -44,7 +43,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.catchThrowable;
@@ -342,7 +340,7 @@ public class RolesModelServiceTest {
         assertThat(nodeByPath).usingRecursiveComparison().isEqualTo(thirdNode);
     }
 
-    @DisplayName("updateNodeById(). Обновить информацию о ноде")
+    @DisplayName("updateNode(). Обновить информацию о ноде")
     @Test void shouldUpdateNodeSuccessfully() {
         // Arrange: Create original namespace and parent node
         CreateNamespaceDto originalNamespaceDto = new CreateNamespaceDto(
@@ -388,7 +386,7 @@ public class RolesModelServiceTest {
                 "updated-node",
                 updatedParentNode.id()
         );
-        ReadNodeDto updatedNode = rolesModelService.updateNodeById(updateNodeDto).block();
+        ReadNodeDto updatedNode = rolesModelService.updateNode(updateNodeDto).block();
 
         // Assert: Verify the updated node details
         assertThat(updatedNode).usingRecursiveComparison().ignoringFields("id", "path").isEqualTo(updateNodeDto);
