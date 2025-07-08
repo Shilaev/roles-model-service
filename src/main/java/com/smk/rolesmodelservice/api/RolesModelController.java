@@ -101,7 +101,7 @@ public class RolesModelController {
                                     ReadPrivilegeDto adminPrivilege = tuple.getT3();
 
                                     // Создаём пользователя с нужными параметрами
-                                    return service.createUser (new CreateUserDto(
+                                    return service.createUser(new CreateUserDto(
                                             "root-admin",
                                             "root-admin",
                                             true,
@@ -119,7 +119,7 @@ public class RolesModelController {
                                     ));
                                 }).flatMap(readUserDto -> {
                                     // Аутентификация пользователя и возврат токена
-                                    return authenticateUser (new AuthenticateUserDto(
+                                    return authenticateUser(new AuthenticateUserDto(
                                             readUserDto.username(),
                                             "root-admin",
                                             List.of(namespace.title())
@@ -129,14 +129,7 @@ public class RolesModelController {
                 })
                 // Возвращаем успешный ответ с токеном
                 .map(token -> token)
-                .onErrorMap(new Function<Throwable, Throwable>() {
-                    @Override public Throwable apply(Throwable throwable) {
-                        return new DBException("Ошибка инициализации");
-                    }
-                });
+                .onErrorMap(throwable -> new DBException("Ошибка инициализации"));
     }
-
-
-
 
 }
