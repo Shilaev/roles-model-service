@@ -42,25 +42,10 @@
    ```bash
    git clone https://github.com/username/project.git
 
+```mermaid
 usecase
-actor User
+actor User~~~~
 User --> (Login)
 User --> (Register)
 (Login) --> (View Dashboard)
-
-
-erDiagram
-USER {
-LONG id PK
-STRING username
-STRING password
-STRING email
-}
-POST {
-LONG id PK
-STRING title
-TEXT content
-LONG userId FK
-}
-USER ||--o{ POST : creates
 
