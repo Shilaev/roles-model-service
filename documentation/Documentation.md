@@ -34,8 +34,8 @@ Frontend отправляет данные по адресу **Roles Model Servi
 Если всё хорошо, **Roles Model Service** перенаправляет запрос на **Backend** по адресу,  
 указанному в `.yaml` файле.
 
-<div style="text-align: left; width: 600px;">
-  <img src="./resources/interaction_diagram.png" alt="interaction_diagram" width="600" />
+<div style="text-align: left; width: 700px;">
+  <img src="./resources/interaction_diagram.png" alt="interaction_diagram" width="700" />
   <p><em>Диаграмма взаимодействия frontend-backend</em></p>
 </div>
 
@@ -46,8 +46,8 @@ Frontend посылает `login-запрос` на **Roles Model Service**.
 Если всё хорошо, генерируется `JWT`, который необходимо подкладывать в `Cookie` в каждом запросе.  
 В нём содержится информация о доступных пользователю правах и другая необходимая информация для успешной проверки доступа.
 
-<div style="text-align: left; width: 400px;">
-  <img src="./resources/authentication_diagram.png" alt="authentication_diagram" width="400" />  
+<div style="text-align: left; width: 500px;">
+  <img src="./resources/authentication_diagram.png" alt="authentication_diagram" width="500" />  
   <p><em>Диаграмма аутентификации</em></p>
 </div>
 
