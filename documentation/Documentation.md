@@ -11,17 +11,21 @@
 
 ## Содержание
 
+- [API](#api)
 - [Описание](#описание)
-- [Требования](#требования)
-- [Установка](#установка)
 - [Запуск](#запуск)
 - [Использование](#использование)
 - [Архитектура](#архитектура)
-    - [Use Case диаграмма](#use-case-диаграмма)
-    - [ERD диаграмма](#erd-диаграмма)
-- [API](#api)
+    - [База Данных](#база-данных)
+    - [Устройство микросервиса](#устройство-микросервиса-)
+    - [Технологии / Библиотеки](#технологии--библиотеки-)
 - [Тестирование](#тестирование)
-- [Лицензия](#лицензия)
+
+---
+
+## API
+
+(описание endpoint’ов, параметры, примеры)
 
 ---
 
@@ -29,62 +33,78 @@
 
 #### Общее взаимодействие
 
-Frontend отправляет данные по адресу **Roles Model Service**.  
-**Roles Model Service** проверяет `JWT` по файлу `.yaml`, а также по данным в базе.  
-Если всё хорошо, **Roles Model Service** перенаправляет запрос на **Backend** по адресу,  
-указанному в `.yaml` файле.
-
 <div style="text-align: left; width: 700px;">
   <img src="./resources/interaction_diagram.png" alt="interaction_diagram" width="700" />
   <p><em>Диаграмма взаимодействия frontend-backend</em></p>
 </div>
 
-#### Аутентификация
+Frontend отправляет данные по адресу **Roles Model Service**.  
+**Roles Model Service** проверяет `JWT` по файлу `.yaml`, а также по данным в базе.  
+Если всё хорошо, **Roles Model Service** перенаправляет запрос на **Backend** по адресу,  
+указанному в `.yaml` файле.
 
-Frontend посылает `login-запрос` на **Roles Model Service**.  
-Сервис проверяет `username`/`password` с данными в базе.  
-Если всё хорошо, генерируется `JWT`, который необходимо подкладывать в `Cookie` в каждом запросе.  
-В нём содержится информация о доступных пользователю правах и другая необходимая информация для успешной проверки доступа.
+<br>
+
+#### Аутентификация
 
 <div style="text-align: left; width: 500px;">
   <img src="./resources/authentication_diagram.png" alt="authentication_diagram" width="500" />  
   <p><em>Диаграмма аутентификации</em></p>
 </div>
 
----
+Frontend посылает `login-запрос` на **Roles Model Service**.  
+Сервис проверяет `username`/`password` с данными в базе.  
+Если всё хорошо, генерируется `JWT`, который необходимо подкладывать в `Cookie` в каждом запросе.  
+В нём содержится информация о доступных пользователю правах  
+и другая необходимая информация для успешной проверки доступа.
 
+<br>
 
-## Требования
+#### Конфигурационный файл .yaml
 
+```yaml
+security:
+  privilege-mapping:
+    - path: ["/secured-info/**"]
+      methods: ["POST", "GET", "UPDATE", "DELETE"]
+      privileges: ["ADMIN"]
 
-- Java 11+
-- Spring Boot 2.7+
-- Maven/Gradle
-- База данных (например, PostgreSQL, MySQL и т.д.)
+    - path: ["/public-info/**"]
+      methods: ["GET", "POST"]
+      privileges: ["PERMIT_ALL"]
 
----
+    - path: ["/test-api/secured-info", "/test-api/post-info"]
+      methods: ["ALL"]
+      privileges: ["USER", "SIA-USER"]
 
-## Установка
-
-1. Клонировать репозиторий:
-
-   ```bash
-   git clone https://github.com/username/project.git
-
-```mermaid
-graph TD
-    User --> Login
-    User --> Register
+  address-mapping: # source -> listener
+    - [ "localhost:55685", "localhost:9090" ]
+    - [ "localhost:4444", "localhost:3333" ]
 ```
 
-```mermaid
----
-title: Order example
----
-erDiagram
-    CUSTOMER ||--o{ ORDER: places
-    ORDER ||--|{ LINE-ITEM: contains
-    CUSTOMER }|..|{ DELIVERY-ADDRESS: uses
-```
+Так выглядит файл .yaml. Который должен лежать рядом с roles-model-service в папке 
+`docker/security/.yaml`
 
+---
 
+## Использование
+
+(Примеры кейсов использования сервиса)
+
+---
+
+## Запуск
+
+(технические детали запуска, окружение, команды)
+
+---
+
+## Архитектура
+
+(внутренние детали: база данных, устройство сервиса, технологии / библиотеки)
+
+---
+
+### База Данных
+### Устройство микросервиса  
+### Технологии / Библиотеки

@@ -19,3 +19,7 @@ security:
 #    - path: ["/test-api/secured-info", "/test-api/post-info"]
 #      methods: ["ALL"]
 #      privileges: ["USER", "SIA-USER"]
+#
+#  address-mapping: # source -> listener
+#    - [ "localhost:55685", "localhost:9090" ]
+#    - [ "localhost:4444", "localhost:3333" ]
