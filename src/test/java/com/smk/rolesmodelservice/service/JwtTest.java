@@ -74,7 +74,7 @@ class JwtTest {
 
     @Test void pathMatcher() {
 //        assertThat(antPathMatcher.match("*", "/secured-info/api")).isFalse();
-        assertThat(antPathMatcher.match("/**", "/secured-info/api")).isTrue();
+        assertThat(antPathMatcher.match("/secured-info/**", "/secured-info/api")).isTrue();
 //        assertThat(antPathMatcher.match("**/**", "/secured-info/api")).isFalse();
 
 

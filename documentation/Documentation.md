@@ -95,6 +95,8 @@ security:
     - [ "localhost:4444", "localhost:3333" ]
 ```
 
+<br>
+
 #### Структура privilege-mapping
 
 Внутри `privilege-mapping` нужно указать:
@@ -109,6 +111,8 @@ security:
   написать `methods: ["ALL"]`.
 - `PERMIT_ALL`: Если хочется разрешить доступ всем, независимо от привилегий, можно написать
   `privileges: ["PERMIT_ALL"]`.
+
+<br>
 
 #### Примеры:
 
@@ -149,11 +153,11 @@ security:
 
 Пути, указанные в `path`, должны быть написаны с учетом работы метода `match()` класса [springframework.util.
 AntPathMatcher](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/util/AntPathMatcher.html).  
-Например, `match("/secured-info/api", "/secured-info/**")` вернет `true`
+Например, `match("/secured-info/**", "/secured-info/api")` вернет `true`
 
-Не сработает идея: `path: ["**"]` или `path: ["*"]`. Кажется, что таким образом можно указать абсолютно все эндпоинты.  
+**Не** сработает идея: `path: ["**"]` или `path: ["*"]`. Кажется, что таким образом можно указать абсолютно все эндпоинты.  
 Но это заблуждение, потому что `.match("*", "/secured-info/api")` вернет `false`.  
-Это связано с тем, как AntPathMatcher обрабатывает символ `/`.  
+Это связано с тем, как **AntPathMatcher** обрабатывает символ `/`.  
 На самом деле там должно быть так `.match("/**", "/secured-info/api")` - все эндпоинты,  
 либо более специфично `.match("/**/**", "/secured-info/api")` - эндпоинты конкретно такого вида.
 
