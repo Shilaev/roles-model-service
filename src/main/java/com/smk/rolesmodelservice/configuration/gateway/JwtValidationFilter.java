@@ -35,6 +35,8 @@ public class JwtValidationFilter implements GatewayFilter, Ordered {
     private static final AntPathMatcher pathMatcher = new AntPathMatcher();
     private final JwtMarshallerService jwtMarshallerService;
     private final RolesModelService rolesModelService;
+    private final String ROOT_NAMESPACE = "root-namespace";
+    private final String ROOT_PRIVILEGE = "ROOT-ADMIN";
 
     @SneakyThrows
     @Override
@@ -83,7 +85,7 @@ public class JwtValidationFilter implements GatewayFilter, Ordered {
         return Flux.fromIterable(namespaceNames)
                 .flatMap(namespace -> {
 
-                    if (namespace.equals("root-namespace")) return Mono.just(Boolean.TRUE);
+                    if (namespace.equals(ROOT_NAMESPACE)) return Mono.just(Boolean.TRUE);
 
                     String yamlFileLocation = Paths.get("docker", "security", namespace + ".yaml").toAbsolutePath().toString();
                     InputStream inputStream;
@@ -114,7 +116,11 @@ public class JwtValidationFilter implements GatewayFilter, Ordered {
                                             }
                                             return Flux.fromIterable(privileges)
                                                     .flatMap(privilegeId -> rolesModelService.getPrivilegesById(privilegeId))
-                                                    .map(privilege -> privilegesFromYaml.contains(privilege.title().toUpperCase()))
+                                                    .map(privilege -> {
+                                                        if (privilege.equals(ROOT_PRIVILEGE)) return Boolean.TRUE;
+                                                        else
+                                                            return privilegesFromYaml.contains(privilege.title().toUpperCase());
+                                                    })
                                                     .any(Boolean::booleanValue);
                                         });
                             })

@@ -1,5 +1,6 @@
 package com.smk.rolesmodelservice.api;
 
+import com.smk.rolesmodelservice.dto.FirstInitializationDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.CreateLibraryDataDto;
@@ -27,7 +28,6 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -242,7 +242,7 @@ public class RolesModelController {
     }
 
     @PostMapping("/auth/first-initialization")
-    public Mono<ResponseEntity<String>> firstInitialization() {
+    public Mono<ResponseEntity<String>> firstInitialization(@RequestBody FirstInitializationDto dto) {
         // Проверяем, был ли уже вызов и блокируем повторные вызовы
         if (alreadyCalled.get()) {
             return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
@@ -267,33 +267,31 @@ public class RolesModelController {
                     )).flatMap(rootNode -> {
                         // Создаём subRootNode, используя rootNode.id()
                         Mono<ReadNodeDto> subRootNodeMono = service.createNode(new CreateNodeDto(
-                                "sub-root",
+                                "root-admins",
                                 "Group",
                                 rootNode.id(),
                                 namespace.id()
                         ));
 
-                        Mono<ReadFlagDto> isSiaUserFlagMono = service.createFlag(new CreateFlagDto("isSiaUser "));
-                        Mono<ReadPrivilegeDto> adminPrivilegeMono = service.createPrivilege(new CreatePrivilegeDto("admin"));
+                        Mono<ReadPrivilegeDto> adminPrivilegeMono = service.createPrivilege(new CreatePrivilegeDto("ROOT-ADMIN"));
 
                         // Ждём subRootNode, флаг и привилегию
-                        return Mono.zip(subRootNodeMono, isSiaUserFlagMono, adminPrivilegeMono)
+                        return Mono.zip(subRootNodeMono, adminPrivilegeMono)
                                 .flatMap(tuple -> {
                                     ReadNodeDto subRootNode = tuple.getT1();
-                                    ReadFlagDto isSiaUserFlag = tuple.getT2();
-                                    ReadPrivilegeDto adminPrivilege = tuple.getT3();
+                                    ReadPrivilegeDto adminPrivilege = tuple.getT2();
 
                                     // Создаём пользователя с нужными параметрами
                                     return service.createUser(new CreateUserDto(
-                                            "root-admin",
-                                            "root-admin",
+                                            dto.username(),
+                                            dto.password(),
                                             true,
                                             null,
                                             null,
                                             false,
                                             null,
                                             null,
-                                            Map.of(isSiaUserFlag.id(), false),
+                                            null,
                                             null,
                                             null,
                                             List.of(namespace.id()),
@@ -303,8 +301,8 @@ public class RolesModelController {
                                 }).flatMap(readUserDto -> {
                                     // Аутентификация пользователя и возврат токена
                                     return authenticateUser(new AuthenticateUserDto(
-                                            readUserDto.username(),
-                                            "root-admin",
+                                            dto.username(),
+                                            dto.password(),
                                             List.of(namespace.title())
                                     ));
                                 });
@@ -312,7 +310,7 @@ public class RolesModelController {
                 })
                 // Возвращаем успешный ответ с токеном
                 .map(token -> token)
-                .onErrorMap(throwable -> new DBException("Ошибка инициализации"));
+                .onErrorMap(throwable -> new DBException("Ошибка инициализации", throwable.getCause()));
     }
 
     //endregion

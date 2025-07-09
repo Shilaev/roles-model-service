@@ -1,4 +1,7 @@
 -- Создание схемы для модели ролей
+drop schema if exists roles_model cascade;
+drop schema if exists roles_model_link cascade;
+
 create schema if not exists roles_model;
 
 -- Таблица для хранения флагов, которые могут использоваться для фильтрации сущностей

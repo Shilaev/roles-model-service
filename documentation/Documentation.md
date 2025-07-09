@@ -149,6 +149,8 @@ AntPathMatcher](https://docs.spring.io/spring-framework/docs/current/javadoc-api
 
 ### Первый запуск
 
+После первого запуска приложения 
+
 ### Настройка взаимодействия Frontend --- Roles-Model-Service --- Backend
 
 ### Аутентификация. Логин. Генерация JWT 

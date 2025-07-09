@@ -56,12 +56,4 @@ public class ApiGatewayConfig {
         return new CorsWebFilter(source);
     }
 
-
-//                   .route("register_route", r -> r.path("/api/v1/roles-model/register/**")
-//            .filters(f -> f
-//            .rewritePath("/api/v1/roles-model/(?<segment>.*)", "/roles-model/${segment}")
-//            )
-//            .uri("http://localhost:" + port)
-//                )
-
 }
