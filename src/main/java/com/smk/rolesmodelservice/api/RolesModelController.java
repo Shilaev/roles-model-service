@@ -244,75 +244,50 @@ public class RolesModelController {
     @PostMapping("/auth/first-initialization")
     public Mono<ResponseEntity<String>> firstInitialization(@RequestBody FirstInitializationDto dto) {
         // Проверяем, был ли уже вызов и блокируем повторные вызовы
-        if (alreadyCalled.get()) {
+        if (alreadyCalled.get())
             return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
-        }
-        if (!alreadyCalled.compareAndSet(false, true)) {
+        if (!alreadyCalled.compareAndSet(false, true))
             return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
-        }
 
-        // Создаём namespace
+        // Создаём root-namespace
         Mono<ReadNamespaceDto> namespaceMono = service.createNamespace(new CreateNamespaceDto(
                 "root-namespace",
-                "initialized root namespace"
+                "Пространство имен, инициализированное для root namespace"
         ));
 
         return namespaceMono.flatMap(namespace -> {
-                    // Создаём rootNode и сохраняем результат в переменную
-                    return service.createNode(new CreateNodeDto(
-                            "root",
-                            "Namespace",
-                            null,
-                            namespace.id()
-                    )).flatMap(rootNode -> {
-                        // Создаём subRootNode, используя rootNode.id()
-                        Mono<ReadNodeDto> subRootNodeMono = service.createNode(new CreateNodeDto(
-                                "root-admins",
-                                "Group",
-                                rootNode.id(),
-                                namespace.id()
-                        ));
 
-                        Mono<ReadPrivilegeDto> adminPrivilegeMono = service.createPrivilege(new CreatePrivilegeDto("ROOT-ADMIN"));
+            Mono<ReadPrivilegeDto> privilegeMono = service.createPrivilege(new CreatePrivilegeDto("ROOT_ADMIN"));
 
-                        // Ждём subRootNode, флаг и привилегию
-                        return Mono.zip(subRootNodeMono, adminPrivilegeMono)
-                                .flatMap(tuple -> {
-                                    ReadNodeDto subRootNode = tuple.getT1();
-                                    ReadPrivilegeDto adminPrivilege = tuple.getT2();
+            return privilegeMono.flatMap(privilege ->
+                    service.createUser(new CreateUserDto(
+                                    dto.username(),
+                                    dto.password(),
+                                    true,
+                                    null,
+                                    null,
+                                    false,
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    List.of(namespace.id()),
+                                    List.of(privilege.id()),
+                                    null
+                            )).flatMap(readUserDto -> {
+                                // Аутентификация пользователя и возврат токена
+                                return authenticateUser(new AuthenticateUserDto(
+                                        dto.username(),
+                                        dto.password(),
+                                        List.of(namespace.title())
+                                ));
+                            })
+                            .onErrorMap(throwable -> new DBException("Ошибка инициализации", throwable.getCause()))
+            );
+        });
 
-                                    // Создаём пользователя с нужными параметрами
-                                    return service.createUser(new CreateUserDto(
-                                            dto.username(),
-                                            dto.password(),
-                                            true,
-                                            null,
-                                            null,
-                                            false,
-                                            null,
-                                            null,
-                                            null,
-                                            null,
-                                            null,
-                                            List.of(namespace.id()),
-                                            List.of(adminPrivilege.id()),
-                                            List.of(rootNode.id(), subRootNode.id())
-                                    ));
-                                }).flatMap(readUserDto -> {
-                                    // Аутентификация пользователя и возврат токена
-                                    return authenticateUser(new AuthenticateUserDto(
-                                            dto.username(),
-                                            dto.password(),
-                                            List.of(namespace.title())
-                                    ));
-                                });
-                    });
-                })
-                // Возвращаем успешный ответ с токеном
-                .map(token -> token)
-                .onErrorMap(throwable -> new DBException("Ошибка инициализации", throwable.getCause()));
     }
 
-    //endregion
 
 }

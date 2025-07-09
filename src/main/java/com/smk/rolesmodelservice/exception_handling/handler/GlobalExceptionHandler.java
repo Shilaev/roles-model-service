@@ -22,7 +22,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(SecurityException.class)
     public ResponseEntity<String> handleSecurityException(SecurityException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).contentType(MediaType.APPLICATION_JSON)
-                .body("Ошибка безопасности" + exception.getMessage() + " | " +  exception.getCause());
+                .body("Ошибка безопасности: " + exception.getMessage() + " | " +  exception.getCause());
     }
 
 }

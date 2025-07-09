@@ -589,6 +589,16 @@ public class RolesModelService {
         return privilegeRepository.readPrivilegesById(ids);
     }
 
+    /**
+     * Получить привилегии по title.
+     *
+     * @param title наименование привилегии.
+     * @return Mono с DTO привилегией.
+     */
+    public Mono<ReadPrivilegeDto> getPrivilegesByTitle(String title) {
+        return privilegeRepository.readPrivilegeByTitle(title);
+    }
+
     //endregion
 
     //region ========================= Flag Methods =========================

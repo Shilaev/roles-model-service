@@ -31,62 +31,56 @@ import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
-public class JwtValidationFilter implements GatewayFilter, Ordered {
+public class JwtValidationFilter implements GatewayFilter {
     private static final AntPathMatcher pathMatcher = new AntPathMatcher();
     private final JwtMarshallerService jwtMarshallerService;
     private final RolesModelService rolesModelService;
-    private final String ROOT_NAMESPACE = "root-namespace";
-    private final String ROOT_PRIVILEGE = "ROOT-ADMIN";
 
     @SneakyThrows
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String url = exchange.getRequest().getURI().getPath();
 
-        return hasAccess(url).flatMap(isInitializedRequest -> {
-            if (isInitializedRequest) return chain.filter(exchange);
-            else {
-                MultiValueMap<String, HttpCookie> cookies = exchange.getRequest().getCookies();
-                // Ищем в Cookie jwt токен
-                if (cookies.containsKey("jwt")) {
-                    String serializedJwt = Optional.ofNullable(cookies.getFirst("jwt"))
-                            .map(HttpCookie::getValue)
-                            .orElseThrow(() -> new SecurityException("Отсутствует JWT"));
+        MultiValueMap<String, HttpCookie> cookies = exchange.getRequest().getCookies();
+        if (!cookies.containsKey("jwt")) return Mono.error(new SecurityException("Отсутствует JWT"));
 
-                    JwtDto deserializedJwt = jwtMarshallerService.deserialize(serializedJwt);
+        String serializedJwt = Optional.ofNullable(cookies.getFirst("jwt"))
+                .map(HttpCookie::getValue)
+                .orElseThrow(() -> new SecurityException("Отсутствует JWT"));
 
-                    // Проверяем не просрочен ли токен
-                    if (ZonedDateTime.now().isAfter(deserializedJwt.expiresAt())) {
-                        return Mono.error(new SecurityException("JWT просрочен")); // Если просрочен
+        JwtDto deserializedJwt = jwtMarshallerService.deserialize(serializedJwt);
+
+        if (ZonedDateTime.now().isAfter(deserializedJwt.expiresAt()))
+            return Mono.error(new SecurityException("JWT просрочен"));
+
+        return isRootAdmin(deserializedJwt.privileges(), deserializedJwt.namespaceNames())
+                .flatMap(isRootAdmin -> {
+                    if (isRootAdmin) return chain.filter(exchange);
+                    else {
+                        return hasAccess(exchange.getRequest().getMethod().name(), url,
+                                deserializedJwt.privileges(), deserializedJwt.namespaceNames())
+                                .flatMap(hasAccess -> {
+                                    if (hasAccess) return chain.filter(exchange);
+                                    else return Mono.error(new AccessDeniedException("Access denied"));
+                                });
                     }
-
-                    // Проверяем есть ли разрешение на доступ
-                    return hasAccess(exchange.getRequest().getMethod().name(), url, deserializedJwt.privileges(),
-                            deserializedJwt.namespaceNames())
-                            .flatMap(hasAccess -> {
-                                if (hasAccess) {
-                                    return chain.filter(exchange);
-                                } else {
-                                    return Mono.error(new AccessDeniedException("Access denied"));
-                                }
-                            });
-                } else {
-                    return Mono.error(new SecurityException("Отсутствует JWT")); // Если нет jwt токена
-                }
-            }
-        });
+                });
     }
 
-    private Mono<Boolean> hasAccess(String url) {
-        return Mono.just(pathMatcher.match("/roles-model/auth/first-initialization", url));
+
+    private Mono<Boolean> isRootAdmin(List<UUID> privileges, List<String> namespaceNames) {
+        String rootNamespace = "root-namespace";
+        UUID rootPrivilege = rolesModelService.getPrivilegesByTitle("ROOT_ADMIN").block().id();
+
+        if (namespaceNames.contains(rootNamespace) && privileges.contains(rootPrivilege))
+            return Mono.just(Boolean.TRUE);
+
+        else return Mono.just(Boolean.FALSE);
     }
 
     private Mono<Boolean> hasAccess(String method, String url, List<UUID> privileges, List<String> namespaceNames) {
         return Flux.fromIterable(namespaceNames)
                 .flatMap(namespace -> {
-
-                    if (namespace.equals(ROOT_NAMESPACE)) return Mono.just(Boolean.TRUE);
-
                     String yamlFileLocation = Paths.get("docker", "security", namespace + ".yaml").toAbsolutePath().toString();
                     InputStream inputStream;
                     try {
@@ -111,16 +105,10 @@ public class JwtValidationFilter implements GatewayFilter, Ordered {
                                         .filter(path -> pathMatcher.match(path.toUpperCase(), url.toUpperCase()))
                                         .filter(path -> methods.contains(method.toUpperCase()) || methods.contains("ALL"))
                                         .flatMap(path -> {
-                                            if (privilegesFromYaml.contains("PERMIT_ALL")) {
-                                                return Mono.just(true);
-                                            }
+                                            if (privilegesFromYaml.contains("PERMIT_ALL")) return Mono.just(true);
                                             return Flux.fromIterable(privileges)
-                                                    .flatMap(privilegeId -> rolesModelService.getPrivilegesById(privilegeId))
-                                                    .map(privilege -> {
-                                                        if (privilege.equals(ROOT_PRIVILEGE)) return Boolean.TRUE;
-                                                        else
-                                                            return privilegesFromYaml.contains(privilege.title().toUpperCase());
-                                                    })
+                                                    .flatMap(rolesModelService::getPrivilegesById)
+                                                    .map(privilege -> privilegesFromYaml.contains(privilege.title().toUpperCase()))
                                                     .any(Boolean::booleanValue);
                                         });
                             })
@@ -129,7 +117,4 @@ public class JwtValidationFilter implements GatewayFilter, Ordered {
                 .any(Boolean::booleanValue);
     }
 
-    @Override public int getOrder() {
-        return Ordered.HIGHEST_PRECEDENCE;
-    }
 }

@@ -27,7 +27,7 @@ public class ApiGatewayConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-                .route("register_route", r -> r.path("/roles-model/**")
+                .route("roles_model_controller", r -> r.path("/roles-model/**")
                         .filters(f -> f
                                 .filter(jwtValidationFilter))
                         .uri("http://" + host + ":" + port)
