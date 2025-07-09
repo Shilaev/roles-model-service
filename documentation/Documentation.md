@@ -13,8 +13,8 @@
 
 - [API](#api)
 - [Описание](#описание)
-- [Запуск](#запуск)
 - [Использование](#использование)
+- [Запуск](#запуск)
 - [Архитектура](#архитектура)
     - [База Данных](#база-данных)
     - [Устройство микросервиса](#устройство-микросервиса-)
@@ -31,36 +31,19 @@
 
 ## Описание
 
-### Общее взаимодействие
-
 <div style="text-align: left; width: 700px;">
   <img src="./resources/interaction_diagram.png" alt="interaction_diagram" width="700" />
-  <p><em>Диаграмма взаимодействия frontend-backend</em></p>
+  <p><em>Диаграмма взаимодействия Frontend - Roles Model Service - Backend</em></p>
 </div>
 
-Frontend отправляет данные по адресу **Roles Model Service**.  
-**Roles Model Service** проверяет `JWT` по файлу `.yaml`, а также по данным в базе.  
+**Frontend** отправляет данные по адресу **Roles Model Service**.  
+**Roles Model Service** проверяет `JWT` по конфигурационному файлу `.yaml`, а также по данным в базе.  
 Если всё хорошо, **Roles Model Service** перенаправляет запрос на **Backend** по адресу,  
-указанному в `.yaml` файле.
+указанному в конфигурационном `.yaml` файле.
 
-<br>
+---
 
-### Аутентификация
-
-<div style="text-align: left; width: 500px;">
-  <img src="./resources/authentication_diagram.png" alt="authentication_diagram" width="500" />  
-  <p><em>Диаграмма аутентификации</em></p>
-</div>
-
-Frontend посылает `login-запрос` на **Roles Model Service**.  
-Сервис проверяет `username`/`password` с данными в базе.  
-Если всё хорошо, генерируется `JWT`, который необходимо подкладывать в `Cookie` в каждом запросе.  
-В нём содержится информация о доступных пользователю правах  
-и другая необходимая информация для успешной проверки доступа.
-
-<br>
-
-### Конфигурационный файл .yaml
+## Конфигурационный файл .yaml
 
 Конфигурационный .yaml файл должен иметь следующую структуру:
 
@@ -70,7 +53,7 @@ security:
   address-mapping:
 ```
 
-#### Пример конфигурации:
+### Пример конфигурации:
 
 Так выглядит конфигурационный файл **.yaml**,  
 который должен лежать внутри **roles-model-service** в папке `docker/security/.yaml`
@@ -97,7 +80,7 @@ security:
 
 <br>
 
-#### Структура privilege-mapping
+### Структура privilege-mapping
 
 Внутри `privilege-mapping` нужно указать:
 
@@ -105,16 +88,15 @@ security:
 - `methods`: список методов.
 - `privileges`: список привилегий, которым доступно данное взаимодействие.
 
-#### Ключевые слова
+### Ключевые слова
 
 - `ALL`: Если нужно указать сразу все HTTP методы, а не писать по одному (`POST`, `GET`, `UPDATE` и т.д.), можно просто
   написать `methods: ["ALL"]`.
 - `PERMIT_ALL`: Если хочется разрешить доступ всем, независимо от привилегий, можно написать
   `privileges: ["PERMIT_ALL"]`.
 
-<br>
 
-#### Примеры:
+### Примеры:
 
 ```yaml
 - path: [ "/secured-info/**" ]
@@ -147,9 +129,8 @@ security:
 
 Эндпоинт `/test-api/post-info` с HTTP методом `GET` доступны всем пользователям.
 
-<br>
 
-#### Важные замечания
+### Важные замечания
 
 Пути, указанные в `path`, должны быть написаны с учетом работы метода `match()` класса [springframework.util.
 AntPathMatcher](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/util/AntPathMatcher.html).  
@@ -165,7 +146,23 @@ AntPathMatcher](https://docs.spring.io/spring-framework/docs/current/javadoc-api
 
 ## Использование
 
-(Примеры кейсов использования сервиса)
+### Первый запуск
+
+### Настройка взаимодействия Frontend --- Roles-Model-Service --- Backend
+
+### Аутентификация. Логин. Генерация JWT 
+
+<div style="text-align: left; width: 500px;">
+  <img src="./resources/authentication_diagram.png" alt="authentication_diagram" width="500" />  
+  <p><em>Диаграмма аутентификации</em></p>
+</div>
+
+**Frontend** посылает `login-запрос` на **Roles Model Service**.  
+Сервис проверяет `username`/`password` с данными в базе.  
+Если всё хорошо, генерируется `JWT`, который необходимо подкладывать в `Cookie` в каждом запросе.  
+В нём содержится информация о доступных пользователю правах  
+и другая необходимая информация для успешной проверки доступа.  
+Затем сервис возвращает `JWT` в виде строки обратно **Frontend**.
 
 ---
 
