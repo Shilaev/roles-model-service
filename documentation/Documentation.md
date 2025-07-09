@@ -31,7 +31,7 @@
 
 ## Описание
 
-#### Общее взаимодействие
+### Общее взаимодействие
 
 <div style="text-align: left; width: 700px;">
   <img src="./resources/interaction_diagram.png" alt="interaction_diagram" width="700" />
@@ -45,7 +45,7 @@ Frontend отправляет данные по адресу **Roles Model Servi
 
 <br>
 
-#### Аутентификация
+### Аутентификация
 
 <div style="text-align: left; width: 500px;">
   <img src="./resources/authentication_diagram.png" alt="authentication_diagram" width="500" />  
@@ -60,30 +60,102 @@ Frontend посылает `login-запрос` на **Roles Model Service**.
 
 <br>
 
-#### Конфигурационный файл .yaml
+### Конфигурационный файл .yaml
+
+Конфигурационный .yaml файл должен иметь следующую структуру:
 
 ```yaml
 security:
   privilege-mapping:
-    - path: ["/secured-info/**"]
-      methods: ["POST", "GET", "UPDATE", "DELETE"]
-      privileges: ["ADMIN"]
+  address-mapping:
+```
 
-    - path: ["/public-info/**"]
-      methods: ["GET", "POST"]
-      privileges: ["PERMIT_ALL"]
+#### Пример конфигурации:
 
-    - path: ["/test-api/secured-info", "/test-api/post-info"]
-      methods: ["ALL"]
-      privileges: ["USER", "SIA-USER"]
+Так выглядит конфигурационный файл **.yaml**,  
+который должен лежать внутри **roles-model-service** в папке `docker/security/.yaml`
+
+```yaml
+security:
+  privilege-mapping:
+    - path: [ "/secured-info/**" ]
+      methods: [ "POST", "GET", "UPDATE", "DELETE" ]
+      privileges: [ "ADMIN" ]
+
+    - path: [ "/public-info/**" ]
+      methods: [ "GET", "POST" ]
+      privileges: [ "PERMIT_ALL" ]
+
+    - path: [ "/test-api/secured-info", "/test-api/post-info" ]
+      methods: [ "ALL" ]
+      privileges: [ "USER", "SIA-USER" ]
 
   address-mapping: # source -> listener
     - [ "localhost:55685", "localhost:9090" ]
     - [ "localhost:4444", "localhost:3333" ]
 ```
 
-Так выглядит файл **.yaml**, который должен лежать рядом с roles-model-service в папке 
-`docker/security/.yaml`
+#### Структура privilege-mapping
+
+Внутри `privilege-mapping` нужно указать:
+
+- `path`: список эндпоинтов. Использовать Ant path style pattens.
+- `methods`: список методов.
+- `privileges`: список привилегий, которым доступно данное взаимодействие.
+
+#### Ключевые слова
+
+- `ALL`: Если нужно указать сразу все HTTP методы, а не писать по одному (`POST`, `GET`, `UPDATE` и т.д.), можно просто
+  написать `methods: ["ALL"]`.
+- `PERMIT_ALL`: Если хочется разрешить доступ всем, независимо от привилегий, можно написать
+  `privileges: ["PERMIT_ALL"]`.
+
+#### Примеры:
+
+```yaml
+- path: [ "/secured-info/**" ]
+  methods: [ "POST", "GET", "UPDATE", "DELETE" ]
+  privileges: [ "ADMIN" ]
+```
+
+Эндпоинты `/secured-info/**` с HTTP методами `POST`, `GET`, `UPDATE`, `DELETE` доступны пользователю, у которого есть
+привилегия `ADMIN`.
+
+<br>
+
+```yaml
+- path: [ "/secured-info/**", "/test-api/post-info" ]
+  methods: [ "ALL" ]
+  privileges: [ "ADMIN", "USER" ]
+```
+
+Эндпоинты `/secured-info/**`, `/test-api/post-info` со всеми возможными HTTP методами доступны пользователю, у
+которого есть привилегия `ADMIN` или `USER`
+
+
+<br> 
+
+```yaml
+- path: [ "/test-api/post-info" ]
+  methods: [ "GET" ]
+  privileges: [ "PERMIT_ALL" ]
+```
+
+Эндпоинт `/test-api/post-info` с HTTP методом `GET` доступны всем пользователям.
+
+<br>
+
+#### Важные замечания
+
+Пути, указанные в `path`, должны быть написаны с учетом работы метода `match()` класса [springframework.util.
+AntPathMatcher](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/util/AntPathMatcher.html).  
+Например, `match("/secured-info/api", "/secured-info/**")` вернет `true`
+
+Не сработает идея: `path: ["**"]` или `path: ["*"]`. Кажется, что таким образом можно указать абсолютно все эндпоинты.  
+Но это заблуждение, потому что `.match("*", "/secured-info/api")` вернет `false`.  
+Это связано с тем, как AntPathMatcher обрабатывает символ `/`.  
+На самом деле там должно быть так `.match("/**", "/secured-info/api")` - все эндпоинты,  
+либо более специфично `.match("/**/**", "/secured-info/api")` - эндпоинты конкретно такого вида.
 
 ---
 
@@ -106,5 +178,7 @@ security:
 ---
 
 ### База Данных
-### Устройство микросервиса  
+
+### Устройство микросервиса
+
 ### Технологии / Библиотеки

@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.util.AntPathMatcher;
 
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
@@ -25,8 +26,7 @@ class JwtTest {
     @Autowired private JwtMarshallerService jwtMarshallerService; // Сервис для работы с JWT
 
     @DisplayName("serialize()")
-    @Test
-    void SerializeShouldGenerateJwtString() {
+    @Test void SerializeShouldGenerateJwtString() {
         // Создание объекта JwtDto с тестовыми данными
         JwtDto jwtDto = new JwtDto(
                 UUID.randomUUID(), // Уникальный идентификатор
@@ -47,8 +47,7 @@ class JwtTest {
     }
 
     @DisplayName("deserialize()")
-    @Test
-    void DeserializeShouldConvertJwtToJwtDtoCorrectly() {
+    @Test void DeserializeShouldConvertJwtToJwtDtoCorrectly() {
         // Создание объекта JwtDto с тестовыми данными
         JwtDto jwtDto = new JwtDto(
                 UUID.randomUUID(), // Уникальный идентификатор
@@ -69,6 +68,18 @@ class JwtTest {
         log.info("deserializedJwt:[{}]", deserializedJwt.toString());
         // Проверка, что десериализованный объект равен исходному объекту
         assertThat(deserializedJwt).usingRecursiveComparison().isEqualTo(jwtDto);
+    }
+
+    private final AntPathMatcher antPathMatcher = new AntPathMatcher();
+
+    @Test void pathMatcher() {
+//        assertThat(antPathMatcher.match("*", "/secured-info/api")).isFalse();
+        assertThat(antPathMatcher.match("/**", "/secured-info/api")).isTrue();
+//        assertThat(antPathMatcher.match("**/**", "/secured-info/api")).isFalse();
+
+
+
+//        assertThat(antPathMatcher.match("/**/**", "/secured-info/api")).isTrue();
     }
 
     // План тестирования для JWT
