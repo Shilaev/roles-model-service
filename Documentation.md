@@ -43,9 +43,9 @@
    git clone https://github.com/username/project.git
 
 ```mermaid
-usecase
-actor User~~~~
-User --> (Login)
-User --> (Register)
-(Login) --> (View Dashboard)
+graph TD
+    User --> Login
+    User --> Register
+```
+
 
