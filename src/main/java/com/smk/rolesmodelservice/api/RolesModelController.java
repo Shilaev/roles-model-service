@@ -1,5 +1,6 @@
 package com.smk.rolesmodelservice.api;
 
+import com.smk.rolesmodelservice.configuration.gateway.JwtValidationFilter;
 import com.smk.rolesmodelservice.dto.FirstInitializationDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
@@ -39,6 +40,7 @@ public class RolesModelController {
     private final RolesModelService service;
     private final RolesModelLinkService linkService;
     private final AtomicBoolean alreadyCalled = new AtomicBoolean(false);
+    private final JwtValidationFilter jwtValidationFilter;
 
     //region ========================= Namespace Methods =========================
 
@@ -289,5 +291,6 @@ public class RolesModelController {
 
     }
 
+    //endregion
 
 }

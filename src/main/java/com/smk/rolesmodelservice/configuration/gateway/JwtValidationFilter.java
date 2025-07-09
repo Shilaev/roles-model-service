@@ -31,7 +31,7 @@ import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
-public class JwtValidationFilter implements GatewayFilter {
+public class JwtValidationFilter implements GatewayFilter, Ordered {
     private static final AntPathMatcher pathMatcher = new AntPathMatcher();
     private final JwtMarshallerService jwtMarshallerService;
     private final RolesModelService rolesModelService;
@@ -117,4 +117,7 @@ public class JwtValidationFilter implements GatewayFilter {
                 .any(Boolean::booleanValue);
     }
 
+    @Override public int getOrder() {
+        return Ordered.HIGHEST_PRECEDENCE;
+    }
 }
