@@ -40,46 +40,17 @@ public class RolesModelController {
     private final RolesModelLinkService linkService;
     private final AtomicBoolean alreadyCalled = new AtomicBoolean(false);
 
-    //region create
+    //region ========================= Namespace Methods =========================
 
     @PostMapping("create/namespace")
     private Mono<ResponseEntity<ReadNamespaceDto>> createNamespace(@Valid @RequestBody CreateNamespaceDto dto) {
         return service.createNamespace(dto).map(ResponseEntity::ok);
     }
 
-    @PostMapping("create/node")
-    private Mono<ResponseEntity<ReadNodeDto>> createNode(@Valid @RequestBody CreateNodeDto dto) {
-        return service.createNode(dto).map(ResponseEntity::ok);
+    @PatchMapping("update/namespace")
+    private Mono<ResponseEntity<ReadNamespaceDto>> updateNamespace(@Valid @RequestBody UpdateNamespaceDto dto) {
+        return service.updateNamespace(dto).map(ResponseEntity::ok);
     }
-
-    @PostMapping("create/privilege")
-    private Mono<ResponseEntity<ReadPrivilegeDto>> createPrivilege(@Valid @RequestBody CreatePrivilegeDto dto) {
-        return service.createPrivilege(dto).map(ResponseEntity::ok);
-    }
-
-    @PostMapping("create/user")
-    private Mono<ResponseEntity<ReadUserDto>> createNamespace(@Valid @RequestBody CreateUserDto dto) {
-        return service.createUser(dto).map(ResponseEntity::ok);
-    }
-
-    @PostMapping("create/flag")
-    private Mono<ResponseEntity<ReadFlagDto>> createFlag(@Valid @RequestBody CreateFlagDto dto) {
-        return service.createFlag(dto).map(ResponseEntity::ok);
-    }
-
-    @PostMapping("create/library-data")
-    private Mono<ResponseEntity<ReadLibraryDataDto>> createLibraryData(@Valid @RequestBody CreateLibraryDataDto dto) {
-        return service.createLibraryData(dto).map(ResponseEntity::ok);
-    }
-
-    @PostMapping("create/situation-data")
-    private Mono<ResponseEntity<ReadSituationDataDto>> createSituationData(@Valid @RequestBody CreateSituationDataDto dto) {
-        return service.createSituationData(dto).map(ResponseEntity::ok);
-    }
-
-    //endregion
-
-    //region read
 
     @GetMapping("read/namespace")
     private Mono<ResponseEntity<ReadNamespaceDto>> readNamespace(@Valid @RequestBody UUID id) {
@@ -96,6 +67,16 @@ public class RolesModelController {
         return service.getNamespaceByTitle(title).map(ResponseEntity::ok);
     }
 
+    //todo: @DeleteMapping...namespace...
+
+    //endregion
+
+    //region ========================= Node Methods =========================
+
+    @PostMapping("create/node")
+    private Mono<ResponseEntity<ReadNodeDto>> createNode(@Valid @RequestBody CreateNodeDto dto) {
+        return service.createNode(dto).map(ResponseEntity::ok);
+    }
 
     @GetMapping("read/node")
     private Mono<ResponseEntity<ReadNodeDto>> readNode(@Valid @RequestBody UUID id) {
@@ -112,17 +93,19 @@ public class RolesModelController {
         return service.getNodeByPath(path).map(ResponseEntity::ok);
     }
 
-
-    @GetMapping("read/privilege")
-    private Mono<ResponseEntity<ReadPrivilegeDto>> readPrivilege(@Valid @RequestBody UUID id) {
-        return service.getPrivilegesById(id).map(ResponseEntity::ok);
+    @PatchMapping("update/node")
+    private Mono<ResponseEntity<ReadNodeDto>> updateNode(@Valid @RequestBody UpdateNodeDto dto) {
+        return service.updateNode(dto).map(ResponseEntity::ok);
     }
 
-    @GetMapping("read/privilege")
-    private Flux<ResponseEntity<ReadPrivilegeDto>> readPrivilege(@Valid @RequestBody List<UUID> ids) {
-        return service.getPrivilegesById(ids).map(ResponseEntity::ok);
-    }
+    //endregion
 
+    //region ========================= User Methods =========================
+
+    @PostMapping("create/user")
+    private Mono<ResponseEntity<ReadUserDto>> createNamespace(@Valid @RequestBody CreateUserDto dto) {
+        return service.createUser(dto).map(ResponseEntity::ok);
+    }
 
     @GetMapping("read/user")
     private Mono<ResponseEntity<ReadUserDto>> readUser(@Valid @RequestBody UUID id) {
@@ -144,6 +127,43 @@ public class RolesModelController {
         return service.getUserByIdWithFlag(id).map(ResponseEntity::ok);
     }
 
+    /*    @PatchMapping("update/user")
+    private Mono<ResponseEntity<ReadUserDto>> updateUser(@Valid @RequestBody UpdateUserDto dto) {
+        return service.updateUser(dto).map(ResponseEntity::ok);
+    }*/
+
+    //endregion
+
+    //region ========================= Privileges Methods =========================
+
+    @PostMapping("create/privilege")
+    private Mono<ResponseEntity<ReadPrivilegeDto>> createPrivilege(@Valid @RequestBody CreatePrivilegeDto dto) {
+        return service.createPrivilege(dto).map(ResponseEntity::ok);
+    }
+
+    @GetMapping("read/privilege")
+    private Mono<ResponseEntity<ReadPrivilegeDto>> readPrivilege(@Valid @RequestBody UUID id) {
+        return service.getPrivilegesById(id).map(ResponseEntity::ok);
+    }
+
+    @GetMapping("read/privilege")
+    private Flux<ResponseEntity<ReadPrivilegeDto>> readPrivilege(@Valid @RequestBody List<UUID> ids) {
+        return service.getPrivilegesById(ids).map(ResponseEntity::ok);
+    }
+
+    /*    @PatchMapping("update/privilege")
+    private Mono<ResponseEntity<ReadPrivilegeDto>> updatePrivilege(@Valid @RequestBody UpdatePrivilegeDto dto) {
+        return service.updatePrivilege(dto).map(ResponseEntity::ok);
+    }*/
+
+    //endregion
+
+    //region ========================= Flag Methods =========================
+
+    @PostMapping("create/flag")
+    private Mono<ResponseEntity<ReadFlagDto>> createFlag(@Valid @RequestBody CreateFlagDto dto) {
+        return service.createFlag(dto).map(ResponseEntity::ok);
+    }
 
     @GetMapping("read/flag")
     private Mono<ResponseEntity<ReadFlagDto>> readFlag(@Valid @RequestBody UUID id) {
@@ -155,17 +175,18 @@ public class RolesModelController {
         return service.getFlagById(id).map(ResponseEntity::ok);
     }
 
+    /*    @PatchMapping("update/flag")
+    private Mono<ResponseEntity<ReadFlagDto>> updateFlag(@Valid @RequestBody UpdateFlagDto dto) {
+        return service.updateFlag(dto).map(ResponseEntity::ok);
+    }*/
+    //endregion
 
-    @GetMapping("read/library-data")
-    private Mono<ResponseEntity<ReadLibraryDataDto>> readLibraryData(@Valid @RequestBody UUID id) {
-        return service.getLibraryDataById(id).map(ResponseEntity::ok);
+    //region ========================= SituationData Methods =========================
+
+    @PostMapping("create/situation-data")
+    private Mono<ResponseEntity<ReadSituationDataDto>> createSituationData(@Valid @RequestBody CreateSituationDataDto dto) {
+        return service.createSituationData(dto).map(ResponseEntity::ok);
     }
-
-    @GetMapping("read/library-data")
-    private Flux<ResponseEntity<ReadLibraryDataDto>> readLibraryData(@Valid @RequestBody List<UUID> ids) {
-        return service.getLibraryDataById(ids).map(ResponseEntity::ok);
-    }
-
 
     @GetMapping("read/situation-data")
     private Mono<ResponseEntity<ReadSituationDataDto>> readSituationData(@Valid @RequestBody UUID id) {
@@ -177,53 +198,37 @@ public class RolesModelController {
         return service.getSituationDataById(ids).map(ResponseEntity::ok);
     }
 
-    //endregion
-
-    //region update
-
-    @PatchMapping("update/namespace")
-    private Mono<ResponseEntity<ReadNamespaceDto>> updateNamespace(@Valid @RequestBody UpdateNamespaceDto dto) {
-        return service.updateNamespace(dto).map(ResponseEntity::ok);
-    }
-
-    @PatchMapping("update/node")
-    private Mono<ResponseEntity<ReadNodeDto>> updateNode(@Valid @RequestBody UpdateNodeDto dto) {
-        return service.updateNode(dto).map(ResponseEntity::ok);
-    }
-
-/*    @PatchMapping("update/privilege")
-    private Mono<ResponseEntity<ReadPrivilegeDto>> updatePrivilege(@Valid @RequestBody UpdatePrivilegeDto dto) {
-        return service.updatePrivilege(dto).map(ResponseEntity::ok);
-    }*/
-
-
-/*    @PatchMapping("update/user")
-    private Mono<ResponseEntity<ReadUserDto>> updateUser(@Valid @RequestBody UpdateUserDto dto) {
-        return service.updateUser(dto).map(ResponseEntity::ok);
-    }*/
-
-/*    @PatchMapping("update/flag")
-    private Mono<ResponseEntity<ReadFlagDto>> updateFlag(@Valid @RequestBody UpdateFlagDto dto) {
-        return service.updateFlag(dto).map(ResponseEntity::ok);
-    }*/
-
-/*    @PatchMapping("update/library-data")
-    private Mono<ResponseEntity<ReadLibraryDataDto>> updateLibraryData(@Valid @RequestBody UpdateLibraryDataDto dto) {
-        return service.updateLibraryData(dto).map(ResponseEntity::ok);
-        */
-
-/*    @PatchMapping("update/situation-data")
+    /*    @PatchMapping("update/situation-data")
     private Mono<ResponseEntity<ReadSituationDataDto>> updateSituationData(@Valid @RequestBody UpdateSituationDataDto dto) {
         return service.updateSituationData(dto).map(ResponseEntity::ok);*/
 
     //endregion
 
+    //region ========================= LibraryData Methods =========================
 
-    //region delete
+    @PostMapping("create/library-data")
+    private Mono<ResponseEntity<ReadLibraryDataDto>> createLibraryData(@Valid @RequestBody CreateLibraryDataDto dto) {
+        return service.createLibraryData(dto).map(ResponseEntity::ok);
+    }
 
+    @GetMapping("read/library-data")
+    private Mono<ResponseEntity<ReadLibraryDataDto>> readLibraryData(@Valid @RequestBody UUID id) {
+        return service.getLibraryDataById(id).map(ResponseEntity::ok);
+    }
 
+    @GetMapping("read/library-data")
+    private Flux<ResponseEntity<ReadLibraryDataDto>> readLibraryData(@Valid @RequestBody List<UUID> ids) {
+        return service.getLibraryDataById(ids).map(ResponseEntity::ok);
+    }
+
+    /*    @PatchMapping("update/library-data")
+    private Mono<ResponseEntity<ReadLibraryDataDto>> updateLibraryData(@Valid @RequestBody UpdateLibraryDataDto dto) {
+        return service.updateLibraryData(dto).map(ResponseEntity::ok);
+        */
 
     //endregion
+
+    //region ========================= Authentication Methods =========================
 
     @PostMapping("auth/authenticate")
     private Mono<ResponseEntity<String>> authenticateUser(@Valid @RequestBody AuthenticateUserDto dto) {
@@ -303,5 +308,7 @@ public class RolesModelController {
                 .map(token -> token)
                 .onErrorMap(throwable -> new DBException("Ошибка инициализации"));
     }
+
+    //endregion
 
 }

@@ -39,127 +39,6 @@ public class RolesModelLinkService {
 
     //endregion
 
-    //region ========================= FlagToEntity Methods =========================
-
-    /**
-     * Создает связь между флагом и сущностью.
-     *
-     * @param dto Данные для создания связи.
-     * @return Mono с DTO созданной связи.
-     */
-    protected Mono<ReadFlagToEntityDto> createFlagToEntity(CreateFlagToEntityDto dto) {
-        return flagToEntityRepository.save(new FlagToEntity(
-                        dto.flagId(),
-                        dto.entityId(),
-                        dto.booleanValue()
-                ))
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки флаг - сущность", e.getCause()))
-                .map(savedFlagToEntity -> new ReadFlagToEntityDto(
-                        savedFlagToEntity.getFlagId(),
-                        savedFlagToEntity.getEntityId(),
-                        savedFlagToEntity.getBooleanValue()
-                ));
-    }
-
-    /**
-     * Создает несколько связей между флагами и сущностями.
-     *
-     * @param dtos Список данных для создания связей.
-     * @return Flux с DTO созданных связей.
-     */
-    protected Flux<ReadFlagToEntityDto> createFlagToEntity(List<CreateFlagToEntityDto> dtos) {
-        return Flux.fromIterable(dtos)
-                .flatMap(this::createFlagToEntity)
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки флаг - сущность", e.getCause()));
-    }
-
-    /**
-     * Читает связь между флагом и сущностью по их идентификаторам.
-     *
-     * @param flagId   Идентификатор флага.
-     * @param entityId Идентификатор сущности.
-     * @return Mono с DTO найденной связи.
-     */
-    protected Mono<ReadFlagToEntityDto> readFlagToEntityById(UUID flagId, UUID entityId) {
-        return flagToEntityRepository.readFlagToEntityByFlagIdAndEntityId(flagId, entityId)
-                .switchIfEmpty(Mono.error(new DBException("Связь флаг - сущность не найдена по ID: " + flagId)));
-    }
-
-    /**
-     * Читает связи между флагами и сущностями по их идентификаторам.
-     *
-     * @param flagAndEntityMap Карта идентификаторов флагов и сущностей.
-     * @return Flux с DTO найденных связей.
-     */
-    protected Flux<ReadFlagToEntityDto> readFlagToEntityById(Map<UUID, UUID> flagAndEntityMap) {
-        return Flux.fromIterable(flagAndEntityMap.entrySet()).flatMap(entryMap ->
-                readFlagToEntityById(entryMap.getKey(), entryMap.getValue()));
-    }
-
-    // update
-    // delete
-
-    //endregion
-
-    //region ========================= LibraryDataToEntity Methods =========================
-
-    /**
-     * Создает связь между библиотечными данными и сущностью.
-     *
-     * @param dto Данные для создания связи.
-     * @return Mono с DTO созданной связи.
-     */
-    protected Mono<ReadLibraryDataToEntityDto> createLibraryDataToEntity(CreateLibraryDataToEntityDto dto) {
-        return libraryDataToEntityRepository.save(new LibraryDataToEntity(
-                        dto.libraryDataId(),
-                        dto.entityId()
-                ))
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки библиотечные данные - сущность", e.getCause()))
-                .map(savedLibraryDataToEntity -> new ReadLibraryDataToEntityDto(
-                        savedLibraryDataToEntity.getLibraryDataId(),
-                        savedLibraryDataToEntity.getEntityId()));
-    }
-
-    /**
-     * Создает несколько связей между библиотечными данными и сущностями.
-     *
-     * @param dtos Список данных для создания связей.
-     * @return Flux с DTO созданных связей.
-     */
-    protected Flux<ReadLibraryDataToEntityDto> createLibraryDataToEntity(List<CreateLibraryDataToEntityDto> dtos) {
-        return Flux.fromIterable(dtos)
-                .flatMap(this::createLibraryDataToEntity)
-                .onErrorMap(e -> new DBException("Ошибка при сохранении связки библиотечные данные - сущность", e.getCause()));
-    }
-
-    /**
-     * Читает связь между библиотечными данными и сущностью по их идентификаторам.
-     *
-     * @param libraryId Идентификатор библиотечных данных.
-     * @param entityId  Идентификатор сущности.
-     * @return Mono с DTO найденной связи.
-     */
-    protected Mono<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(UUID libraryId, UUID entityId) {
-        return libraryDataToEntityRepository.readLibraryDataToEntityByLibraryDataIdAndEntityId(libraryId, entityId)
-                .switchIfEmpty(Mono.error(new DBException("Связь библиотечные данные - сущность не найдена по ID: " + libraryId)));
-    }
-
-    /**
-     * Читает связи между библиотечными данными и сущностями по их идентификаторам.
-     *
-     * @param libraryAndEntityMap Карта идентификаторов библиотечных данных и сущностей.
-     * @return Flux с DTO найденных связей.
-     */
-    protected Flux<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(Map<UUID, UUID> libraryAndEntityMap) {
-        return Flux.fromIterable(libraryAndEntityMap.entrySet()).flatMap(entryMap ->
-                readLibraryDataToEntityById(entryMap.getKey(), entryMap.getValue()));
-    }
-
-    // update
-    // delete
-
-    //endregion
-
     //region ========================= NamespaceToEntity Methods =========================
 
     /**
@@ -335,6 +214,68 @@ public class RolesModelLinkService {
 
     //endregion
 
+    //region ========================= FlagToEntity Methods =========================
+
+    /**
+     * Создает связь между флагом и сущностью.
+     *
+     * @param dto Данные для создания связи.
+     * @return Mono с DTO созданной связи.
+     */
+    protected Mono<ReadFlagToEntityDto> createFlagToEntity(CreateFlagToEntityDto dto) {
+        return flagToEntityRepository.save(new FlagToEntity(
+                        dto.flagId(),
+                        dto.entityId(),
+                        dto.booleanValue()
+                ))
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки флаг - сущность", e.getCause()))
+                .map(savedFlagToEntity -> new ReadFlagToEntityDto(
+                        savedFlagToEntity.getFlagId(),
+                        savedFlagToEntity.getEntityId(),
+                        savedFlagToEntity.getBooleanValue()
+                ));
+    }
+
+    /**
+     * Создает несколько связей между флагами и сущностями.
+     *
+     * @param dtos Список данных для создания связей.
+     * @return Flux с DTO созданных связей.
+     */
+    protected Flux<ReadFlagToEntityDto> createFlagToEntity(List<CreateFlagToEntityDto> dtos) {
+        return Flux.fromIterable(dtos)
+                .flatMap(this::createFlagToEntity)
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки флаг - сущность", e.getCause()));
+    }
+
+    /**
+     * Читает связь между флагом и сущностью по их идентификаторам.
+     *
+     * @param flagId   Идентификатор флага.
+     * @param entityId Идентификатор сущности.
+     * @return Mono с DTO найденной связи.
+     */
+    protected Mono<ReadFlagToEntityDto> readFlagToEntityById(UUID flagId, UUID entityId) {
+        return flagToEntityRepository.readFlagToEntityByFlagIdAndEntityId(flagId, entityId)
+                .switchIfEmpty(Mono.error(new DBException("Связь флаг - сущность не найдена по ID: " + flagId)));
+    }
+
+    /**
+     * Читает связи между флагами и сущностями по их идентификаторам.
+     *
+     * @param flagAndEntityMap Карта идентификаторов флагов и сущностей.
+     * @return Flux с DTO найденных связей.
+     */
+    protected Flux<ReadFlagToEntityDto> readFlagToEntityById(Map<UUID, UUID> flagAndEntityMap) {
+        return Flux.fromIterable(flagAndEntityMap.entrySet()).flatMap(entryMap ->
+                readFlagToEntityById(entryMap.getKey(), entryMap.getValue()));
+    }
+
+    // update
+    // delete
+
+    //endregion
+
     //region ========================= SituationDataToEntity Methods =========================
 
     /**
@@ -387,6 +328,65 @@ public class RolesModelLinkService {
     protected Flux<ReadSituationDataToEntityDto> readSituationDataToEntityById(Map<UUID, UUID> situationDataToEntityMap) {
         return Flux.fromIterable(situationDataToEntityMap.entrySet()).flatMap(entryMap ->
                 readSituationDataToEntityById(entryMap.getKey(), entryMap.getValue()));
+    }
+
+    // update
+    // delete
+
+    //endregion
+
+    //region ========================= LibraryDataToEntity Methods =========================
+
+    /**
+     * Создает связь между библиотечными данными и сущностью.
+     *
+     * @param dto Данные для создания связи.
+     * @return Mono с DTO созданной связи.
+     */
+    protected Mono<ReadLibraryDataToEntityDto> createLibraryDataToEntity(CreateLibraryDataToEntityDto dto) {
+        return libraryDataToEntityRepository.save(new LibraryDataToEntity(
+                        dto.libraryDataId(),
+                        dto.entityId()
+                ))
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки библиотечные данные - сущность", e.getCause()))
+                .map(savedLibraryDataToEntity -> new ReadLibraryDataToEntityDto(
+                        savedLibraryDataToEntity.getLibraryDataId(),
+                        savedLibraryDataToEntity.getEntityId()));
+    }
+
+    /**
+     * Создает несколько связей между библиотечными данными и сущностями.
+     *
+     * @param dtos Список данных для создания связей.
+     * @return Flux с DTO созданных связей.
+     */
+    protected Flux<ReadLibraryDataToEntityDto> createLibraryDataToEntity(List<CreateLibraryDataToEntityDto> dtos) {
+        return Flux.fromIterable(dtos)
+                .flatMap(this::createLibraryDataToEntity)
+                .onErrorMap(e -> new DBException("Ошибка при сохранении связки библиотечные данные - сущность", e.getCause()));
+    }
+
+    /**
+     * Читает связь между библиотечными данными и сущностью по их идентификаторам.
+     *
+     * @param libraryId Идентификатор библиотечных данных.
+     * @param entityId  Идентификатор сущности.
+     * @return Mono с DTO найденной связи.
+     */
+    protected Mono<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(UUID libraryId, UUID entityId) {
+        return libraryDataToEntityRepository.readLibraryDataToEntityByLibraryDataIdAndEntityId(libraryId, entityId)
+                .switchIfEmpty(Mono.error(new DBException("Связь библиотечные данные - сущность не найдена по ID: " + libraryId)));
+    }
+
+    /**
+     * Читает связи между библиотечными данными и сущностями по их идентификаторам.
+     *
+     * @param libraryAndEntityMap Карта идентификаторов библиотечных данных и сущностей.
+     * @return Flux с DTO найденных связей.
+     */
+    protected Flux<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(Map<UUID, UUID> libraryAndEntityMap) {
+        return Flux.fromIterable(libraryAndEntityMap.entrySet()).flatMap(entryMap ->
+                readLibraryDataToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
 
     // update
