@@ -9,7 +9,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.util.AntPathMatcher;
 
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
@@ -69,21 +68,5 @@ class JwtTest {
         // Проверка, что десериализованный объект равен исходному объекту
         assertThat(deserializedJwt).usingRecursiveComparison().isEqualTo(jwtDto);
     }
-
-    private final AntPathMatcher antPathMatcher = new AntPathMatcher();
-
-    @Test void pathMatcher() {
-//        assertThat(antPathMatcher.match("*", "/secured-info/api")).isFalse();
-        assertThat(antPathMatcher.match("/secured-info/**", "/secured-info/api")).isTrue();
-//        assertThat(antPathMatcher.match("**/**", "/secured-info/api")).isFalse();
-
-
-
-//        assertThat(antPathMatcher.match("/**/**", "/secured-info/api")).isTrue();
-    }
-
-    // План тестирования для JWT
-
-    // 1. Тест на проверку корректного expired
 
 }
