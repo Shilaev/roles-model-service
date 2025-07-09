@@ -82,7 +82,7 @@ security:
     - [ "localhost:4444", "localhost:3333" ]
 ```
 
-Так выглядит файл .yaml. Который должен лежать рядом с roles-model-service в папке 
+Так выглядит файл **.yaml**, который должен лежать рядом с roles-model-service в папке 
 `docker/security/.yaml`
 
 ---
