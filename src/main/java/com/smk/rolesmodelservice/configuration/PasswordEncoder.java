@@ -1,21 +1,20 @@
-package com.smk.rolesmodelservice.configuration.password_encoder;
+package com.smk.rolesmodelservice.configuration;
 
 import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.stereotype.Component;
 
 @Component
-public class BCryptPasswordEncoder implements PasswordEncoder {
+public class PasswordEncoder {
     private final int logRounds;
 
-    public BCryptPasswordEncoder() {
+    public PasswordEncoder() {
         this(10); // стандартное значение сложности
     }
 
-    public BCryptPasswordEncoder(int logRounds) {
+    public PasswordEncoder(int logRounds) {
         this.logRounds = logRounds;
     }
 
-    @Override
     public String encode(CharSequence rawPassword) {
         if (rawPassword == null) {
             throw new IllegalArgumentException("rawPassword cannot be null");
@@ -23,7 +22,6 @@ public class BCryptPasswordEncoder implements PasswordEncoder {
         return BCrypt.hashpw(rawPassword.toString(), BCrypt.gensalt(logRounds));
     }
 
-    @Override
     public boolean matches(CharSequence rawPassword, String encodedPassword) {
         if (rawPassword == null || encodedPassword == null) {
             return false;

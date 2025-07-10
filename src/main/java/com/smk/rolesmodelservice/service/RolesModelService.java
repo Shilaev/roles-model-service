@@ -1,6 +1,6 @@
 package com.smk.rolesmodelservice.service;
 
-import com.smk.rolesmodelservice.configuration.password_encoder.PasswordEncoder;
+import com.smk.rolesmodelservice.configuration.PasswordEncoder;
 import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
