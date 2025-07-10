@@ -1,5 +1,6 @@
 package com.smk.rolesmodelservice.service;
 
+import com.smk.rolesmodelservice.configuration.password_encoder.PasswordEncoder;
 import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
@@ -22,7 +23,6 @@ import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;

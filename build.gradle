@@ -41,8 +41,10 @@ dependencies {
     implementation 'io.r2dbc:r2dbc-postgresql:0.8.13.RELEASE'
     implementation 'org.postgresql:r2dbc-postgresql:1.0.7.RELEASE'
 
+    // Для безопасности
+    implementation 'org.mindrot:jbcrypt:0.4'
+
     // Для веб-разработки
-    implementation 'org.springframework.security:spring-security-core:6.4.4'
     implementation 'org.springframework.boot:spring-boot-starter-webflux:3.4.5'
     implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'
     implementation 'javax.annotation:javax.annotation-api:1.3.2'
