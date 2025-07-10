@@ -13,9 +13,12 @@ import reactor.core.publisher.Mono;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -26,80 +29,73 @@ import java.util.Optional;
 public class DynamicRoutingService {
 
     private final JwtMarshallerService jwtMarshallerService;
+    private final Yaml yaml = new Yaml();
 
     public DynamicRoutingService(JwtMarshallerService jwtMarshallerService) {
         this.jwtMarshallerService = jwtMarshallerService;
     }
 
     public Mono<URI> determineRequestUri(ServerHttpRequest request, String path) {
-        MultiValueMap<String, HttpCookie> cookies = request.getCookies();
-
-        if (!cookies.containsKey("jwt")) {
-            return Mono.error(new SecurityException("Отсутствует JWT"));
-        }
-
-        String serializedJwt = Optional.ofNullable(cookies.getFirst("jwt"))
+        return Mono.justOrEmpty(request.getCookies().getFirst("jwt"))
+                .switchIfEmpty(Mono.error(new SecurityException("Отсутствует JWT")))
                 .map(HttpCookie::getValue)
-                .orElseThrow(() -> new SecurityException("Отсутствует JWT"));
-
-        JwtDto deserializedJwt = jwtMarshallerService.deserialize(serializedJwt);
-
-        if (ZonedDateTime.now().isAfter(deserializedJwt.expiresAt())) {
-            return Mono.error(new SecurityException("JWT просрочен"));
-        }
-
-        InetSocketAddress remoteAddress = request.getRemoteAddress();
-        if (remoteAddress == null) {
-            return Mono.error(new SecurityException("Не удалось определить адрес клиента"));
-        }
-        String sourceHost = remoteAddress.getAddress().getLoopbackAddress().getHostName();
-        int sourcePort = remoteAddress.getPort();
-
-        String key = sourceHost + ":" + sourcePort;
-
-        return Flux.fromIterable(deserializedJwt.namespaceNames())
-                .concatMap(namespace -> {
-                    String yamlFileLocation = Paths.get("docker", "security", namespace + ".yaml").toAbsolutePath().toString();
-                    InputStream inputStream;
-                    try {
-                        inputStream = new FileInputStream(yamlFileLocation);
-                    } catch (FileNotFoundException e) {
-                        return Mono.empty();
+                .map(jwtMarshallerService::deserialize)
+                .flatMap(jwt -> {
+                    if (ZonedDateTime.now().isAfter(jwt.expiresAt())) {
+                        return Mono.error(new SecurityException("JWT просрочен"));
                     }
+                    InetSocketAddress remoteAddress = request.getRemoteAddress();
+                    if (remoteAddress == null) {
+                        return Mono.error(new SecurityException("Не удалось определить адрес клиента"));
+                    }
+                    String sourceHost = normalizeIp(remoteAddress.getAddress().getHostAddress());
 
-                    Yaml yaml = new Yaml();
-                    Map<String, Object> securityMappingYaml = yaml.load(inputStream);
-                    if (securityMappingYaml == null) return Mono.empty();
+                    return Flux.fromIterable(jwt.namespaceNames())
+                            .concatMap(namespace -> {
+                                Path yamlPath = Paths.get("docker", "security", namespace + ".yaml").toAbsolutePath();
+                                Map<String, Object> securityMap;
+                                try (InputStream in = Files.newInputStream(yamlPath)) {
+                                    Map<String, Object> yamlRoot = yaml.load(in);
+                                    if (yamlRoot == null) return Mono.empty();
+                                    securityMap = (Map<String, Object>) yamlRoot.get("security");
+                                    if (securityMap == null) return Mono.empty();
+                                } catch (IOException e) {
+                                    return Mono.empty();
+                                }
 
-                    Map<String, Object> securityMap = (Map<String, Object>) securityMappingYaml.get("security");
-                    if (securityMap == null) return Mono.empty();
+                                List<List<String>> addressMappingList = (List<List<String>>) securityMap.get("address-mapping");
+                                if (addressMappingList == null) return Mono.empty();
 
-                    List<List<String>> addressMappingList = (List<List<String>>) securityMap.get("address-mapping");
-                    if (addressMappingList == null) return Mono.empty();
-
-                    return Flux.fromIterable(addressMappingList)
-                            .filter(addressPair -> addressPair.size() == 2)
-                            .filter(addressPair -> key.equals(addressPair.get(0)))
-                            .map(addressPair -> {
-                                String listener = addressPair.get(1);
-                                String[] splitted = listener.split(":");
-                                if (splitted.length != 2)
-                                    throw new IllegalArgumentException("Неверный URI формат: " + listener);
-                                String listenerHost = splitted[0];
-                                int listenerPort = Integer.parseInt(splitted[1]);
-
-                                return UriComponentsBuilder.newInstance()
-                                        .scheme("http")
-                                        .host(listenerHost)
-                                        .port(listenerPort)
-                                        .path(path)
-                                        .query(request.getURI().getQuery())
-                                        .build(true)
-                                        .toUri();
+                                return Flux.fromIterable(addressMappingList)
+                                        .filter(mapping -> mapping.stream().anyMatch(addr -> addr.equals(sourceHost)))
+                                        .map(mapping -> {
+                                            String[] hostPort = mapping.get(1).split(":");
+                                            if (hostPort.length != 2) {
+                                                throw new IllegalArgumentException("Неверный URI формат: " + mapping.get(1));
+                                            }
+                                            return UriComponentsBuilder.newInstance()
+                                                    .scheme("http")
+                                                    .host(hostPort[0])
+                                                    .port(Integer.parseInt(hostPort[1]))
+                                                    .path(path)
+                                                    .query(request.getURI().getQuery())
+                                                    .build(true)
+                                                    .toUri();
+                                        })
+                                        .next();
                             })
-                            .next(); // возвращаем первый найденный URI
-                })
-                .next()
-                .switchIfEmpty(Mono.error(new RuntimeException("Не найден URI назначения")));
+                            .next()
+                            .switchIfEmpty(Mono.error(new RuntimeException("Не найден URI назначения")));
+                });
+    }
+
+    private String normalizeIp(String ip) {
+        if ("0:0:0:0:0:0:0:1".equals(ip) || "::1".equals(ip)) {
+            return "localhost";
+        }
+        if (ip.startsWith("::ffff:")) { // IPv4-mapped IPv6 address
+            return ip.substring(7);
+        }
+        return ip;
     }
 }
