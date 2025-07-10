@@ -5,6 +5,7 @@ plugins {
 }
 
 group = 'com.smk'
+archivesBaseName = 'roles-model-service'
 version = '1.0.0-SNAPSHOT'
 
 java {

@@ -36,4 +36,14 @@ stop-opa:
 	down \
 	open-policy-agent
 
+dimg-back:
+	docker build -f Dockerfile ../ --no-cache \
+		--build-arg srv_port=$(app_port) \
+		--build-arg timezone=$(timezone) \
+		--build-arg srv_container_name=$(srv_container_name) \
+		--build-arg srv_version=$(srv_version) \
+		--build-arg srv_condition=$(srv_condition) \
+		-t $(docker_username)/$(srv_container_name):$(srv_version)-$(srv_condition) \
+		-t $(docker_username)/$(srv_container_name):latest
+
 .PHONY: start-db stop-db

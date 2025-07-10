@@ -1,6 +1,7 @@
 package com.smk.rolesmodelservice.api;
 
-import com.smk.rolesmodelservice.configuration.gateway.JwtValidationFilter;
+import com.smk.rolesmodelservice.configuration.flux_gateway.DynamicRoutingService;
+import com.smk.rolesmodelservice.configuration.flux_gateway.JwtValidationFilter;
 import com.smk.rolesmodelservice.dto.FirstInitializationDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
@@ -22,12 +23,18 @@ import com.smk.rolesmodelservice.service.RolesModelLinkService;
 import com.smk.rolesmodelservice.service.RolesModelService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.reactive.function.BodyInserters;
+import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -41,6 +48,34 @@ public class RolesModelController {
     private final RolesModelLinkService linkService;
     private final AtomicBoolean alreadyCalled = new AtomicBoolean(false);
     private final JwtValidationFilter jwtValidationFilter;
+    private final DynamicRoutingService dynamicRoutingService;
+    private final WebClient webClient = WebClient.builder().build();
+
+    @RequestMapping("/dynamic-route/{*path}")
+    public Mono<ResponseEntity<byte[]>> proxyAll(@PathVariable String path, ServerHttpRequest request) {
+        HttpMethod method = request.getMethod();
+        if (method == null) {
+            return Mono.just(ResponseEntity.badRequest()
+                    .body("Неизвестный HTTP метод".getBytes(StandardCharsets.UTF_8)));
+        }
+
+        Flux<DataBuffer> body = request.getBody();
+
+        return dynamicRoutingService.determineRequestUri(request, path)
+                .flatMap(uri -> webClient.method(method)
+                        .uri(uri)
+                        .headers(headers -> {
+                            headers.addAll(request.getHeaders());
+                            // Можно убрать заголовки, которые не нужно проксировать, например Host
+                            headers.remove("Host");
+                        })
+                        .body(BodyInserters.fromDataBuffers(body))
+                        .exchangeToMono(clientResponse -> clientResponse.toEntity(byte[].class))
+                )
+                .onErrorResume(e -> Mono.just(ResponseEntity.status(500)
+                        .body(e.getMessage().getBytes(StandardCharsets.UTF_8))));
+    }
+
 
     //region ========================= Namespace Methods =========================
 
