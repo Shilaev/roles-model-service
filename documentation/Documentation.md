@@ -33,7 +33,7 @@
   <p><em>🏛️ Диаграмма взаимодействия Frontend - Roles Model Service - Backend</em></p>
 </div>
 
-**Frontend** отправляет запросы на **Roles Model Service**.  
+**Frontend** отправляет запросы на **Roles Model Service** через эндпоинт `/roles-model/dynamic-rote/{*path}`.  
 **Roles Model Service** валидирует `JWT` токен согласно конфигурационному файлу `.yaml` и данным в базе.  
 При успешной проверке **Roles Model Service** проксирует запрос на **Backend** по адресу, указанному в конфигурационном
 `.yaml` файле.
@@ -62,13 +62,18 @@
 
 ```json
 {
-  "sub": "username",
+  "sub": "24f73700-2b43-4c3a-a73d-064798e245ba",
+  "username": "username",
   "privileges": [
-    "USER",
-    "ADMIN"
+    "1945366b-3f9b-4126-a12b-169b7dfa6312",
+    "1802d7c2-caf7-4f39-a705-36e0b7fa8398"
   ],
-  "iat": 1234567890,
-  "exp": 1234567890
+  "namespaceNames": [
+    "fool-service-namespace",
+    "something-else-service-namespace"
+  ],
+  "createdAt": "2025-12-03T10:15:30+01:00",
+  "expiresAt": "2026-12-03T10:15:30+01:00"
 }
 ```
 
