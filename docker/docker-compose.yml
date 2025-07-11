@@ -10,8 +10,8 @@ services:
     image: shilaev/roles-model-service:1.0.0-SNAPSHOT
     restart: unless-stopped
     volumes:
-      - './security:/docker/security:rw'
-      - '../src/main/resources/docker-application.yml:/roles-model-service/application.yml:rw'
+      - '../security:/roles-model-service/security:rw'
+      - 'docker-application.yml:/roles-model-service/application.yml:rw'
     depends_on:
       - roles-model-db
       - roles-model-flyway

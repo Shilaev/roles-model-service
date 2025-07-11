@@ -1,18 +1,14 @@
 package com.smk.rolesmodelservice.configuration.flux_gateway;
 
-import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import com.smk.rolesmodelservice.service.JwtMarshallerService;
 import org.springframework.http.HttpCookie;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.yaml.snakeyaml.Yaml;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetSocketAddress;
@@ -23,7 +19,6 @@ import java.nio.file.Paths;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @Component
 public class DynamicRoutingService {
@@ -52,7 +47,7 @@ public class DynamicRoutingService {
 
                     return Flux.fromIterable(jwt.namespaceNames())
                             .concatMap(namespace -> {
-                                Path yamlPath = Paths.get("docker", "security", namespace + ".yaml").toAbsolutePath();
+                                Path yamlPath = Paths.get("security", namespace + ".yaml").toAbsolutePath();
                                 Map<String, Object> securityMap;
                                 try (InputStream in = Files.newInputStream(yamlPath)) {
                                     Map<String, Object> yamlRoot = yaml.load(in);

@@ -1,0 +1,14 @@
+server:
+  port: 9970
+  host: localhost
+
+spring:
+  application:
+    name: roles-model-service
+  profiles:
+    active: sandbox
+  expires_jwt_after_hours: 18
+  r2dbc:
+    url: r2dbc:postgresql://roles-model-db:5432/roles-model
+    username: roles-model
+    password: roles-model

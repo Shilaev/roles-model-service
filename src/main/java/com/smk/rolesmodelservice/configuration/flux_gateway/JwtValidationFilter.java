@@ -93,7 +93,7 @@ public class JwtValidationFilter implements WebFilter {
     private Mono<Boolean> hasAccess(String method, String url, List<UUID> privileges, List<String> namespaceNames) {
         return Flux.fromIterable(namespaceNames)
                 .flatMap(namespace -> {
-                    String yamlFileLocation = Paths.get("docker", "security", namespace + ".yaml").toAbsolutePath().toString();
+                    String yamlFileLocation = Paths.get( "security", namespace + ".yaml").toAbsolutePath().toString();
                     InputStream inputStream;
                     try {
                         inputStream = new FileInputStream(yamlFileLocation);
