@@ -167,7 +167,7 @@ public class RolesModelController {
 
     @GetMapping("/read/user-with-flag-by-id")
     private Mono<ResponseEntity<ReadUserWithFlagDto>> readUserWithFlagById(@RequestBody UUID id) {
-        return service.getUserByIdWithFlag(id).map(ResponseEntity::ok);
+        return service.getUserWithFlagById(id).map(ResponseEntity::ok);
     }
 
     /*    @PatchMapping("/update/user")

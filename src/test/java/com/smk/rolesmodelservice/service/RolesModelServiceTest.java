@@ -19,9 +19,7 @@ import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegeDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
-import com.smk.rolesmodelservice.dto.roles_model.User.AuthenticateUserDto;
-import com.smk.rolesmodelservice.dto.roles_model.User.CreateUserDto;
-import com.smk.rolesmodelservice.dto.roles_model.User.ReadUserDto;
+import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
@@ -131,8 +129,8 @@ public class RolesModelServiceTest {
 
     //region ========================= Node tests =========================
 
-    @DisplayName("createNode(). Проверка, что единичная нода создается корректно")
-    @Test void createNodeExpectedCorrect() {
+    @DisplayName("createNode(). Создание одиночной ноды должно проходить корректно")
+    @Test void createNode_SingleNodeCreatedSuccessfully() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test_namespace",
                 "test_namespace"
@@ -156,8 +154,8 @@ public class RolesModelServiceTest {
         assertThat(testNode.path()).isEqualTo(testNode.id().toString());
     }
 
-    @DisplayName("createNode(). Проверка, что несколько нод создается корректно")
-    @Test void createSeveralNodesExpectedCorrect() {
+    @DisplayName("createNode(). Создание нескольких нод должно проходить корректно")
+    @Test void createNode_MultipleNodesCreatedSuccessfully() {
         CreateNamespaceDto testNamespaceDto1 = new CreateNamespaceDto(
                 "test_namespace1",
                 "test_namespace"
@@ -175,8 +173,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(List.of(testNamespaceDto1, testNamespaceDto2));
     }
 
-    @DisplayName("createNode(). Создать 3 ноды. Неймспейс, группа и подгруппа, путь должен быть корректным")
-    @Test void createNodeTreeExpectedCorrectPath() {
+    @DisplayName("createNode(). Создание дерева из 3 нод с корректным формированием пути")
+    @Test void createNode_TreeStructure_PathIsCorrect() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test_namespace",
                 "test_namespace"
@@ -223,8 +221,8 @@ public class RolesModelServiceTest {
         assertThat(subGroup.path()).isEqualTo(namespace.id() + "/" + group.id() + "/" + subGroup.id());
     }
 
-    @DisplayName("createNode(). Проверка, что нельзя создать ноду с одинаковыми title")
-    @Test void shouldFailedCreateNodeWithExistingTitle() {
+    @DisplayName("createNode(). Нельзя создать ноду с дублирующимся title")
+    @Test void createNode_FailWhenTitleAlreadyExists() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test_namespace",
                 "test_namespace"
@@ -250,8 +248,8 @@ public class RolesModelServiceTest {
                 .isInstanceOf(DBException.class);
     }
 
-    @DisplayName("getNodeById(). Достать 1 ноду по id")
-    @Test void getNodeExpectedCorrectReadNodeDto() {
+    @DisplayName("getNodeById(). Получение одной ноды по id должно возвращать корректные данные")
+    @Test void getNodeById_SingleNode_ReturnsCorrectNode() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test_namespace",
                 "test_namespace"
@@ -271,8 +269,8 @@ public class RolesModelServiceTest {
         assertThat(testNode.path()).isEqualTo(testNode.id().toString());
     }
 
-    @DisplayName("getNodeById(). Достать 2 ноды по списку id")
-    @Test void getListOfNodesExpectedCorrectReadNodeDto() {
+    @DisplayName("getNodeById(). Получение списка нод по списку id должно возвращать корректные данные")
+    @Test void getNodeById_MultipleNodes_ReturnsCorrectNodes() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test_namespace",
                 "test_namespace"
@@ -300,8 +298,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(List.of(testNodeDto1, testNodeDto2));
     }
 
-    @DisplayName("getNodeByPath(). Достать 1 ноду по path")
-    @Test void getNodeByPathExpectedCorrectReadNodeDto() {
+    @DisplayName("getNodeByPath(). Получение ноды по пути должно возвращать корректную ноду")
+    @Test void getNodeByPath_ReturnsCorrectNode() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test_namespace",
                 "test_namespace"
@@ -340,8 +338,8 @@ public class RolesModelServiceTest {
         assertThat(nodeByPath).usingRecursiveComparison().isEqualTo(thirdNode);
     }
 
-    @DisplayName("updateNode(). Обновить информацию о ноде")
-    @Test void shouldUpdateNodeSuccessfully() {
+    @DisplayName("updateNode(). Обновление информации о ноде должно проходить успешно")
+    @Test void updateNode_NodeUpdatedSuccessfully() {
         // Arrange: Create original namespace and parent node
         CreateNamespaceDto originalNamespaceDto = new CreateNamespaceDto(
                 "original_namespace",
@@ -394,8 +392,8 @@ public class RolesModelServiceTest {
         assertThat(updatedNode.parentId()).isEqualTo(updatedParentNode.id());
     }
 
-    @DisplayName("generateNodePath(). Правильно генерирует путь для Ноды")
-    @Test void generateNodePathExpectedCorrectReadNodeDto() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+    @DisplayName("generateNodePath(). Метод должен корректно генерировать путь для ноды")
+    @Test void generateNodePath_GeneratesCorrectPath() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test_namespace",
                 "test_namespace"
@@ -441,8 +439,8 @@ public class RolesModelServiceTest {
 
     //region ========================= Namespace tests =========================
 
-    @DisplayName("createNamespace(). Проверка, что единичный namespace создается корректно")
-    @Test void createNamespaceExpectedCorrect() {
+    @DisplayName("createNamespace(). Создание одиночного namespace должно проходить корректно")
+    @Test void createNamespace_SingleNamespaceCreatedSuccessfully() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test-namespace",
                 "test-description"
@@ -453,8 +451,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(testNamespaceDto);
     }
 
-    @DisplayName("createNamespace(). Проверка, что несколько namespace создается корректно")
-    @Test void createSeveralNamespaceExpectedCorrect() {
+    @DisplayName("createNamespace(). Создание нескольких namespace должно проходить корректно")
+    @Test void createNamespace_MultipleNamespacesCreatedSuccessfully() {
         CreateNamespaceDto testNamespaceDto1 = new CreateNamespaceDto(
                 "test-namespace1",
                 "test-description"
@@ -471,8 +469,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(List.of(testNamespaceDto1, testNamespaceDto2));
     }
 
-    @DisplayName("createNamespace(). Проверка, что нельзя создать Namespace, если подобный title уже существует.")
-    @Test void shouldFailedCreateNamespaceWithExistingTitle() {
+    @DisplayName("createNamespace(). Нельзя создать namespace с дублирующимся title")
+    @Test void createNamespace_FailWhenTitleAlreadyExists() {
         CreateNamespaceDto testNamespaceDto1 = new CreateNamespaceDto(
                 "test-namespace1",
                 "test-description1"
@@ -488,8 +486,8 @@ public class RolesModelServiceTest {
                 .isInstanceOf(DBException.class);
     }
 
-    @DisplayName("getNamespaceById(). Достать 1 неймспейс по id")
-    @Test void getNamespaceByIdExpectedCorrectReadNamespaceDto() {
+    @DisplayName("getNamespaceById(). Получение namespace по id должно возвращать корректные данные")
+    @Test void getNamespaceById_ReturnsCorrectNamespace() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test-namespace",
                 "test-description"
@@ -501,8 +499,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(testNamespaceDto);
     }
 
-    @DisplayName("getNamespaceByTitle(). Достать 1 неймспейс по title")
-    @Test void getNamespaceByTitleExpectedCorrectReadNamespaceDto() {
+    @DisplayName("getNamespaceByTitle(). Получение namespace по title должно возвращать корректные данные")
+    @Test void getNamespaceByTitle_ReturnsCorrectNamespace() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test-namespace",
                 "test-description"
@@ -514,8 +512,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(testNamespaceDto);
     }
 
-    @DisplayName("getNamespacesById(). Достать несколько неймспейсов по списку Id")
-    @Test void getNamespacesByIdExpectedCorrectReadNamespaceDto() {
+    @DisplayName("getNamespacesById(). Получение нескольких namespace по списку id должно возвращать корректные данные")
+    @Test void getNamespacesById_ReturnsCorrectNamespaces() {
         CreateNamespaceDto testNamespaceDto1 = new CreateNamespaceDto(
                 "test-namespace1",
                 "test-description1"
@@ -533,8 +531,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(List.of(testNamespaceDto1, testNamespaceDto2));
     }
 
-    @DisplayName("updateNamespace(). Обновить информацию о неймспейсе")
-    @Test void updateNamespaceExpectedCorrect() {
+    @DisplayName("updateNamespace(). Обновление информации о namespace должно проходить успешно")
+    @Test void updateNamespace_NamespaceUpdatedSuccessfully() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test-namespace",
                 "test-description"
@@ -557,8 +555,8 @@ public class RolesModelServiceTest {
 
     //region ========================= Flag tests =========================
 
-    @DisplayName("createFlag(). Создать 1 Flag")
-    @Test void createFlagExpectedCorrect() {
+    @DisplayName("createFlag(). Создание одного флага должно проходить успешно")
+    @Test void createFlag_SingleFlagCreatedSuccessfully() {
         CreateFlagDto trueFlagDto = new CreateFlagDto(
                 "TrueFlag"
         );
@@ -568,8 +566,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(trueFlagDto);
     }
 
-    @DisplayName("getFlagById(). Получить 1 Flag по id")
-    @Test void getFlagByIdExpectedCorrect() {
+    @DisplayName("getFlagById(). Получение одного флага по id должно возвращать корректный флаг")
+    @Test void getFlagById_ReturnsCorrectFlag() {
         CreateFlagDto flagDto = new CreateFlagDto(
                 "flagDto"
         );
@@ -578,8 +576,8 @@ public class RolesModelServiceTest {
         assertThat(rolesModelService.getFlagById(flag.id()).block()).isEqualTo(flag);
     }
 
-    @DisplayName("getFlagById(). Получить 2 Flags по id")
-    @Test void getSeveralFlagsByIdExpectedCorrect() {
+    @DisplayName("getFlagById(). Получение нескольких флагов по списку id должно возвращать корректные флаги")
+    @Test void getFlagsById_ReturnsCorrectFlags() {
         CreateFlagDto flagDto1 = new CreateFlagDto(
                 "flagDto1"
         );
@@ -598,8 +596,8 @@ public class RolesModelServiceTest {
 
     //region ========================= Situation Data tests =========================
 
-    @DisplayName("createSituationData(). Создать 1 SituationData")
-    @Test void createSituationDataExpectedCorrect() {
+    @DisplayName("createSituationData(). Создание одного объекта SituationData должно проходить успешно")
+    @Test void createSituationData_SingleSituationDataCreatedSuccessfully() {
         CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
                 "test-situation-data",
                 "test-varchar-value",
@@ -611,8 +609,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(testSituationDataDto);
     }
 
-    @DisplayName("getSituationDataById(). Получить 1 SituationData по id")
-    @Test void getSituationDataByIdExpectedCorrect() {
+    @DisplayName("getSituationDataById(). Получение одного объекта SituationData по id должно возвращать корректные данные")
+    @Test void getSituationDataById_ReturnsCorrectSituationData() {
         CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
                 "test-situation-data",
                 "test-varchar-value",
@@ -624,8 +622,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(testSituationData);
     }
 
-    @DisplayName("getSituationDataById(). Получить 2 SituationData по id")
-    @Test void getSeveralSituationDataByIdExpectedCorrect() {
+    @DisplayName("getSituationDataById(). Получение нескольких объектов SituationData по списку id должно возвращать корректные данные")
+    @Test void getSituationDataById_ReturnsCorrectSituationDataList() {
         CreateSituationDataDto testSituationDataDto1 = new CreateSituationDataDto(
                 "test-situation-data1",
                 "test-varchar-value1",
@@ -648,8 +646,8 @@ public class RolesModelServiceTest {
 
     //region ========================= Library Data tests =========================
 
-    @DisplayName("createLibraryData(). Создать 1 LibraryData")
-    @Test void createLibraryDataExpectedCorrect() throws JsonProcessingException {
+    @DisplayName("createLibraryData(). Создание одного объекта LibraryData должно проходить успешно")
+    @Test void createLibraryData_SingleLibraryDataCreatedSuccessfully() throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
                 mapper.readTree("{\"key\":\"value\"}")
@@ -660,8 +658,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(testLibraryDataDto);
     }
 
-    @DisplayName("getLibraryDataById(). Достать 1 LibraryData")
-    @Test void getLibraryDataByIdExpectedCorrect() throws JsonProcessingException {
+    @DisplayName("getLibraryDataById(). Получение одного объекта LibraryData по id должно возвращать корректные данные")
+    @Test void getLibraryDataById_ReturnsCorrectLibraryData() throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto1 = new CreateLibraryDataDto(
                 mapper.readTree("{\"key\":\"value\"}")
@@ -672,8 +670,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(testLibraryData1);
     }
 
-    @DisplayName("getLibraryDataById(). Достать 2 LibraryData")
-    @Test void getSeveralLibraryDataByIdExpectedCorrect() throws JsonProcessingException {
+    @DisplayName("getLibraryDataById(). Получение нескольких объектов LibraryData по списку id должно возвращать корректные данные")
+    @Test void getLibraryDataById_ReturnsCorrectLibraryDataList() throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto1 = new CreateLibraryDataDto(
                 mapper.readTree("{\"key\":\"value\"}")
@@ -712,6 +710,17 @@ public class RolesModelServiceTest {
         ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
 
         assertThat(rolesModelService.getPrivilegesById(testPrivilege.id()).block())
+                .isEqualTo(testPrivilege);
+    }
+
+    @DisplayName("getPrivilegesById(). Достать 1 Privilege")
+    @Test void getPrivilegesByTitleExpectedCorrect() {
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
+                "test-privilege"
+        );
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
+
+        assertThat(rolesModelService.getPrivilegesByTitle(testPrivilege.title()).block())
                 .isEqualTo(testPrivilege);
     }
 
@@ -828,7 +837,138 @@ public class RolesModelServiceTest {
         assertThat(testUser.nodes()).isEqualTo(testUserDto.nodes());
     }
 
-    @DisplayName("getUserOnlyById(). Достать 1 пользователя. Заблокированый пользователь")
+    @DisplayName("createUser(). Создать 2 пользователей. Заблокированый пользователь")
+    @Test void createSeveralUsersExpectedCorrect1() throws JsonProcessingException {
+        //region additional info
+        //namespaces
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test-namespace",
+                "test-description"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        //userflag
+        CreateFlagDto testFlagDto1 = new CreateFlagDto(
+                "testFlag1"
+        );
+        ReadFlagDto testFlag1 = rolesModelService.createFlag(testFlagDto1).block();
+
+        CreateFlagDto testFlagDto2 = new CreateFlagDto(
+                "testFlag2"
+        );
+        ReadFlagDto testFlag2 = rolesModelService.createFlag(testFlagDto2).block();
+
+        //situationData
+        CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
+                "test-situation-data",
+                "test-varchar-value",
+                0
+        );
+        ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
+
+        //libraryData
+        ObjectMapper mapper = new ObjectMapper();
+        CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                mapper.readTree("{\"key\":\"value\"}")
+        );
+        ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
+
+        //privileges
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
+                "test-privilege"
+        );
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
+
+        //nodes
+        CreateNodeDto testNodeDto = new CreateNodeDto(
+                "TestNodeTitle",
+                "test-node",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto testNode = rolesModelService.createNode(testNodeDto).block();
+
+        //endregion
+
+        CreateUserDto testUserDto1 = new CreateUserDto(
+                "test-username1",
+                "test-username1",
+
+                false,
+                "disabled_reason",
+                ZonedDateTime.now(),
+
+                true,
+                "blocked_reason",
+                ZonedDateTime.now(),
+
+                Map.of(testFlag1.id(), true, testFlag2.id(), false),
+                List.of(testSituationData.id()),
+                List.of(testLibraryData.id()),
+                List.of(testNamespace.id()),
+                List.of(testPrivilege.id()),
+                List.of(testNode.id())
+        );
+
+        CreateUserDto testUserDto2 = new CreateUserDto(
+                "test-username2",
+                "test-username2",
+
+                false,
+                "disabled_reason",
+                ZonedDateTime.now(),
+
+                true,
+                "blocked_reason",
+                ZonedDateTime.now(),
+
+                Map.of(testFlag1.id(), true, testFlag2.id(), false),
+                List.of(testSituationData.id()),
+                List.of(testLibraryData.id()),
+                List.of(testNamespace.id()),
+                List.of(testPrivilege.id()),
+                List.of(testNode.id())
+        );
+
+        List<ReadUserDto> createdUsers = rolesModelService.createUser(List.of(testUserDto1, testUserDto2)).collectList().block();
+        ReadUserDto testUser1 = createdUsers.get(0);
+        ReadUserDto testUser2 = createdUsers.get(1);
+
+        assertThat(testUser1.username()).isEqualTo(testUserDto1.username());
+        assertThat(passwordEncoder.matches(testUserDto1.password(), testUser1.password())).isTrue();
+        assertThat(testUser1.isEnabled()).isEqualTo(testUserDto1.isEnabled());
+        assertThat(testUser1.disabledReason()).isEqualTo(testUserDto1.disabledReason());
+        assertThat(testUser1.disabledAt()).isEqualTo(testUserDto1.disabledAt());
+        assertThat(testUser1.isBlocked()).isEqualTo(testUserDto1.isBlocked());
+        assertThat(testUser1.blockedReason()).isEqualTo(testUserDto1.blockedReason());
+        assertThat(testUser1.blockedAt()).isEqualTo(testUserDto1.blockedAt());
+
+        assertThat(testUser1.userFlags()).isEqualTo(testUserDto1.userFlags());
+        assertThat(testUser1.situationData()).isEqualTo(testUserDto1.situationData());
+        assertThat(testUser1.libraryData()).isEqualTo(testUserDto1.libraryData());
+        assertThat(testUser1.namespaces()).isEqualTo(testUserDto1.namespaces());
+        assertThat(testUser1.privileges()).isEqualTo(testUserDto1.privileges());
+        assertThat(testUser1.nodes()).isEqualTo(testUserDto1.nodes());
+
+
+        assertThat(testUser2.username()).isEqualTo(testUserDto2.username());
+        assertThat(passwordEncoder.matches(testUserDto2.password(), testUser2.password())).isTrue();
+        assertThat(testUser1.isEnabled()).isEqualTo(testUserDto2.isEnabled());
+        assertThat(testUser1.disabledReason()).isEqualTo(testUserDto2.disabledReason());
+        assertThat(testUser1.disabledAt()).isEqualTo(testUserDto2.disabledAt());
+        assertThat(testUser1.isBlocked()).isEqualTo(testUserDto2.isBlocked());
+        assertThat(testUser1.blockedReason()).isEqualTo(testUserDto2.blockedReason());
+        assertThat(testUser1.blockedAt()).isEqualTo(testUserDto2.blockedAt());
+
+        assertThat(testUser1.userFlags()).isEqualTo(testUserDto2.userFlags());
+        assertThat(testUser1.situationData()).isEqualTo(testUserDto2.situationData());
+        assertThat(testUser1.libraryData()).isEqualTo(testUserDto2.libraryData());
+        assertThat(testUser1.namespaces()).isEqualTo(testUserDto2.namespaces());
+        assertThat(testUser1.privileges()).isEqualTo(testUserDto2.privileges());
+        assertThat(testUser1.nodes()).isEqualTo(testUserDto2.nodes());
+    }
+
+    @DisplayName("getUserById(). Достать 1 пользователя. Заблокированый пользователь")
     @Test void getUserExpectedCorrect() throws JsonProcessingException {
         //region additional info
         //namespaces
@@ -923,6 +1063,187 @@ public class RolesModelServiceTest {
         assertThat(testUser.namespaces()).isEqualTo(userFromDb.namespaces());
         assertThat(testUser.privileges()).isEqualTo(userFromDb.privileges());
         assertThat(testUser.nodes()).isEqualTo(userFromDb.nodes());
+    }
+
+    @DisplayName("getUserOnlyById(). Достать 1 пользователя. Заблокированый пользователь")
+    @Test void getUserOnlyExpectedCorrect() throws JsonProcessingException {
+        //region additional info
+        //namespaces
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test-namespace",
+                "test-description"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        //userflag
+        CreateFlagDto testFlagDto1 = new CreateFlagDto(
+                "testFlag1"
+        );
+        ReadFlagDto testFlag1 = rolesModelService.createFlag(testFlagDto1).block();
+
+        CreateFlagDto testFlagDto2 = new CreateFlagDto(
+                "testFlag2"
+        );
+        ReadFlagDto testFlag2 = rolesModelService.createFlag(testFlagDto2).block();
+
+        //situationData
+        CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
+                "test-situation-data",
+                "test-varchar-value",
+                0
+        );
+        ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
+
+        //libraryData
+        ObjectMapper mapper = new ObjectMapper();
+        CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                mapper.readTree("{\"key\":\"value\"}")
+        );
+        ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
+
+        //privileges
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
+                "test-privilege"
+        );
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
+
+        //nodes
+        CreateNodeDto testNodeDto = new CreateNodeDto(
+                "TestNodeTitle",
+                "test-node",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto testNode = rolesModelService.createNode(testNodeDto).block();
+
+        //endregion
+
+        CreateUserDto testUserDto = new CreateUserDto(
+                "test-username",
+                "test-username",
+
+                false,
+                "disabled_reason",
+                ZonedDateTime.now(),
+
+                true,
+                "blocked_reason",
+                ZonedDateTime.now(),
+
+                Map.of(testFlag1.id(), true, testFlag2.id(), false),
+                List.of(testSituationData.id()),
+                List.of(testLibraryData.id()),
+                List.of(testNamespace.id()),
+                List.of(testPrivilege.id()),
+                List.of(testNode.id())
+        );
+
+        ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
+
+        ReadUserOnlyDto userFromDb = rolesModelService.getUserOnlyById(testUser.id()).block();
+
+        assertThat(testUser.id()).isEqualTo(userFromDb.id());
+        assertThat(testUser.username()).isEqualTo(userFromDb.username());
+        assertThat(userFromDb.password()).isEqualTo(testUser.password());
+        assertThat(testUser.isEnabled()).isEqualTo(userFromDb.isEnabled());
+        assertThat(testUser.disabledReason()).isEqualTo(userFromDb.disabledReason());
+        assertThat(testUser.disabledAt().truncatedTo(ChronoUnit.MINUTES))
+                .isEqualTo(userFromDb.disabledAt().truncatedTo(ChronoUnit.MINUTES));
+        assertThat(testUser.isBlocked()).isEqualTo(userFromDb.isBlocked());
+        assertThat(testUser.blockedReason()).isEqualTo(userFromDb.blockedReason());
+        assertThat(testUser.blockedAt().truncatedTo(ChronoUnit.MINUTES))
+                .isEqualTo(userFromDb.blockedAt().truncatedTo(ChronoUnit.MINUTES));
+    }
+
+    @DisplayName("getUserWithFlagById(). Достать 1 пользователя. Заблокированый пользователь")
+    @Test void getUserWithFlagExpectedCorrect() throws JsonProcessingException {
+        //region additional info
+        //namespaces
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test-namespace",
+                "test-description"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        //userflag
+        CreateFlagDto testFlagDto1 = new CreateFlagDto(
+                "testFlag1"
+        );
+        ReadFlagDto testFlag1 = rolesModelService.createFlag(testFlagDto1).block();
+
+        CreateFlagDto testFlagDto2 = new CreateFlagDto(
+                "testFlag2"
+        );
+        ReadFlagDto testFlag2 = rolesModelService.createFlag(testFlagDto2).block();
+
+        //situationData
+        CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
+                "test-situation-data",
+                "test-varchar-value",
+                0
+        );
+        ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
+
+        //libraryData
+        ObjectMapper mapper = new ObjectMapper();
+        CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                mapper.readTree("{\"key\":\"value\"}")
+        );
+        ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
+
+        //privileges
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
+                "test-privilege"
+        );
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
+
+        //nodes
+        CreateNodeDto testNodeDto = new CreateNodeDto(
+                "TestNodeTitle",
+                "test-node",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto testNode = rolesModelService.createNode(testNodeDto).block();
+
+        //endregion
+
+        CreateUserDto testUserDto = new CreateUserDto(
+                "test-username",
+                "test-username",
+
+                false,
+                "disabled_reason",
+                ZonedDateTime.now(),
+
+                true,
+                "blocked_reason",
+                ZonedDateTime.now(),
+
+                Map.of(testFlag1.id(), true, testFlag2.id(), false),
+                List.of(testSituationData.id()),
+                List.of(testLibraryData.id()),
+                List.of(testNamespace.id()),
+                List.of(testPrivilege.id()),
+                List.of(testNode.id())
+        );
+
+        ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
+
+        ReadUserWithFlagDto userFromDb = rolesModelService.getUserWithFlagById(testUser.id()).block();
+
+        assertThat(testUser.id()).isEqualTo(userFromDb.id());
+        assertThat(testUser.username()).isEqualTo(userFromDb.username());
+        assertThat(userFromDb.password()).isEqualTo(testUser.password());
+        assertThat(testUser.isEnabled()).isEqualTo(userFromDb.isEnabled());
+        assertThat(testUser.disabledReason()).isEqualTo(userFromDb.disabledReason());
+        assertThat(testUser.disabledAt().truncatedTo(ChronoUnit.MINUTES))
+                .isEqualTo(userFromDb.disabledAt().truncatedTo(ChronoUnit.MINUTES));
+        assertThat(testUser.isBlocked()).isEqualTo(userFromDb.isBlocked());
+        assertThat(testUser.blockedReason()).isEqualTo(userFromDb.blockedReason());
+        assertThat(testUser.blockedAt().truncatedTo(ChronoUnit.MINUTES))
+                .isEqualTo(userFromDb.blockedAt().truncatedTo(ChronoUnit.MINUTES));
+        assertThat(testUser.userFlags()).isEqualTo(userFromDb.userFlags());
     }
 
     @DisplayName("authenticateUser(). Аутентификация пользователя")
@@ -1021,9 +1342,4 @@ public class RolesModelServiceTest {
     //authenticateUser
 
     //endregion
-
-    @Test public void reactiveTest() {
-
-    }
-
 }

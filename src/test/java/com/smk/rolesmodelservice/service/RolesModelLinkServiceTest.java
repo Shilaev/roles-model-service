@@ -1,17 +1,25 @@
 package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.TestUtils;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
+import com.smk.rolesmodelservice.configuration.PasswordEncoder;
+import com.smk.rolesmodelservice.data.roles_model.*;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.CreateNamespaceToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
+import com.smk.rolesmodelservice.repository.roles_model.*;
+import com.smk.rolesmodelservice.repository.roles_model_link.NamespaceToEntityRepository;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @DisplayName("RolesModelLinkService")
@@ -62,8 +70,55 @@ public class RolesModelLinkServiceTest {
      */
     @BeforeEach
     void setUpDatabase() {
-        /* Вписать нужные таблицы для очистки */
-//        TestUtils.truncateTable(dbClient, "roles_model", "flags", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "flags", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "situation_data", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "library_data", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "nodes", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "privileges", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "namespaces", true);
+        TestUtils.truncateTable(dbClient, "roles_model", "users", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "privileges_entities", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "flags_entities", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "situation_data_entities", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "library_data_entities", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "namespaces_entities", true);
+        TestUtils.truncateTable(dbClient, "roles_model_link", "nodes_entities", true);
+
+        node = nodeRepository.save(new Node(
+                "test-node",
+                "test-node",
+                null,
+                null
+        )).block();
+
+        user = userRepository.save(new User(
+                "username",
+                "password",
+                true,
+                null,
+                null,
+                false,
+                null,
+                null
+        )).block();
+
+        privilege = privilegeRepository.save(new Privilege(
+                "test-privilege"
+        )).block();
+
+        flag = flagRepository.save(new Flag(
+                "test-flag"
+        )).block();
+
+        situationData = situationDataRepository.save(new SituationData(
+                "test-situation-data",
+                "test-varchar-value",
+                0
+        )).block();
+
+        libraryData = libraryDataRepository.save(new LibraryData(
+                null
+        )).block();
     }
 
     /**
@@ -77,4 +132,151 @@ public class RolesModelLinkServiceTest {
 
     //endregion setup
 
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private RolesModelLinkService rolesModelLinkService;
+    @Autowired private JwtMarshallerService jwtMarshallerService;
+    @Autowired private RolesModelService rolesModelService;
+    @Autowired private NodeRepository nodeRepository;
+    @Autowired private NamespaceToEntityRepository namespaceToEntityRepository;
+    @Autowired private UserRepository userRepository;
+    @Autowired private PrivilegeRepository privilegeRepository;
+    @Autowired private FlagRepository flagRepository;
+    @Autowired private SituationDataRepository situationDataRepository;
+    @Autowired private LibraryDataRepository libraryDataRepository;
+
+    // entities for tests
+    Node node;
+    User user;
+    Privilege privilege;
+    Flag flag;
+    SituationData situationData;
+    LibraryData libraryData;
+
+    //region ========================= NamespaceToEntity Tests =========================
+
+    @DisplayName("createNamespaceToEntity(). Проверка, что единичный NamespaceToEntity создается корректно")
+    @Test void createNamespaceExpectedCorrect() {
+        ReadNamespaceDto namespace = rolesModelService.createNamespace((new CreateNamespaceDto(
+                "test-namespace",
+                "test-namespace"
+        ))).block();
+
+        //region namespace to node
+        ReadNamespaceToEntityDto namespaceToNode = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
+                namespace.id(),
+                node.getId()
+        )).block();
+
+
+        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
+                namespace.id(),
+                node.getId()
+        ).block()).usingRecursiveComparison()
+                .isEqualTo(namespaceToNode);
+        //endregion
+
+        //region namespace to user
+        ReadNamespaceToEntityDto namespaceToUser = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
+                namespace.id(),
+                user.getId()
+        )).block();
+
+
+        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
+                namespace.id(),
+                user.getId()
+        ).block()).usingRecursiveComparison()
+                .isEqualTo(namespaceToUser);
+        //endregion
+
+        //region namespace to privilege
+        ReadNamespaceToEntityDto namespaceToPrivilege = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
+                namespace.id(),
+                privilege.getId()
+        )).block();
+
+
+        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
+                namespace.id(),
+                privilege.getId()
+        ).block()).usingRecursiveComparison()
+                .isEqualTo(namespaceToPrivilege);
+        //endregion
+
+        //region namespace to flag
+        ReadNamespaceToEntityDto namespaceToFlag = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
+                namespace.id(),
+                flag.getId()
+        )).block();
+
+
+        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
+                namespace.id(),
+                flag.getId()
+        ).block()).usingRecursiveComparison()
+                .isEqualTo(namespaceToFlag);
+        //endregion
+
+        //region namespace to situationData
+        ReadNamespaceToEntityDto namespaceToSituationData = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
+                namespace.id(),
+                situationData.getId()
+        )).block();
+
+
+        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
+                namespace.id(),
+                situationData.getId()
+        ).block()).usingRecursiveComparison()
+                .isEqualTo(namespaceToSituationData);
+        //endregion
+
+        //region namespace to libraryData
+        ReadNamespaceToEntityDto namespaceToLibraryData = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
+                namespace.id(),
+                libraryData.getId()
+        )).block();
+
+
+        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
+                namespace.id(),
+                libraryData.getId()
+        ).block()).usingRecursiveComparison()
+                .isEqualTo(namespaceToLibraryData);
+        //endregion
+
+    }
+
+    //endregion
+
+    //region ========================= NodeToEntity Tests =========================
+
+
+
+    //endregion
+
+    //region ========================= PrivilegeToEntity Tests =========================
+
+
+    //endregion
+
+    //region ========================= FlagToEntity Tests =========================
+
+
+    //endregion
+
+    //region ========================= SituationDataToEntity Tests =========================
+
+
+    //endregion
+
+    //region ========================= LibraryDataToEntity Tests =========================
+
+
+    //endregion
+
+    //region ========================= Utilities Tests =========================
+
+
+    //endregion
 }

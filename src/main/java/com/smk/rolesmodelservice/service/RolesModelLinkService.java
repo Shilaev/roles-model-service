@@ -39,6 +39,9 @@ public class RolesModelLinkService {
 
     //endregion
 
+    //todo: Добавить проверку существования, при добавлении любой связи
+    //todo: Запретить создавать связь Namespace To Namespace
+
     //region ========================= NamespaceToEntity Methods =========================
 
     /**

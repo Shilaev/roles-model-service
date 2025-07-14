@@ -5,20 +5,20 @@ networks:
     driver: bridge
     
 services:
-  roles-model-service:
-    container_name: rls-service
-    image: shilaev/roles-model-service:1.0.0-SNAPSHOT
-    restart: unless-stopped
-    volumes:
-      - '../security:/roles-model-service/security:rw'
-      - 'docker-application.yml:/roles-model-service/application.yml:rw'
-    depends_on:
-      - roles-model-db
-      - roles-model-flyway
-    ports:
-      - '9970:9970'
-    networks:
-      - roles-model
+#  roles-model-service:
+#    container_name: rls-service
+#    image: shilaev/roles-model-service:1.0.0-SNAPSHOT
+#    restart: unless-stopped
+#    volumes:
+#      - '../security:/roles-model-service/security:rw'
+#      - 'docker-application.yml:/roles-model-service/application.yml:rw'
+#    depends_on:
+#      - roles-model-db
+#      - roles-model-flyway
+#    ports:
+#      - '9970:9970'
+#    networks:
+#      - roles-model
 
   roles-model-db:
     env_file:

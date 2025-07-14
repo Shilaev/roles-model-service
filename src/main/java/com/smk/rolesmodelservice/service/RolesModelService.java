@@ -482,7 +482,7 @@ public class RolesModelService {
 
     }
 
-    public Mono<ReadUserWithFlagDto> getUserByIdWithFlag(UUID id) {
+    public Mono<ReadUserWithFlagDto> getUserWithFlagById(UUID id) {
         return Mono.zip(userRepository.readUserOnlyById(id), userRepository.readUserFlags(id).collectList())
                 .map(tuple -> {
                     ReadUserOnlyDto user = tuple.getT1();
@@ -499,7 +499,7 @@ public class RolesModelService {
                             user.blockedReason(),
                             user.blockedAt(),
                             flags.stream().collect(Collectors.toMap(
-                                    ReadFlagToEntityDto::entityId,
+                                    ReadFlagToEntityDto::flagId,
                                     ReadFlagToEntityDto::booleanValue)
                             )
                     );
