@@ -85,6 +85,9 @@ public class DynamicRoutingService {
     }
 
     private String normalizeIp(String ip) {
+        if(ip.startsWith("/")){
+            ip = ip.substring(1);
+        }
         if ("0:0:0:0:0:0:0:1".equals(ip) || "::1".equals(ip)) {
             return "localhost";
         }
