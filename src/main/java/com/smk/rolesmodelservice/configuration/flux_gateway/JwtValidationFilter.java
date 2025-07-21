@@ -7,6 +7,8 @@ import com.smk.rolesmodelservice.service.RolesModelService;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpCookie;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.util.MultiValueMap;
@@ -43,19 +45,29 @@ public class JwtValidationFilter implements WebFilter {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
+        if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
+            return chain.filter(exchange);
+        }
+
         String url = exchange.getRequest().getURI().getPath();
         if (pathMatcher.match("/roles-model/auth/first-initialization", url)) {
-           return chain.filter(exchange);
+            return chain.filter(exchange);
         }
         MultiValueMap<String, HttpCookie> cookies = exchange.getRequest().getCookies();
 
-        if (!cookies.containsKey("jwt")) {
-            return Mono.error(new SecurityException("Отсутствует JWT"));
-        }
+        HttpHeaders headers = exchange.getRequest().getHeaders();
 
-        String serializedJwt = Optional.ofNullable(cookies.getFirst("jwt"))
-                .map(HttpCookie::getValue)
+//        if (!cookies.containsKey("jwt")) {
+//            return Mono.error(new SecurityException("Отсутствует JWT"));
+//        }
+
+//        String serializedJwt = Optional.ofNullable(cookies.getFirst("jwt"))
+//                .map(HttpCookie::getValue)
+//                .orElseThrow(() -> new SecurityException("Отсутствует JWT"));
+
+        String serializedJwt = Optional.ofNullable(headers.getFirst("jwt"))
                 .orElseThrow(() -> new SecurityException("Отсутствует JWT"));
+
 
         JwtDto deserializedJwt = jwtMarshallerService.deserialize(serializedJwt);
 
@@ -93,7 +105,7 @@ public class JwtValidationFilter implements WebFilter {
     private Mono<Boolean> hasAccess(String method, String url, List<UUID> privileges, List<String> namespaceNames) {
         return Flux.fromIterable(namespaceNames)
                 .flatMap(namespace -> {
-                    String yamlFileLocation = Paths.get( "security", namespace + ".yaml").toAbsolutePath().toString();
+                    String yamlFileLocation = Paths.get("security", namespace + ".yaml").toAbsolutePath().toString();
                     InputStream inputStream;
                     try {
                         inputStream = new FileInputStream(yamlFileLocation);

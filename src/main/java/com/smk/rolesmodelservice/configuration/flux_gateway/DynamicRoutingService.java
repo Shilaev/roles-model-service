@@ -31,14 +31,10 @@ public class DynamicRoutingService {
     }
 
     public Mono<URI> determineRequestUri(ServerHttpRequest request, String path) {
-        return Mono.justOrEmpty(request.getCookies().getFirst("jwt"))
+        return Mono.justOrEmpty(request.getHeaders().getFirst("jwt"))
                 .switchIfEmpty(Mono.error(new SecurityException("Отсутствует JWT")))
-                .map(HttpCookie::getValue)
                 .map(jwtMarshallerService::deserialize)
                 .flatMap(jwt -> {
-                    if (ZonedDateTime.now().isAfter(jwt.expiresAt())) {
-                        return Mono.error(new SecurityException("JWT просрочен"));
-                    }
                     InetSocketAddress remoteAddress = request.getRemoteAddress();
                     if (remoteAddress == null) {
                         return Mono.error(new SecurityException("Не удалось определить адрес клиента"));

@@ -4,5 +4,5 @@ security:
       methods: [ "ALL" ]
       privileges: [ "ADMIN" ]
   address-mapping: # source -> listener
-   - [ "192.168.2.30:80", "localhost:9090" ]
+   - [ "192.168.2.39", "localhost:9090" ]
    - [ "localhost", "localhost:9090" ]

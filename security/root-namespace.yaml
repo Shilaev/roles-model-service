@@ -1,0 +1,8 @@
+security:
+  privilege-mapping:
+    - path: [ "/**/get/**", "/**/delete/**", "/**/post/**", "/**/patch/**", "/**/put/**" ]
+      methods: [ "ALL" ]
+      privileges: [ "ADMIN" ]
+  address-mapping: # source -> listener
+    - [ "192.168.2.39", "localhost:9090" ]
+    - [ "localhost", "localhost:9090" ]
