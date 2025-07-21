@@ -66,7 +66,6 @@ public class RolesModelController {
                         .uri(uri)
                         .headers(headers -> {
                             headers.addAll(request.getHeaders());
-                            // Можно убрать заголовки, которые не нужно проксировать, например Host
                             headers.remove("Host");
                         })
                         .body(BodyInserters.fromDataBuffers(body))
@@ -75,7 +74,6 @@ public class RolesModelController {
                 .onErrorResume(e -> Mono.just(ResponseEntity.status(500)
                         .body(e.getMessage().getBytes(StandardCharsets.UTF_8))));
     }
-
 
     //region ========================= Namespace Methods =========================
 
