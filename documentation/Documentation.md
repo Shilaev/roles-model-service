@@ -373,7 +373,7 @@ address-mapping:
 Например, **nodes** может содержать `privileges`, `nodes`, `users`.
 
 Основной и обязательной сущностью является **namespaces**.  
-При подключении сервиса необходимо создать конфигурационный `.yaml` файл, название которого должно совпадать с 
+При подключении сервиса необходимо создать конфигурационный `.yaml` файл, название которого должно совпадать с
 **namespace.title**.
 
 **namespace** — логический разделитель информации.
@@ -385,14 +385,14 @@ address-mapping:
 ```
 
 - Например, можно разделять по сервисам:
-  - Название сервиса: `DataAnalyticsService`
-  - **namespace.title** = `data-analytics-service`
-  - Конфигурационный файл — `data-analytics-service.yaml`
+    - Название сервиса: `DataAnalyticsService`
+    - **namespace.title** = `data-analytics-service`
+    - Конфигурационный файл — `data-analytics-service.yaml`
 
 - Либо разделять масштабно, без жесткой привязки к сервису:
-  - Объединяющее название: `AllCompanyServices`
-  - **namespace.title** = `all-company-services`
-  - Конфигурационный файл — `all-company-services.yaml`
+    - Объединяющее название: `AllCompanyServices`
+    - **namespace.title** = `all-company-services`
+    - Конфигурационный файл — `all-company-services.yaml`
 
 ---
 
@@ -402,7 +402,7 @@ address-mapping:
     id        uuid primary key,                         -- Уникальный идентификатор узла
     title     varchar(30) unique,                       -- Название узла (уникальное)
     type      varchar(30),                              -- Тип узла
-    parent_id uuid references roles_model.nodes (id),  -- Ссылка на родительский узел
+    parent_id uuid references roles_model.nodes (id),   -- Ссылка на родительский узел
     path      text                                      -- Путь к узлу
 ```
 
@@ -412,16 +412,100 @@ address-mapping:
 - Для построения структуры достаточно указать `node.parent_id`.
 - У каждой ноды автоматически формируется `node.path` для быстрого поиска по пути.
 
-
-Как видно на схеме, любая контейнерная сущность (`nodes`, `users`, `privileges`, `flags`, `situation_data`, `library_data`) хранится внутри **namespaces**.  
+Как видно на схеме, любая контейнерная сущность (`nodes`, `users`, `privileges`, `flags`, `situation_data`,
+`library_data`) хранится внутри **namespaces**.  
 При создании любой контейнерной сущности необходимо указать **UUID namespace**, в котором она будет храниться.
 
-<div style="text-align: left; width: 900px;">
-  <img src="./resources/nodes_tree.png" alt="nodes_tree" width="900" />  
+Ниже приведен пример нодовой древовидной структуры с пользователями для ясности.
+<div style="text-align: left; width: 800px;">
+  <img src="./resources/nodes_tree.png" alt="nodes_tree" width="800" />  
   <p style="text-align: center;"><em>🌳 Пример древовидной структуры нод</em></p>
 </div>
 
 ---
+
+#### 🏷️ Свойственные таблицы
+
+Эта группа таблиц нужна для привязки разных свойств к сущностям.
+Сущности к которым можно привязать (добавить) свойство находятся справа.
+Например `privileges` можно привязать к `nodes`, `users`.
+`flags` можно привязать к `nodes`, `privileges`, `users`
+
+<div style="text-align: left; width: 900px;">
+  <img src="./resources/properties_entities.png" alt="properties_entities" width="900" />  
+  <p style="text-align: center;"><em>🏷️ свойственные таблицы</em></p>
+</div>
+
+---
+
+**privileges** — это самая главная для users сущности, которая хранит в себе атомарные права (привилегии).
+Именно `privilege.titile` нужно указывать в конфигурационном `.yaml` файле, для определения какие права нужны для
+доступа к определенному эндпоинту.
+
+```sql
+    id    uuid primary key,  -- Уникальный идентификатор привилегии
+    title varchar(30) unique -- Название привилегии (уникальное)
+```
+
+---
+
+**flags** — эта сущность реализует самое популярное свойство, которое нужно для фильтрации поиска.
+Например, создаем flag `isAdmin` или другие в таком духе. В дальнейшем привязка происходит через таблицу
+`flags_entities`.
+
+**flags**
+
+```sql
+    id    uuid primary key,  -- Уникальный идентификатор флага
+    title varchar(30) unique -- Название флага (уникальное)
+```
+
+**flag_entities**
+
+```sql
+    flag_id      uuid, -- Уникальный идентификатор флага
+    entity_id    uuid, -- Уникальный идентификатор сущности
+    boolean_value bool  -- Значение флага для каждой связки
+```
+
+При создании флага сразу предложится указать `flag_id`, а так же `entity`, и `boolean_value`.
+Например, есть `user:simple_user` и `flag:isAdmin`.
+Чтобы привязать указываем:
+
+```
+flag_id = isAdmin.id
+entity_id = simple_user.id
+boolean_value = true
+```
+
+---
+
+**situation_data** — в разработке
+
+---
+
+**library_data** — в разработке
+
+---
+
+#### Пример структуры, которую можно построить
+
+<div style="text-align: left; width: 700px;">
+  <img src="./resources/example_struct.png" alt="example_struct" width="700" />  
+  <p style="text-align: center;"><em>🏗️️ пример структуры хранения данных</em></p>
+</div>
+
+Неймспейс — содержит внутри Группы пользователей.
+Роль — это группа привилегий.
+Роли привязаны к пользователям.
+К пользователям, к ролям и так далее можно добавлять свойства, если что.
+
+`namespace` содержит внутри себя
+`node:Namespace`, которая внутри хранит 2 ноды `node:Group`
+В одной из `node:Group` содержится еще одна нода `node:Role`.
+`node:Group` хранит пользователей, и роли
+`node:Role` хранит `privileges`
+Далее `node:Role` привязывается с помощью `nodes_entitites` к пользователям.
 
 ### Использованные эмодзи и смысл:
 
