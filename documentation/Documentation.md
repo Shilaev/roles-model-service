@@ -139,7 +139,7 @@
 
 ---
 
-### ⚡ `/roles-model/create/namespace` | `POST`
+### `/roles-model/create/namespace` | `POST`
 
 > Создание пространства имен
 
