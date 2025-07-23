@@ -75,14 +75,59 @@
 
 ### roles-model
 
+- [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
+- [/roles-model/update/namespace | PATCH](#-roles-modelupdatenamespace--patch) - Обновление пространства имен
+- [/roles-model/read/namespace-by-id | GET](#-roles-modelreadnamespace-by-id--get) - Получение пространства имен по id
+- [/roles-model/read/namespace-by-ids | GET](#-roles-modelreadnamespace-by-ids--get) - Получение пространств имен по списку ids
+- [/roles-model/read/namespace-by-title | GET](#-roles-modelreadnamespace-by-title--get) - Получение пространства имен по title
+
 Этот домен API предоставляет возможность управления базой данных пользователей: создание пространств имен, пользователей, привилегий, нод и других сущностей.
 
-#### POST /roles-model/create/namespace
+---
+
+### ⚡ `/roles-model/create/namespace` | `POST`
 > Создание пространства имен
 
-| Запрос                                                                                                                    | Ответ                                                                                                                                                                              |
-|---------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|"**title**": "roles-model-service", <br/>"**description**": "тестовый неймспейс для приложения roles-model-service-client" | "**UUID**": "20d73396-a3a9-49e9-b812-963a7f9b7210",<br>"**title**": "roles-model-service"},<br> "**description**": "тестовый неймспейс для приложения roles-model-service-client"} |
+| Запрос | Ответ |
+|--------|-------|
+| **title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client" | **id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client" |
+
+<br>
+
+### ⚡ `/roles-model/update/namespace` | `PATCH`
+> Обновление пространства имен
+
+| Запрос | Ответ |
+|--------|-------|
+| **id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client" | **id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client" |
+
+<br>
+
+### ⚡ `/roles-model/read/namespace-by-id` | `GET`
+> Получение пространства имен по id
+
+| Запрос | Ответ |
+|--------|-------|
+| **id**: "20d73396-a3a9-49e9-b812-963a7f9b7210" | **id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client" |
+
+<br>
+
+### ⚡ `/roles-model/read/namespace-by-ids` | `GET`
+> Получение пространств имен по списку ids
+
+| Запрос | Ответ |
+|--------|-------|
+| **ids**: <br/>"20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>"20d73396-a3a9-49e9-b812-963a7f9b7210" | **id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client"<br/><br/>**id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client" |
+
+<br>
+
+### ⚡ `/roles-model/read/namespace-by-title` | `GET`
+> Получение пространства имен по title
+
+| Запрос | Ответ |
+|--------|-------|
+| **title**: "roles-model-service" | **id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client" |
+
 
 ---
 
