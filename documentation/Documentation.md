@@ -310,68 +310,6 @@
 
 <br>
 
-### ⚡ `/roles-model/create/situation-data` | `POST`
-> Создание ситуационных данных
-
-| Запрос | Ответ |
-|--------|-------|
-| **title**: "User Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100 | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "User Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100 |
-
-<br>
-
-### ⚡ `/roles-model/read/situation-data-by-id` | `GET`
-> Получение ситуационных данных по id
-
-| Запрос | Ответ |
-|--------|-------|
-| **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "User Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100 |
-
-<br>
-
-### ⚡ `/roles-model/read/situation-data-by-ids` | `GET`
-> Получение ситуационных данных по списку ids
-
-| Запрос | Ответ |
-|--------|-------|
-| **ids**: <br/>"20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>"20d73396-a3a9-49e9-b812-963a7f9g2019" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "User Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100<br/><br/>**id**: "20d73396-a3a9-49e9-b812-963a7f9g2019"<br/>**title**: "User Department"<br/>**varcharValue**: "IT"<br/>**intValue**: 50 |
-
-<br>
-
----
-
-<br>
-
-### ⚡ `/roles-model/create/library-data` | `POST`
-> Создание библиотечных данных
-
-| Запрос | Ответ |
-|--------|-------|
-| **data**: {"name": "User Manual", "version": "1.0", "pages": 150} | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**data**: {"name": "User Manual", "version": "1.0", "pages": 150} |
-
-<br>
-
-### ⚡ `/roles-model/read/library-data-by-id` | `GET`
-> Получение библиотечных данных по id
-
-| Запрос | Ответ |
-|--------|-------|
-| **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**data**: {"name": "User Manual", "version": "1.0", "pages": 150} |
-
-<br>
-
-### ⚡ `/roles-model/read/library-data-by-ids` | `GET`
-> Получение библиотечных данных по списку ids
-
-| Запрос | Ответ |
-|--------|-------|
-| **ids**: <br/>"20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>"20d73396-a3a9-49e9-b812-963a7f9g2019" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**data**: {"name": "User Manual", "version": "1.0", "pages": 150}<br/><br/>**id**: "20d73396-a3a9-49e9-b812-963a7f9g2019"<br/>**data**: {"name": "API Guide", "version": "2.1", "sections": 25} |
-
-<br>
-
----
-
-<br>
-
 ### ⚡ `/roles-model/auth/authenticate` | `POST`
 > Аутентификация пользователя
 
