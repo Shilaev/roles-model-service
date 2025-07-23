@@ -144,6 +144,261 @@
 |--------|-------|
 | **title**: "roles-model-service" | **id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client" |
 
+<br>
+
+---
+
+<br>
+
+### ⚡ `/roles-model/create/node` | `POST`
+> Создание ноды
+
+| Запрос | Ответ |
+|--------|-------|
+| **title**: "Root node"<br/>**type**: "Group"<br/>**parentId**: "20d73396-a3a9-49e9-b812-963a7f9b3512" **or null**<br/>**namespace**: "20d73396-a3a9-49e9-b812-963a7f9b7210" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "Root node"<br/>**type**: "Group"<br/>**parentId**: "20d73396-a3a9-49e9-b812-963a7f9b3512" **or null**<br/>**path**: "/root-node" |
+
+<br>
+
+### ⚡ `/roles-model/read/node-by-id` | `GET`
+> Получение ноды по id
+
+| Запрос | Ответ |
+|--------|-------|
+| **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "Root node"<br/>**type**: "Group"<br/>**parentId**: "20d73396-a3a9-49e9-b812-963a7f9b3512" **or null**<br/>**path**: "/root-node" |
+
+<br>
+
+### ⚡ `/roles-model/read/node-by-ids` | `GET`
+> Получение нод по списку ids
+
+| Запрос | Ответ |
+|--------|-------|
+| **ids**: <br/>"20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>"20d73396-a3a9-49e9-b812-963a7f9g2019" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "Root node"<br/>**type**: "Group"<br/>**parentId**: "20d73396-a3a9-49e9-b812-963a7f9b3512" **or null**<br/>**path**: "/root-node"<br/><br/>**id**: "20d73396-a3a9-49e9-b812-963a7f9g2019"<br/>**title**: "Child node"<br/>**type**: "Item"<br/>**parentId**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**path**: "/root-node/child-node" |
+
+<br>
+
+### ⚡ `/roles-model/read/node-by-path` | `GET`
+> Получение ноды по пути
+
+| Запрос | Ответ |
+|--------|-------|
+| **path**: "/root-node" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "Root node"<br/>**type**: "Group"<br/>**parentId**: "20d73396-a3a9-49e9-b812-963a7f9b3512" **or null**<br/>**path**: "/root-node" |
+
+<br>
+
+### ⚡ `/roles-model/update/node` | `PATCH`
+> Обновление ноды
+
+| Запрос | Ответ |
+|--------|-------|
+| **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "Updated Root node"<br/>**type**: "Group"<br/>**parentId**: "20d73396-a3a9-49e9-b812-963a7f9b3512" **or null** | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "Updated Root node"<br/>**type**: "Group"<br/>**parentId**: "20d73396-a3a9-49e9-b812-963a7f9b3512" **or null**<br/>**path**: "/updated-root-node" |
+
+<br>
+
+---
+
+<br>
+
+### ⚡ `/roles-model/create/user` | `POST`
+> Создание пользователя
+
+| Запрос | Ответ |
+|--------|-------|
+| **username**: "john_doe"<br/>**password**: "securePassword123"<br/>**isEnabled**: true<br/>**disabledReason**: null<br/>**disabledAt**: null<br/>**isBlocked**: false<br/>**blockedReason**: null<br/>**blockedAt**: null<br/>**userFlags**: {"flag1-uuid": true, "flag2-uuid": false}<br/>**situationData**: ["situation1-uuid", "situation2-uuid"]<br/>**libraryData**: ["library1-uuid", "library2-uuid"]<br/>**namespaces**: ["namespace1-uuid", "namespace2-uuid"]<br/>**privileges**: ["privilege1-uuid", "privilege2-uuid"]<br/>**nodes**: ["node1-uuid", "node2-uuid"] | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**username**: "john_doe"<br/>**password**: "securePassword123"<br/>**isEnabled**: true<br/>**disabledReason**: null<br/>**disabledAt**: null<br/>**isBlocked**: false<br/>**blockedReason**: null<br/>**blockedAt**: null<br/>**userFlags**: {"flag1-uuid": true, "flag2-uuid": false}<br/>**situationData**: ["situation1-uuid", "situation2-uuid"]<br/>**libraryData**: ["library1-uuid", "library2-uuid"]<br/>**namespaces**: ["namespace1-uuid", "namespace2-uuid"]<br/>**privileges**: ["privilege1-uuid", "privilege2-uuid"]<br/>**nodes**: ["node1-uuid", "node2-uuid"] |
+
+<br>
+
+### ⚡ `/roles-model/read/user-by-id` | `GET`
+> Получение пользователя по id (полная информация)
+
+| Запрос | Ответ |
+|--------|-------|
+| **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**username**: "john_doe"<br/>**password**: "securePassword123"<br/>**isEnabled**: true<br/>**disabledReason**: null<br/>**disabledAt**: null<br/>**isBlocked**: false<br/>**blockedReason**: null<br/>**blockedAt**: null<br/>**userFlags**: {"flag1-uuid": true, "flag2-uuid": false}<br/>**situationData**: ["situation1-uuid", "situation2-uuid"]<br/>**libraryData**: ["library1-uuid", "library2-uuid"]<br/>**namespaces**: ["namespace1-uuid", "namespace2-uuid"]<br/>**privileges**: ["privilege1-uuid", "privilege2-uuid"]<br/>**nodes**: ["node1-uuid", "node2-uuid"] |
+
+<br>
+
+### ⚡ `/roles-model/read/user-only-by-id` | `GET`
+> Получение базовой информации о пользователе по id
+
+| Запрос | Ответ |
+|--------|-------|
+| **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**username**: "john_doe"<br/>**password**: "securePassword123"<br/>**isEnabled**: true<br/>**disabledReason**: null<br/>**disabledAt**: null<br/>**isBlocked**: false<br/>**blockedReason**: null<br/>**blockedAt**: null |
+
+<br>
+
+### ⚡ `/roles-model/read/user-only-by-username` | `GET`
+> Получение базовой информации о пользователе по username
+
+| Запрос | Ответ |
+|--------|-------|
+| **username**: "john_doe" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**username**: "john_doe"<br/>**password**: "securePassword123"<br/>**isEnabled**: true<br/>**disabledReason**: null<br/>**disabledAt**: null<br/>**isBlocked**: false<br/>**blockedReason**: null<br/>**blockedAt**: null |
+
+<br>
+
+### ⚡ `/roles-model/read/user-with-flag-by-id` | `GET`
+> Получение пользователя с флагами по id
+
+| Запрос | Ответ |
+|--------|-------|
+| **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**username**: "john_doe"<br/>**password**: "securePassword123"<br/>**isEnabled**: true<br/>**disabledReason**: null<br/>**disabledAt**: null<br/>**isBlocked**: false<br/>**blockedReason**: null<br/>**blockedAt**: null<br/>**userFlags**: {"flag1-uuid": true, "flag2-uuid": false} |
+
+<br>
+
+---
+
+<br>
+
+### ⚡ `/roles-model/create/privilege` | `POST`
+> Создание привилегии
+
+| Запрос | Ответ |
+|--------|-------|
+| **title**: "READ_USERS" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "READ_USERS" |
+
+<br>
+
+### ⚡ `/roles-model/read/privilege-by-id` | `GET`
+> Получение привилегии по id
+
+| Запрос | Ответ |
+|--------|-------|
+| **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "READ_USERS" |
+
+<br>
+
+### ⚡ `/roles-model/read/privilege-by-ids` | `GET`
+> Получение привилегий по списку ids
+
+| Запрос | Ответ |
+|--------|-------|
+| **ids**: <br/>"20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>"20d73396-a3a9-49e9-b812-963a7f9g2019" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "READ_USERS"<br/><br/>**id**: "20d73396-a3a9-49e9-b812-963a7f9g2019"<br/>**title**: "WRITE_USERS" |
+
+<br>
+
+---
+
+<br>
+
+### ⚡ `/roles-model/create/flag` | `POST`
+> Создание флага
+
+| Запрос | Ответ |
+|--------|-------|
+| **title**: "ADMIN_FLAG" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "ADMIN_FLAG" |
+
+<br>
+
+### ⚡ `/roles-model/read/flag-by-id` | `GET`
+> Получение флага по id
+
+| Запрос | Ответ |
+|--------|-------|
+| **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "ADMIN_FLAG" |
+
+<br>
+
+### ⚡ `/roles-model/read/flag-by-ids` | `GET`
+> Получение флагов по списку ids
+
+| Запрос | Ответ |
+|--------|-------|
+| **ids**: <br/>"20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>"20d73396-a3a9-49e9-b812-963a7f9g2019" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "ADMIN_FLAG"<br/><br/>**id**: "20d73396-a3a9-49e9-b812-963a7f9g2019"<br/>**title**: "USER_FLAG" |
+
+<br>
+
+---
+
+<br>
+
+### ⚡ `/roles-model/create/situation-data` | `POST`
+> Создание ситуационных данных
+
+| Запрос | Ответ |
+|--------|-------|
+| **title**: "User Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100 | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "User Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100 |
+
+<br>
+
+### ⚡ `/roles-model/read/situation-data-by-id` | `GET`
+> Получение ситуационных данных по id
+
+| Запрос | Ответ |
+|--------|-------|
+| **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "User Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100 |
+
+<br>
+
+### ⚡ `/roles-model/read/situation-data-by-ids` | `GET`
+> Получение ситуационных данных по списку ids
+
+| Запрос | Ответ |
+|--------|-------|
+| **ids**: <br/>"20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>"20d73396-a3a9-49e9-b812-963a7f9g2019" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "User Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100<br/><br/>**id**: "20d73396-a3a9-49e9-b812-963a7f9g2019"<br/>**title**: "User Department"<br/>**varcharValue**: "IT"<br/>**intValue**: 50 |
+
+<br>
+
+---
+
+<br>
+
+### ⚡ `/roles-model/create/library-data` | `POST`
+> Создание библиотечных данных
+
+| Запрос | Ответ |
+|--------|-------|
+| **data**: {"name": "User Manual", "version": "1.0", "pages": 150} | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**data**: {"name": "User Manual", "version": "1.0", "pages": 150} |
+
+<br>
+
+### ⚡ `/roles-model/read/library-data-by-id` | `GET`
+> Получение библиотечных данных по id
+
+| Запрос | Ответ |
+|--------|-------|
+| **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**data**: {"name": "User Manual", "version": "1.0", "pages": 150} |
+
+<br>
+
+### ⚡ `/roles-model/read/library-data-by-ids` | `GET`
+> Получение библиотечных данных по списку ids
+
+| Запрос | Ответ |
+|--------|-------|
+| **ids**: <br/>"20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>"20d73396-a3a9-49e9-b812-963a7f9g2019" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**data**: {"name": "User Manual", "version": "1.0", "pages": 150}<br/><br/>**id**: "20d73396-a3a9-49e9-b812-963a7f9g2019"<br/>**data**: {"name": "API Guide", "version": "2.1", "sections": 25} |
+
+<br>
+
+---
+
+<br>
+
+### ⚡ `/roles-model/auth/authenticate` | `POST`
+> Аутентификация пользователя
+
+| Запрос | Ответ |
+|--------|-------|
+| **username**: "john_doe"<br/>**password**: "securePassword123"<br/>**namespaceName**: ["admin", "user"] | **JWT Token**: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." |
+
+<br>
+
+### ⚡ `/roles-model/auth/first-initialization` | `POST`
+> Первичная инициализация системы
+
+| Запрос | Ответ |
+|--------|-------|
+| **username**: "admin"<br/>**password**: "adminPassword123" | **Success message**: "System initialized successfully" |
+
+<br>
+
+### ⚡ `/roles-model/dynamic-route/{*path}` | `ALL`
+> Динамическая маршрутизация (прокси)
+
+| Запрос | Ответ |
+|--------|-------|
+| **path**: "api/v1/users"<br/>**request**: HTTP запрос любого типа | **Proxied response**: Ответ от целевого сервиса в виде байтового массива |
+
+<br>
+
 ---
 
 ## Концепция Namespace
