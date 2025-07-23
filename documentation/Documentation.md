@@ -82,7 +82,7 @@
 >пользователей, привилегий, нод и других сущностей.
 
 - **Namespace**
-    - [тест](#тест) - тест
+    - [test](#-test) - test
     - [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
     - [/roles-model/update/namespace | PATCH](#-roles-modelupdatenamespace--patch) - Обновление пространства имен
     - [/roles-model/read/namespace-by-id | GET](#-roles-modelreadnamespace-by-id--get) - Получение пространства имен по id
@@ -126,7 +126,7 @@
 <br>
 
 ---
-### тест
+### ⚡ `test`
 ### ⚡ `/roles-model/create/namespace` | `POST`
 
 > Создание пространства имен
