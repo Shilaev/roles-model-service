@@ -132,7 +132,7 @@
     - [/roles-model/auth/first-initialization | POST](#-roles-modelauthfirst-initialization--post) - Первичная 
       инициализация приложения. Сгененирует jwt и namespace 'root-namespace'.
 - **Proxy**
-    - [/roles-model/dynamic-route/{*path} | ALL](#-roles-modelauthfirst-initialization--post) - Отправка любого 
+    - [/roles-model/dynamic-route/{*path} | ALL](#-roles-modeldynamic-routepath--all) - Отправка любого 
       запроса через прокси фильтры (проверку прав доступа и другие).
 
 <br>
