@@ -175,7 +175,7 @@ public class RolesModelController {
 
     //endregion
 
-    //region ========================= Privileges Methods =========================
+    //region ========================= Privilege Methods =========================
 
     @PostMapping("/create/privilege")
     private Mono<ResponseEntity<ReadPrivilegeDto>> createPrivilege(@Valid @RequestBody CreatePrivilegeDto dto) {
@@ -222,7 +222,7 @@ public class RolesModelController {
     }*/
     //endregion
 
-    //region ========================= SituationData Methods =========================
+    //region ========================= Situation Data Methods =========================
 
     @PostMapping("/create/situation-data")
     private Mono<ResponseEntity<ReadSituationDataDto>> createSituationData(@Valid @RequestBody CreateSituationDataDto dto) {
@@ -245,7 +245,7 @@ public class RolesModelController {
 
     //endregion
 
-    //region ========================= LibraryData Methods =========================
+    //region ========================= Library Data Methods =========================
 
     @PostMapping("/create/library-data")
     private Mono<ResponseEntity<ReadLibraryDataDto>> createLibraryData(@Valid @RequestBody CreateLibraryDataDto dto) {

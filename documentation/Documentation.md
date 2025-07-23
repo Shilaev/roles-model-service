@@ -75,11 +75,27 @@
 
 ### roles-model
 
-- [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
-- [/roles-model/update/namespace | PATCH](#-roles-modelupdatenamespace--patch) - Обновление пространства имен
-- [/roles-model/read/namespace-by-id | GET](#-roles-modelreadnamespace-by-id--get) - Получение пространства имен по id
-- [/roles-model/read/namespace-by-ids | GET](#-roles-modelreadnamespace-by-ids--get) - Получение пространств имен по списку ids
-- [/roles-model/read/namespace-by-title | GET](#-roles-modelreadnamespace-by-title--get) - Получение пространства имен по title
+- **Namespace**
+  - [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
+  - [/roles-model/update/namespace | PATCH](#-roles-modelupdatenamespace--patch) - Обновление пространства имен
+  - [/roles-model/read/namespace-by-id | GET](#-roles-modelreadnamespace-by-id--get) - Получение пространства имен по id
+  - [/roles-model/read/namespace-by-ids | GET](#-roles-modelreadnamespace-by-ids--get) - Получение пространств имен по списку ids
+  - [/roles-model/read/namespace-by-title | GET](#-roles-modelreadnamespace-by-title--get) - Получение пространства имен по title
+- **Node**
+    - [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
+- **User**
+    - [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
+- **Privilege**
+    - [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
+- **Flag**
+    - [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
+- **Situation data**
+    - [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
+- **Library data**
+    - [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
+- **Authentication**
+    - [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
+
 
 Этот домен API предоставляет возможность управления базой данных пользователей: создание пространств имен, пользователей, привилегий, нод и других сущностей.
 
@@ -127,25 +143,6 @@
 | Запрос | Ответ |
 |--------|-------|
 | **title**: "roles-model-service" | **id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client" |
-
-
----
-
-## Альтернативный вариант (еще компактнее):
-
-#### POST `roles-model/create/namespace`
-```json
-// Request
-{ "title": "ui4vs", "description": "UI4VS сервис" }
-
-// Response (200)
-{ "id": "550e8400-...", "title": "ui4vs" }
-
-// Response (400)
-{ "error": "Namespace уже существует" }
-```
-
-Какой вариант компактности предпочитаете?
 
 ---
 
