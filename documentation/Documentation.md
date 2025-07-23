@@ -115,9 +115,9 @@
 ### ⚡ `/roles-model/read/namespace-by-ids` | `GET`
 > Получение пространств имен по списку ids
 
-| Запрос | Ответ |
-|--------|-------|
-| **ids**: <br/>"20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>"20d73396-a3a9-49e9-b812-963a7f9b7210" | **id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client"<br/><br/>**id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client" |
+| Запрос                                                                                           | Ответ |
+|--------------------------------------------------------------------------------------------------|-------|
+| **ids**: <br/>"20d73396-a3a9-49e9-b812-963a7f9b7210",<br/>"20d73396-a3a9-49e9-b812-963a7f9b7210" | **id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client"<br/><br/>**id**: "20d73396-a3a9-49e9-b812-963a7f9b7210"<br/>**title**: "roles-model-service"<br/>**description**: "тестовый неймспейс для приложения roles-model-service-client" |
 
 <br>
 
