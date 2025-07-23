@@ -82,14 +82,14 @@
 >пользователей, привилегий, нод и других сущностей.
 
 - **Namespace**
-- [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
-  - [/roles-model/update/namespace | PATCH](#-roles-modelupdatenamespace--patch) - Обновление пространства имен
-  - [/roles-model/read/namespace-by-id | GET](#-roles-modelreadnamespace-by-id--get) - Получение пространства имен по
-    id
-  - [/roles-model/read/namespace-by-ids | GET](#-roles-modelreadnamespace-by-ids--get) - Получение пространств имен по
-    списку ids
-  - [/roles-model/read/namespace-by-title | GET](#-roles-modelreadnamespace-by-title--get) - Получение пространства
-    имен по title
+    - [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
+    - [/roles-model/update/namespace | PATCH](#-roles-modelupdatenamespace--patch) - Обновление пространства имен
+    - [/roles-model/read/namespace-by-id | GET](#-roles-modelreadnamespace-by-id--get) - Получение пространства имен по
+      id
+    - [/roles-model/read/namespace-by-ids | GET](#-roles-modelreadnamespace-by-ids--get) - Получение пространств имен по
+      списку ids
+    - [/roles-model/read/namespace-by-title | GET](#-roles-modelreadnamespace-by-title--get) - Получение пространства
+      имен по title
 - **Node**
     - [/roles-model/create/node | POST](#-roles-modelcreatenode--post) - Создание ноды
     - [/roles-model/update/node | PATCH](#-roles-modelupdatenode--patch) - Обновление ноды по id
