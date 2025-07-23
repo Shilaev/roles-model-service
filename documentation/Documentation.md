@@ -84,12 +84,9 @@
 - **Namespace**
     - [/roles-model/create/namespace | POST](#-roles-modelcreatenamespace--post) - Создание пространства имен
     - [/roles-model/update/namespace | PATCH](#-roles-modelupdatenamespace--patch) - Обновление пространства имен
-    - [/roles-model/read/namespace-by-id | GET](#-roles-modelreadnamespace-by-id--get) - Получение пространства имен по
-      id
-    - [/roles-model/read/namespace-by-ids | GET](#-roles-modelreadnamespace-by-ids--get) - Получение пространств имен по
-      списку ids
-    - [/roles-model/read/namespace-by-title | GET](#-roles-modelreadnamespace-by-title--get) - Получение пространства
-      имен по title
+    - [/roles-model/read/namespace-by-id | GET](#-roles-modelreadnamespace-by-id--get) - Получение пространства имен по id
+    - [/roles-model/read/namespace-by-ids | GET](#-roles-modelreadnamespace-by-ids--get) - Получение пространств имен по списку ids
+    - [/roles-model/read/namespace-by-title | GET](#-roles-modelreadnamespace-by-title--get) - Получение пространства имен по title
 - **Node**
     - [/roles-model/create/node | POST](#-roles-modelcreatenode--post) - Создание ноды
     - [/roles-model/update/node | PATCH](#-roles-modelupdatenode--patch) - Обновление ноды по id
@@ -99,12 +96,9 @@
 - **User**
     - [/roles-model/create/user | POST](#-roles-modelcreateuser--post) - Создание пользователя
     - [/roles-model/read/user-by-id | GET](#-roles-modelreaduser-by-id--get) - Получение пользователя по id
-    - [/roles-model/read/user-only-by-id | GET](#-roles-modelreaduser-only-by-id--get) - Получение только информации
-      пользователя по id
-    - [/roles-model/read/user-only-by-username | GET](#-roles-modelreaduser-only-by-username--get) - Получение только
-      информации пользователя по username
-    - [/roles-model/read/user-with-flag-by-id | GET](#-roles-modelreaduser-with-flag-by-id--get) - Получение только
-      информации пользователя с флагами по id
+    - [/roles-model/read/user-only-by-id | GET](#-roles-modelreaduser-only-by-id--get) - Получение только информации пользователя по id
+    - [/roles-model/read/user-only-by-username | GET](#-roles-modelreaduser-only-by-username--get) - Получение только информации пользователя по username
+    - [/roles-model/read/user-with-flag-by-id | GET](#-roles-modelreaduser-with-flag-by-id--get) - Получение только информации пользователя с флагами по id
 - **Privilege**
     - [/roles-model/create/privilege | POST](#-roles-modelcreateprivilege--post) - Создание привилегии
     - [/roles-model/read/privilege-by-id | GET](#-roles-modelreadprivilege-by-id--get) - Получение привилегии по id
@@ -112,28 +106,21 @@
 - **Flag**
     - [/roles-model/create/flag | POST](#-roles-modelcreateflag--post) - Создание флага
     - [/roles-model/read/flag-by-id | GET](#-roles-modelreadflag-by-id--get) - Получение флага по id
-    - [/roles-model/read/flag-by-ids | GET](#-roles-modelreadflag-by-id--get) - Получение флагов по списку ids
+    - [/roles-model/read/flag-by-ids | GET](#-roles-modelreadflag-by-ids--get) - Получение флагов по списку ids
 - **Situation data**
     - [/roles-model/create/situation-data | POST](#-roles-modelcreatesituation-data--post) - Создание ситуативных данных
-    - [/roles-model/read/situation-data-by-id | GET](#-roles-modelreadsituation-data-by-id--get) - Получение 
-      ситуативных данных по id
-    - [/roles-model/read/situation-data-by-ids | GET](#-roles-modelreadsituation-data-by-ids--get) - Получение 
-      ситуативных данных по списку ids
+    - [/roles-model/read/situation-data-by-id | GET](#-roles-modelreadsituation-data-by-id--get) - Получение ситуативных данных по id
+    - [/roles-model/read/situation-data-by-ids | GET](#-roles-modelreadsituation-data-by-ids--get) - Получение ситуативных данных по списку ids
 - **Library data**
-    - [/roles-model/create/library-data | POST](#-roles-modelcreatelibrary-data--post) - Создание библиотечных 
-      данных
-    - [/roles-model/read/library-data-by-id | GET](#-roles-modelreadlibrary-data-by-id--get) - Получение 
-      библиотечных данных по id 
-    - [/roles-model/read/library-data-by-ids | GET](#-roles-modelreadlibrary-data-by-ids--get) - Получение 
-      библиотечных данных по ids
+    - [/roles-model/create/library-data | POST](#-roles-modelcreatelibrary-data--post) - Создание библиотечных данных
+    - [/roles-model/read/library-data-by-id | GET](#-roles-modelreadlibrary-data-by-id--get) - Получение библиотечных данных по id
+    - [/roles-model/read/library-data-by-ids | GET](#-roles-modelreadlibrary-data-by-ids--get) - Получение библиотечных данных по ids
 - **Authentication**
-    - [/roles-model/auth/authenticate | POST](#-roles-modelauthauthenticate--post) - Аутентификация (логин) 
-      пользователя с получением jwt
-    - [/roles-model/auth/first-initialization | POST](#-roles-modelauthfirst-initialization--post) - Первичная 
-      инициализация приложения. Сгененирует jwt и namespace 'root-namespace'.
+    - [/roles-model/auth/authenticate | POST](#-roles-modelauthauthenticate--post) - Аутентификация (логин) пользователя с получением jwt
+    - [/roles-model/auth/first-initialization | POST](#-roles-modelauthfirst-initialization--post) - Первичная инициализация приложения. Сгененирует jwt и namespace 'root-namespace'.
 - **Proxy**
-    - [/roles-model/dynamic-route/{*path} | ALL](#-roles-modeldynamic-routepath--all) - Отправка любого 
-      запроса через прокси фильтры (проверку прав доступа и другие).
+    - [/roles-model/dynamic-route/{*path} | ALL](#-roles-modeldynamic-routepath--all) - Отправка любого запроса через прокси фильтры (проверку прав доступа и другие).
+
 
 <br>
 
