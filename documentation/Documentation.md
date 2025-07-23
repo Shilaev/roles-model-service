@@ -126,7 +126,7 @@
 <br>
 
 ---
-### ⚡ `test`
+### ⚡ `/test`
 ### ⚡ `/roles-model/create/namespace` | `POST`
 
 > Создание пространства имен
