@@ -83,7 +83,7 @@
 > А так же аутентификация и проксирование запросов.
 
 - **Namespace**
-    - [POST: /roles-model/create/namespace](#-post-roles-modelcreatenamespace) - Создание пространства имен
+    - [POST: /roles-model/create/namespace](#-post-roles-modelcreatenamespace) - Создание пространства имен <span style="color: green;">✅ [TESTED]</span>
     - [PATCH: /roles-model/update/namespace](#-patch-roles-modelupdatenamespace) - Обновление пространства имен
     - [GET: /roles-model/read/namespace-by-id](#-get-roles-modelreadnamespace-by-id) - Получение пространства имен по id
     - [GET: /roles-model/read/namespace-by-ids](#-get-roles-modelreadnamespace-by-ids) - Получение пространств имен по списку ids

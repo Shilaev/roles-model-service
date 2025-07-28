@@ -4,6 +4,7 @@ import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.dto.FirstInitializationDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
+import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -100,6 +101,8 @@ public class RolesModelControllerTest {
 
     //endregion setup
 
+
+    @Autowired private NamespaceRepository namespaceRepository;
     @Autowired private WebTestClient webClient;
     private String jwt = "";
 
@@ -118,9 +121,8 @@ public class RolesModelControllerTest {
                 .getResponseBody()
                 .blockFirst();
 
-        // Проверяем поля, которые важны (например, title и description)
+        // Проверяем поля с сущностью которая вернулась и сущность в базе
         assertThat(actualResponse).usingRecursiveComparison()
-                .ignoringFields("id")
-                .isEqualTo(createNamespaceDto);
+                .isEqualTo(namespaceRepository.readNamespaceById(actualResponse.id()).block());
     }
 }
