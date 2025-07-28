@@ -911,37 +911,36 @@ boolean_value = true
 
 - **Для облегчения разработки**
   - `compileOnly 'org.projectlombok:lombok:1.18.32'`
-  - `annotationProcessor 'org.projectlombok:lombok:1.18.32'`
-
+  - `annotationProcessor 'org.projectlombok:lombok:1.18.32'`  
+<br>
 - **Для генерации JWT**
-  - `implementation 'com.nimbusds:nimbus-jose-jwt:9.39.1'`
-
+  - `implementation 'com.nimbusds:nimbus-jose-jwt:9.39.1'`  
+<br>
 - **Для работы с YAML файлами**
-  - `implementation 'org.yaml:snakeyaml:2.4'`
-
+  - `implementation 'org.yaml:snakeyaml:2.4'`  
+<br>
 - **Для работы с базой данных**
   - `implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc:3.4.5'`
   - `implementation 'io.r2dbc:r2dbc-postgresql:0.8.13.RELEASE'`
-  - `implementation 'org.postgresql:r2dbc-postgresql:1.0.7.RELEASE'`
-
+  - `implementation 'org.postgresql:r2dbc-postgresql:1.0.7.RELEASE'`  
+<br>
 - **Для безопасности**
-  - `implementation 'org.mindrot:jbcrypt:0.4'`
-
+  - `implementation 'org.mindrot:jbcrypt:0.4'`  
+<br>
 - **Для веб-разработки**
   - `implementation 'org.springframework.boot:spring-boot-starter-webflux:3.4.5'`
   - `implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'`
-  - `implementation 'javax.annotation:javax.annotation-api:1.3.2'`
-
+  - `implementation 'javax.annotation:javax.annotation-api:1.3.2'`  
+<br>
 - **Для валидации**
-  - `implementation 'org.springframework.boot:spring-boot-starter-validation:3.3.2'`
-
+  - `implementation 'org.springframework.boot:spring-boot-starter-validation:3.3.2'`  
+<br>
 - **Для тестирования**
   - `testImplementation 'org.springframework.boot:spring-boot-starter-test:3.3.2'`
   - `testImplementation 'io.projectreactor:reactor-test:3.8.0-M3'`
   - `testImplementation 'org.testcontainers:postgresql:1.21.0'`
   - `testImplementation 'io.rest-assured:rest-assured:5.5.2'`
   - `testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'`
-
 
 ---
 
