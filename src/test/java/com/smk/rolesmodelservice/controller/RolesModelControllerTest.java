@@ -1,24 +1,37 @@
 package com.smk.rolesmodelservice.controller;
 
 import com.smk.rolesmodelservice.TestUtils;
+import com.smk.rolesmodelservice.api.RolesModelController;
+import com.smk.rolesmodelservice.data.roles_model.Namespace;
 import com.smk.rolesmodelservice.dto.FirstInitializationDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
+import com.smk.rolesmodelservice.repository.roles_model.NodeRepository;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.r2dbc.core.DatabaseClient;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @DisplayName("RolesModelController")
+@ActiveProfiles("test")
+@Execution(ExecutionMode.CONCURRENT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class RolesModelControllerTest {
 
     //region ========================= Testcontainer setup =========================
@@ -88,6 +101,11 @@ public class RolesModelControllerTest {
                 .returnResult(String.class)
                 .getResponseBody()
                 .blockFirst();
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test_namespace",
+                "test_namespace"
+        );
+        testNamespace = namespaceRepository.save(new Namespace(testNamespaceDto.title(), testNamespaceDto.description())).block();
     }
 
     /**
@@ -101,10 +119,11 @@ public class RolesModelControllerTest {
 
     //endregion setup
 
-
     @Autowired private NamespaceRepository namespaceRepository;
+    @Autowired private NodeRepository nodeRepository;
     @Autowired private WebTestClient webClient;
     private String jwt = "";
+    private Namespace testNamespace;
 
     @DisplayName("POST /roles-model/create/namespace - успешно создаёт namespace")
     @Test void rolesModelCreateNamespaceTest() {
@@ -124,5 +143,30 @@ public class RolesModelControllerTest {
         // Проверяем поля с сущностью которая вернулась и сущность в базе
         assertThat(actualResponse).usingRecursiveComparison()
                 .isEqualTo(namespaceRepository.readNamespaceById(actualResponse.id()).block());
+    }
+
+    @DisplayName("POST: /roles-model/create/node - успешно создаёт node")
+    @Test void rolesModelCreateNodeTest() {
+        CreateNodeDto createNodeDto = new CreateNodeDto(
+                "testNode",
+                "testType",
+                null,
+                testNamespace.getId()
+        );
+
+        ReadNodeDto actualResponse = webClient.post()
+                .uri("roles-model/create/node")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("jwt", jwt)
+                .bodyValue(createNodeDto)
+                .exchange()
+                .expectStatus().isOk()
+                .returnResult(ReadNodeDto.class)
+                .getResponseBody()
+                .blockFirst();
+
+        // Проверяем поля с сущностью которая вернулась и сущность в базе
+        assertThat(actualResponse).usingRecursiveComparison()
+                .isEqualTo(nodeRepository.readNodeById(actualResponse.id()).block());
     }
 }

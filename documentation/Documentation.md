@@ -89,7 +89,7 @@
     - [GET: /roles-model/read/namespace-by-ids](#-get-roles-modelreadnamespace-by-ids) - Получение пространств имен по списку ids
     - [GET: /roles-model/read/namespace-by-title](#-get-roles-modelreadnamespace-by-title) - Получение пространства имен по title
 - **Node**
-    - [POST: /roles-model/create/node](#-post-roles-modelcreatenode) - Создание ноды
+    - [POST: /roles-model/create/node](#-post-roles-modelcreatenode) - Создание ноды <span style="color: green;">✅ [TESTED]</span>
     - [PATCH: /roles-model/update/node](#-patch-roles-modelupdatenode) - Обновление ноды по id
     - [GET: /roles-model/read/node-by-id](#-get-roles-modelreadnode-by-id) - Получение ноды по id
     - [GET: /roles-model/read/node-by-ids](#-get-roles-modelreadnode-by-ids) - Получение списка нод по ids

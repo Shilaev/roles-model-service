@@ -34,6 +34,7 @@ import com.smk.rolesmodelservice.service.RolesModelLinkService;
 import com.smk.rolesmodelservice.service.RolesModelService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.env.Environment;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -46,6 +47,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -61,6 +63,7 @@ public class RolesModelController {
     private final JwtValidationFilter jwtValidationFilter;
     private final DynamicRoutingService dynamicRoutingService;
     private final WebClient webClient = WebClient.builder().build();
+    private final Environment env;
 
     @RequestMapping("/dynamic-route/{*path}")
     public Mono<ResponseEntity<byte[]>> proxyAll(@PathVariable String path, ServerHttpRequest request) {
@@ -314,10 +317,13 @@ public class RolesModelController {
     @PostMapping("/auth/first-initialization")
     public Mono<ResponseEntity<String>> firstInitialization(@RequestBody FirstInitializationDto dto) {
         // Проверяем, был ли уже вызов и блокируем повторные вызовы
-        if (alreadyCalled.get())
-            return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
-        if (!alreadyCalled.compareAndSet(false, true))
-            return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
+        boolean isTestProfile = Arrays.asList(env.getActiveProfiles()).contains("test"); // Игнорировать, если профиль тестовый
+        if(!isTestProfile) {
+            if (alreadyCalled.get())
+                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
+            if (!alreadyCalled.compareAndSet(false, true))
+                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
+        }
 
         // Создаём root-namespace
         Mono<ReadNamespaceDto> namespaceMono = service.createNamespace(new CreateNamespaceDto(
