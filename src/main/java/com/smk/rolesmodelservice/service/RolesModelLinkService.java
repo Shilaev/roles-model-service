@@ -79,7 +79,7 @@ public class RolesModelLinkService {
      * @param entityId    Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
-    protected Mono<ReadNamespaceToEntityDto> readNamespaceToEntityById(UUID namespaceId, UUID entityId) {
+    public Mono<ReadNamespaceToEntityDto> readNamespaceToEntityById(UUID namespaceId, UUID entityId) {
         return namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(namespaceId, entityId)
                 .switchIfEmpty(Mono.error(new DBException("Связь пространство имен - сущность не найдена по ID: " + namespaceId)));
     }
@@ -90,7 +90,7 @@ public class RolesModelLinkService {
      * @param namespaceAndEntityMap Карта идентификаторов пространств имен и сущностей.
      * @return Flux с DTO найденных связей.
      */
-    protected Flux<ReadNamespaceToEntityDto> readNamespaceToEntityById(Map<UUID, UUID> namespaceAndEntityMap) {
+    public Flux<ReadNamespaceToEntityDto> readNamespaceToEntityById(Map<UUID, UUID> namespaceAndEntityMap) {
         return Flux.fromIterable(namespaceAndEntityMap.entrySet()).flatMap(entryMap ->
                 readNamespaceToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
@@ -137,7 +137,7 @@ public class RolesModelLinkService {
      * @param entityId Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
-    protected Mono<ReadNodeToEntityDto> readNodeToEntityById(UUID nodeId, UUID entityId) {
+    public Mono<ReadNodeToEntityDto> readNodeToEntityById(UUID nodeId, UUID entityId) {
         return nodeToEntityRepository.readNodeToEntitiesByNodeIdAndEntityId(nodeId, entityId)
                 .switchIfEmpty(Mono.error(new DBException("Связь узел - сущность не найдена по ID: " + "nodeId " + nodeId + " entityId " + "entityId"))
                 );
@@ -149,7 +149,7 @@ public class RolesModelLinkService {
      * @param nodeAndEntityMap Карта идентификаторов узлов и сущностей.
      * @return Flux с DTO найденных связей.
      */
-    protected Flux<ReadNodeToEntityDto> readNodeToEntityById(Map<UUID, UUID> nodeAndEntityMap) {
+    public Flux<ReadNodeToEntityDto> readNodeToEntityById(Map<UUID, UUID> nodeAndEntityMap) {
         return Flux.fromIterable(nodeAndEntityMap.entrySet()).flatMap(entryMap ->
                 readNodeToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
@@ -196,7 +196,7 @@ public class RolesModelLinkService {
      * @param entityId    Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
-    protected Mono<ReadPrivilegeToEntityDto> readPrivilegeToEntityById(UUID privilegeId, UUID entityId) {
+    public Mono<ReadPrivilegeToEntityDto> readPrivilegeToEntityById(UUID privilegeId, UUID entityId) {
         return privilegeToEntityRepository.readPrivilegeToEntityByPrivilegeIdAndEntityId(privilegeId, entityId)
                 .switchIfEmpty(Mono.error(new DBException("Связь привилегия - сущность не найдена по ID: " + "privilegeId " + privilegeId + " entityId " + "entityId")));
     }
@@ -207,7 +207,7 @@ public class RolesModelLinkService {
      * @param privilegeAndEntityMap Карта идентификаторов привилегий и сущностей.
      * @return Flux с DTO найденных связей.
      */
-    protected Flux<ReadPrivilegeToEntityDto> readPrivilegeToEntityById(Map<UUID, UUID> privilegeAndEntityMap) {
+    public Flux<ReadPrivilegeToEntityDto> readPrivilegeToEntityById(Map<UUID, UUID> privilegeAndEntityMap) {
         return Flux.fromIterable(privilegeAndEntityMap.entrySet()).flatMap(entryMap ->
                 readPrivilegeToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
@@ -258,7 +258,7 @@ public class RolesModelLinkService {
      * @param entityId Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
-    protected Mono<ReadFlagToEntityDto> readFlagToEntityById(UUID flagId, UUID entityId) {
+    public Mono<ReadFlagToEntityDto> readFlagToEntityById(UUID flagId, UUID entityId) {
         return flagToEntityRepository.readFlagToEntityByFlagIdAndEntityId(flagId, entityId)
                 .switchIfEmpty(Mono.error(new DBException("Связь флаг - сущность не найдена по ID: " + flagId)));
     }
@@ -269,7 +269,7 @@ public class RolesModelLinkService {
      * @param flagAndEntityMap Карта идентификаторов флагов и сущностей.
      * @return Flux с DTO найденных связей.
      */
-    protected Flux<ReadFlagToEntityDto> readFlagToEntityById(Map<UUID, UUID> flagAndEntityMap) {
+    public Flux<ReadFlagToEntityDto> readFlagToEntityById(Map<UUID, UUID> flagAndEntityMap) {
         return Flux.fromIterable(flagAndEntityMap.entrySet()).flatMap(entryMap ->
                 readFlagToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
@@ -317,7 +317,7 @@ public class RolesModelLinkService {
      * @param entityId    Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
-    protected Mono<ReadSituationDataToEntityDto> readSituationDataToEntityById(UUID situationId, UUID entityId) {
+    public Mono<ReadSituationDataToEntityDto> readSituationDataToEntityById(UUID situationId, UUID entityId) {
         return situationDataToEntityRepository.readSituationDataToEntityBySituationDataIdAndEntityId(situationId, entityId)
                 .switchIfEmpty(Mono.error(new DBException("Связь данные ситуации - сущность не найдена по ID: " + "situationId " + situationId + " entityId " + "entityId")));
     }
@@ -328,7 +328,7 @@ public class RolesModelLinkService {
      * @param situationDataToEntityMap Карта идентификаторов данных ситуации и сущностей.
      * @return Flux с DTO найденных связей.
      */
-    protected Flux<ReadSituationDataToEntityDto> readSituationDataToEntityById(Map<UUID, UUID> situationDataToEntityMap) {
+    public Flux<ReadSituationDataToEntityDto> readSituationDataToEntityById(Map<UUID, UUID> situationDataToEntityMap) {
         return Flux.fromIterable(situationDataToEntityMap.entrySet()).flatMap(entryMap ->
                 readSituationDataToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
@@ -376,7 +376,7 @@ public class RolesModelLinkService {
      * @param entityId  Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
-    protected Mono<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(UUID libraryId, UUID entityId) {
+    public Mono<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(UUID libraryId, UUID entityId) {
         return libraryDataToEntityRepository.readLibraryDataToEntityByLibraryDataIdAndEntityId(libraryId, entityId)
                 .switchIfEmpty(Mono.error(new DBException("Связь библиотечные данные - сущность не найдена по ID: " + libraryId)));
     }
@@ -387,7 +387,7 @@ public class RolesModelLinkService {
      * @param libraryAndEntityMap Карта идентификаторов библиотечных данных и сущностей.
      * @return Flux с DTO найденных связей.
      */
-    protected Flux<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(Map<UUID, UUID> libraryAndEntityMap) {
+    public Flux<ReadLibraryDataToEntityDto> readLibraryDataToEntityById(Map<UUID, UUID> libraryAndEntityMap) {
         return Flux.fromIterable(libraryAndEntityMap.entrySet()).flatMap(entryMap ->
                 readLibraryDataToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
@@ -399,7 +399,7 @@ public class RolesModelLinkService {
 
     //region ========================= Utilities Methods =========================
 
-    protected <T> Mono<List<?>> addManyToManyLink(UUID objectId, List<UUID> entityIds, Class<T> objectClass) {
+    public <T> Mono<List<?>> addManyToManyLink(UUID objectId, List<UUID> entityIds, Class<T> objectClass) {
         if (entityIds == null || entityIds.isEmpty()) {
             return Mono.just(List.of());
         }
@@ -443,12 +443,9 @@ public class RolesModelLinkService {
         }
     }
 
-    protected Mono<FlagToEntity> addFlagToEntityLink(UUID flagId, UUID entityId, Boolean value) {
-        return flagToEntityRepository.save(new FlagToEntity(
-                flagId,
-                entityId,
-                value
-        ));
+    public Mono<ReadFlagToEntityDto> addFlagToEntityLink(UUID flagId, UUID entityId, Boolean value) {
+        return flagToEntityRepository.save(new FlagToEntity(flagId, entityId, value))
+                .map(flagToEntity -> new ReadFlagToEntityDto(flagId, entityId, value));
     }
 
     //endregion
