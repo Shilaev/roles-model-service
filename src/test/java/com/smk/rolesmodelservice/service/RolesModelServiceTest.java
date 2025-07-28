@@ -122,8 +122,8 @@ public class RolesModelServiceTest {
     //endregion setup
 
     @Autowired private RolesModelService rolesModelService;
-    @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private RolesModelLinkService rolesModelLinkService;
+    @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private NamespaceRepository namespaceRepository;
     @Autowired private JwtMarshallerService jwtMarshallerService;
 
