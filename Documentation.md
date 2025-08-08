@@ -25,7 +25,7 @@
 ### Общая схема взаимодействия с сервисом
 
 <div style="text-align: left; width: 700px;">
-  <img src="./resources/interaction_diagram.png" alt="interaction_diagram" width="700" />
+  <img src="documentation-files/images/interaction_diagram.png" alt="interaction_diagram" width="700" />
   <p style="text-align: center;"><em>Диаграмма взаимодействия Frontend - Roles Model Service - Backend</em></p>
 </div>
 
@@ -41,7 +41,7 @@
 ### Процесс аутентификации и генерации JWT
 
 <div style="text-align: left; width: 500px;">
-  <img src="./resources/authentication_diagram.png" alt="authentication_diagram" width="500" />  
+  <img src="documentation-files/images/authentication_diagram.png" alt="authentication_diagram" width="500" />  
   <p style="text-align: center;"><em>Диаграмма аутентификации</em></p>
 </div>
 
@@ -734,7 +734,7 @@ address-mapping:
 7. **Создать User** `roles-model/create/user`
 
 <div style="text-align: left; width: 900px;">
-  <img src="./resources/first_initialization_with_service.png" alt="first_initialization_with_service" width="900" />  
+  <img src="documentation-files/images/first_initialization_with_service.png" alt="first_initialization_with_service" width="900" />  
   <p style="text-align: center;"><em>Первичный запуск и регистрация сервиса</em></p>
 </div>
 
@@ -753,7 +753,7 @@ address-mapping:
 7. **Создать User** `roles-model/create/user`
 
 <div style="text-align: left; width: 900px;">
-  <img src="./resources/service_registration.png" alt="service_registration" width="900" />  
+  <img src="documentation-files/images/service_registration.png" alt="service_registration" width="900" />  
   <p style="text-align: center;"><em>Регистрация сервиса</em></p>
 </div>
 
@@ -772,7 +772,7 @@ address-mapping:
 #### Группы сущностей
 
 <div style="text-align: left; width: 700px;">
-  <img src="./resources/db_entities.png" alt="db_entities" width="700" />  
+  <img src="documentation-files/images/db_entities.png" alt="db_entities" width="700" />  
   <p style="text-align: center;"><em>Сущности базы данных</em></p>
 </div>
 
@@ -787,7 +787,7 @@ address-mapping:
 #### Контейнерные таблицы
 
 <div style="text-align: left; width: 900px;">
-  <img src="./resources/container_entities.png" alt="container_entities" width="900" />  
+  <img src="documentation-files/images/container_entities.png" alt="container_entities" width="900" />  
   <p style="text-align: center;"><em>Контейнерные таблицы</em></p>
 </div>
 
@@ -829,7 +829,7 @@ path      text                                      -- Путь к узлу (д�
 - Автоматически формируется `path` для быстрого поиска
 
 <div style="text-align: left; width: 800px;">
-  <img src="./resources/nodes_tree.png" alt="nodes_tree" width="800" />  
+  <img src="documentation-files/images/nodes_tree.png" alt="nodes_tree" width="800" />  
   <p style="text-align: center;"><em>Пример древовидной структуры нод</em></p>
 </div>
 
@@ -840,7 +840,7 @@ path      text                                      -- Путь к узлу (д�
 Эти таблицы предназначены для привязки свойств к сущностям.
 
 <div style="text-align: left; width: 900px;">
-  <img src="./resources/properties_entities.png" alt="properties_entities" width="900" />  
+  <img src="documentation-files/images/properties_entities.png" alt="properties_entities" width="900" />  
   <p style="text-align: center;"><em>Свойственные таблицы</em></p>
 </div>
 
@@ -886,7 +886,7 @@ boolean_value = true
 #### Пример структуры данных
 
 <div style="text-align: left; width: 700px;">
-  <img src="./resources/example_struct.png" alt="example_struct" width="700" />  
+  <img src="documentation-files/images/example_struct.png" alt="example_struct" width="700" />  
   <p style="text-align: center;"><em>Пример структуры хранения данных</em></p>
 </div>
 

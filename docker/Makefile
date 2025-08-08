@@ -16,27 +16,31 @@ start-db:
 stop-db:
 	@echo "Stopping and removing database services..."
 	docker compose \
+		--project-name roles-model-service \
 		-f docker-compose.yml \
 		down \
 		roles-model-db roles-model-flyway
 
-start-opa:
-	@echo "Starting opa service..."
+start-rls:
+	@echo "Starting roles model service..."
 	docker compose \
-    	--project-name roles-model-service \
-    	-f docker-compose.yml \
-    	up \
-    	open-policy-agent \
-    	-d
-
-stop-opa:
-	@echo "Stoppling and removing opa service..."
-	docker compose \
+	--project-name roles-model-service \
 	-f docker-compose.yml \
-	down \
-	open-policy-agent
+	up \
+	roles-model-service roles-model-db roles-model-flyway \
+	-d
+
+stop-rls:
+	@echo "Stoppling and removing roles model service..."
+	docker compose \
+	--project-name roles-model-service \
+	-f docker-compose.yml \
+	up \
+	roles-model-service roles-model-db roles-model-flyway \
+	-d
 
 dimg-back:
+	@echo "build and create docker image"
 	docker build -f Dockerfile ../ --no-cache \
 		--build-arg srv_port=$(app_port) \
 		--build-arg timezone=$(timezone) \
@@ -46,4 +50,4 @@ dimg-back:
 		-t $(docker_username)/$(srv_container_name):$(srv_version)-$(srv_condition) \
 		-t $(docker_username)/$(srv_container_name):latest
 
-.PHONY: start-db stop-db
+.PHONY: start-db stop-db start-rls stop-rls dimg-back
