@@ -102,20 +102,20 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/namespace-by-id")
-    public Mono<ResponseEntity<ReadNamespaceDto>> readNamespaceById(@RequestBody UUID id) {
+    public Mono<ResponseEntity<ReadNamespaceDto>> readNamespaceById(@RequestParam UUID id) {
         return service.getNamespaceById(id)
                 .map(ResponseEntity::ok)
                 .defaultIfEmpty(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/read/namespace-by-ids")
-    public Flux<ResponseEntity<ReadNamespaceDto>> readNamespaceByIds(@RequestBody List<UUID> ids) {
+    public Flux<ResponseEntity<ReadNamespaceDto>> readNamespaceByIds(@RequestParam List<UUID> ids) {
         return service.getNamespacesById(ids)
                 .map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/namespace-by-title")
-    public Mono<ResponseEntity<ReadNamespaceDto>> readNamespaceByTitle(@RequestBody String title) {
+    public Mono<ResponseEntity<ReadNamespaceDto>> readNamespaceByTitle(@RequestParam String title) {
         return service.getNamespaceByTitle(title)
                 .map(ResponseEntity::ok)
                 .defaultIfEmpty(ResponseEntity.notFound().build());
@@ -134,17 +134,17 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/node-by-id")
-    private Mono<ResponseEntity<ReadNodeDto>> readNodeById(@RequestBody UUID id) {
+    private Mono<ResponseEntity<ReadNodeDto>> readNodeById(@RequestParam UUID id) {
         return service.getNodeById(id).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/node-by-ids")
-    private Flux<ResponseEntity<ReadNodeDto>> readNodeByIds(@RequestBody List<UUID> ids) {
+    private Flux<ResponseEntity<ReadNodeDto>> readNodeByIds(@RequestParam List<UUID> ids) {
         return service.getNodeById(ids).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/node-by-path")
-    private Mono<ResponseEntity<ReadNodeDto>> readNodeByPath(@RequestBody String path) {
+    private Mono<ResponseEntity<ReadNodeDto>> readNodeByPath(@RequestParam String path) {
         return service.getNodeByPath(path).map(ResponseEntity::ok);
     }
 
@@ -163,22 +163,22 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/user-by-id")
-    private Mono<ResponseEntity<ReadUserDto>> readUserById(@RequestBody UUID id) {
+    private Mono<ResponseEntity<ReadUserDto>> readUserById(@RequestParam UUID id) {
         return service.getUserById(id).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/user-only-by-id")
-    private Mono<ResponseEntity<ReadUserDto>> readUserOnlyById(@RequestBody UUID id) {
+    private Mono<ResponseEntity<ReadUserDto>> readUserOnlyById(@RequestParam UUID id) {
         return service.getUserById(id).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/user-only-by-username")
-    private Mono<ResponseEntity<ReadUserOnlyDto>> readUserOnlyByUsername(@RequestBody String username) {
+    private Mono<ResponseEntity<ReadUserOnlyDto>> readUserOnlyByUsername(@RequestParam String username) {
         return service.getUserOnlyByUsername(username).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/user-with-flag-by-id")
-    private Mono<ResponseEntity<ReadUserWithFlagDto>> readUserWithFlagById(@RequestBody UUID id) {
+    private Mono<ResponseEntity<ReadUserWithFlagDto>> readUserWithFlagById(@RequestParam UUID id) {
         return service.getUserWithFlagById(id).map(ResponseEntity::ok);
     }
 
@@ -203,12 +203,12 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/privilege-by-id")
-    private Mono<ResponseEntity<ReadPrivilegeDto>> readPrivilegeById(@RequestBody UUID id) {
+    private Mono<ResponseEntity<ReadPrivilegeDto>> readPrivilegeById(@RequestParam UUID id) {
         return service.getPrivilegesById(id).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/privilege-by-ids")
-    private Flux<ResponseEntity<ReadPrivilegeDto>> readPrivilegeByIds(@RequestBody List<UUID> ids) {
+    private Flux<ResponseEntity<ReadPrivilegeDto>> readPrivilegeByIds(@RequestParam List<UUID> ids) {
         return service.getPrivilegesById(ids).map(ResponseEntity::ok);
     }
 
@@ -232,12 +232,12 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/flag-by-id")
-    private Mono<ResponseEntity<ReadFlagDto>> readFlagById(@RequestBody UUID id) {
+    private Mono<ResponseEntity<ReadFlagDto>> readFlagById(@RequestParam UUID id) {
         return service.getFlagById(id).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/flag-by-ids")
-    private Flux<ResponseEntity<ReadFlagDto>> readFlag(@RequestBody List<UUID> id) {
+    private Flux<ResponseEntity<ReadFlagDto>> readFlag(@RequestParam List<UUID> id) {
         return service.getFlagById(id).map(ResponseEntity::ok);
     }
 
@@ -262,12 +262,12 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/situation-data-by-id")
-    private Mono<ResponseEntity<ReadSituationDataDto>> readSituationDataById(@RequestBody UUID id) {
+    private Mono<ResponseEntity<ReadSituationDataDto>> readSituationDataById(@RequestParam UUID id) {
         return service.getSituationDataById(id).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/situation-data-by-ids")
-    private Flux<ResponseEntity<ReadSituationDataDto>> readSituationData(@RequestBody List<UUID> ids) {
+    private Flux<ResponseEntity<ReadSituationDataDto>> readSituationData(@RequestParam List<UUID> ids) {
         return service.getSituationDataById(ids).map(ResponseEntity::ok);
     }
 
@@ -291,12 +291,12 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/library-data-by-id")
-    private Mono<ResponseEntity<ReadLibraryDataDto>> readLibraryData(@RequestBody UUID id) {
+    private Mono<ResponseEntity<ReadLibraryDataDto>> readLibraryData(@RequestParam UUID id) {
         return service.getLibraryDataById(id).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/library-data-by-ids")
-    private Flux<ResponseEntity<ReadLibraryDataDto>> readLibraryData(@RequestBody List<UUID> ids) {
+    private Flux<ResponseEntity<ReadLibraryDataDto>> readLibraryData(@RequestParam List<UUID> ids) {
         return service.getLibraryDataById(ids).map(ResponseEntity::ok);
     }
 
