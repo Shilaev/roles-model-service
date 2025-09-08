@@ -1,8 +1,15 @@
 package com.smk.rolesmodelservice.dto.roles_model.SituationData;
 
+import java.time.ZonedDateTime;
+import java.util.UUID;
+
 public record CreateSituationDataDto(
         String title,
         String varcharValue,
-        int intValue
+        String textValue,
+        int intValue,
+        ZonedDateTime timestamp,
+        float floatValue,
+        UUID uuid
 ) {
 }

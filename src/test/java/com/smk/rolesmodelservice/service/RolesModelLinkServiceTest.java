@@ -19,6 +19,9 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import java.time.ZonedDateTime;
+import java.util.UUID;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
@@ -113,7 +116,11 @@ public class RolesModelLinkServiceTest {
         situationData = situationDataRepository.save(new SituationData(
                 "test-situation-data",
                 "test-varchar-value",
-                0
+                "test-text",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9")
         )).block();
 
         libraryData = libraryDataRepository.save(new LibraryData(

@@ -36,8 +36,10 @@ import reactor.core.publisher.Mono;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -601,7 +603,11 @@ public class RolesModelServiceTest {
         CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
                 "test-situation-data",
                 "test-varchar-value",
-                0
+                "test-text",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9")
         );
         ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
 
@@ -614,11 +620,19 @@ public class RolesModelServiceTest {
         CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
                 "test-situation-data",
                 "test-varchar-value",
-                0
+                "test-text",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9")
         );
         ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
 
         assertThat(rolesModelService.getSituationDataById(testSituationData.id()).block())
+                .usingRecursiveComparison()
+                .withComparatorForFields(Comparator.comparing((ZonedDateTime zonedDateTime) -> zonedDateTime.truncatedTo(ChronoUnit.SECONDS).withZoneSameInstant(ZoneOffset.UTC)),
+                        "timestamp" // замените на имя поля с ZonedDateTime
+                )
                 .isEqualTo(testSituationData);
     }
 
@@ -627,19 +641,33 @@ public class RolesModelServiceTest {
         CreateSituationDataDto testSituationDataDto1 = new CreateSituationDataDto(
                 "test-situation-data1",
                 "test-varchar-value1",
-                0
+                "test-text1",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9")
         );
         ReadSituationDataDto testSituationData1 = rolesModelService.createSituationData(testSituationDataDto1).block();
 
         CreateSituationDataDto testSituationDataDto2 = new CreateSituationDataDto(
                 "test-situation-data2",
                 "test-varchar-value2",
-                0
+                "test-text2",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9")
         );
         ReadSituationDataDto testSituationData2 = rolesModelService.createSituationData(testSituationDataDto2).block();
 
-        assertThat(rolesModelService.getSituationDataById(List.of(testSituationData1.id(), testSituationData2.id())).collectList().block())
+        assertThat(rolesModelService.getSituationDataById(List.of(testSituationData1.id(), testSituationData2.id()))
+                .collectList().block())
+                .usingRecursiveComparison()
+                .withComparatorForFields(Comparator.comparing((ZonedDateTime zonedDateTime) -> zonedDateTime.truncatedTo(ChronoUnit.SECONDS).withZoneSameInstant(ZoneOffset.UTC)),
+                        "timestamp" // замените на имя поля с ZonedDateTime
+                )
                 .isEqualTo(List.of(testSituationData1, testSituationData2));
+
     }
 
     //endregion
@@ -770,7 +798,11 @@ public class RolesModelServiceTest {
         CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
                 "test-situation-data",
                 "test-varchar-value",
-                0
+                "test-text",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9")
         );
         ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
 
@@ -862,7 +894,11 @@ public class RolesModelServiceTest {
         CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
                 "test-situation-data",
                 "test-varchar-value",
-                0
+                "test-text",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9")
         );
         ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
 
@@ -993,7 +1029,11 @@ public class RolesModelServiceTest {
         CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
                 "test-situation-data",
                 "test-varchar-value",
-                0
+                "test-text",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9")
         );
         ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
 
@@ -1090,7 +1130,11 @@ public class RolesModelServiceTest {
         CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
                 "test-situation-data",
                 "test-varchar-value",
-                0
+                "test-text",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9")
         );
         ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
 
@@ -1180,7 +1224,11 @@ public class RolesModelServiceTest {
         CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
                 "test-situation-data",
                 "test-varchar-value",
-                0
+                "test-text",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9")
         );
         ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
 
@@ -1271,7 +1319,11 @@ public class RolesModelServiceTest {
         CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
                 "test-situation-data",
                 "test-varchar-value",
-                0
+                "test-text",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9")
         );
         ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
 

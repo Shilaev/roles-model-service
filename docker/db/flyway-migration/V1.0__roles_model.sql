@@ -14,10 +14,14 @@ create table roles_model.flags
 -- Таблица для хранения ситуативных данных, таких как текстовые или числовые значения
 create table roles_model.situation_data
 (
-    id            uuid primary key,   -- Уникальный идентификатор ситуативных данных
-    title         varchar(30) unique, -- Название данных (уникальное)
-    varchar_value varchar(300),       -- Строковое значение
-    int_value     int                 -- Целочисленное значение
+    id            uuid primary key,         -- Уникальный идентификатор ситуативных данных
+    title         varchar(30) unique,       -- Название данных (уникальное)
+    text_value    text,
+    varchar_value varchar(300),             -- Строковое значение
+    int_value     int,                      -- Целочисленное значение
+    date_value    timestamp with time zone, -- Временная метка
+    float_value   double precision,         -- Значение с плавающей точкой
+    uuid_value    uuid                      -- UUID значение
 );
 
 -- Таблица для хранения библиотечных данных, которые используются реже и хранятся в формате JSON
@@ -86,8 +90,8 @@ create index idx_privileges_entities_entity_id on roles_model_link.privileges_en
 -- У сущностей есть такие флаги для фильтрации
 create table roles_model_link.flags_entities
 (
-    flag_id      uuid, -- Уникальный идентификатор флага
-    entity_id    uuid, -- Уникальный идентификатор сущности
+    flag_id       uuid, -- Уникальный идентификатор флага
+    entity_id     uuid, -- Уникальный идентификатор сущности
     boolean_value bool  -- Значение флага для каждой связки
 );
 

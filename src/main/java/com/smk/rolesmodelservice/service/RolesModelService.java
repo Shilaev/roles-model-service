@@ -654,13 +654,21 @@ public class RolesModelService {
         return situationDataRepository.save(new SituationData(
                         dto.title(),
                         dto.varcharValue(),
-                        dto.intValue()
+                        dto.textValue(),
+                        dto.intValue(),
+                        dto.timestamp(),
+                        dto.floatValue(),
+                        dto.uuid()
                 )).onErrorMap(e -> new DBException("Ошибка при сохранении SituationData", e.getCause()))
                 .map(savedSituationData -> new ReadSituationDataDto(
                         savedSituationData.getId(),
                         savedSituationData.getTitle(),
                         savedSituationData.getVarcharValue(),
-                        savedSituationData.getIntValue()
+                        savedSituationData.getTextValue(),
+                        savedSituationData.getIntValue(),
+                        savedSituationData.getTimestamp(),
+                        savedSituationData.getFloatValue(),
+                        savedSituationData.getUuid()
                 ));
     }
 
