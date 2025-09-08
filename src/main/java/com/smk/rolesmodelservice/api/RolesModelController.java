@@ -37,7 +37,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.bind.annotation.*;
@@ -47,7 +46,6 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -198,7 +196,7 @@ public class RolesModelController {
 
     @PostMapping("/create/privilege-link")
     private Mono<ResponseEntity<ReadPrivilegeToEntityDto>> createPrivilegeLink(@Valid @RequestBody CreatePrivilegeToEntityDto dto) {
-        linkService.addManyToManyLink(dto.privilegeId(), List.of(dto.entityId()), Privilege.class);
+        linkService.addManyToManyLink(dto.privilegeId(), List.of(dto.entityId()), Privilege.class).subscribe();
         return linkService.readPrivilegeToEntityById(dto.privilegeId(), dto.entityId()).map(ResponseEntity::ok);
     }
 
@@ -256,7 +254,7 @@ public class RolesModelController {
 
     @PostMapping("create/situation-data-link")
     private Mono<ResponseEntity<ReadSituationDataToEntityDto>> createSituationDataLink(@Valid @RequestBody CreateSituationDataToEntityDto dto) {
-        linkService.addManyToManyLink(dto.situationDataId(), List.of(dto.entityId()), SituationData.class);
+        linkService.addManyToManyLink(dto.situationDataId(), List.of(dto.entityId()), SituationData.class).subscribe();
         return linkService.readSituationDataToEntityById(dto.situationDataId(), dto.entityId())
                 .map(ResponseEntity::ok);
     }
@@ -286,7 +284,7 @@ public class RolesModelController {
 
     @PostMapping("/create/library-data-link")
     private Mono<ResponseEntity<ReadLibraryDataToEntityDto>> createLibraryDataLink(@Valid @RequestBody CreateLibraryDataToEntityDto dto) {
-        linkService.addManyToManyLink(dto.libraryDataId(), List.of(dto.entityId()), LibraryData.class);
+        linkService.addManyToManyLink(dto.libraryDataId(), List.of(dto.entityId()), LibraryData.class).subscribe();
         return linkService.readLibraryDataToEntityById(dto.libraryDataId(), dto.entityId()).map(ResponseEntity::ok);
     }
 
@@ -316,14 +314,14 @@ public class RolesModelController {
 
     @PostMapping("/auth/first-initialization")
     public Mono<ResponseEntity<String>> firstInitialization(@RequestBody FirstInitializationDto dto) {
-        // Проверяем, был ли уже вызов и блокируем повторные вызовы
-        boolean isTestProfile = Arrays.asList(env.getActiveProfiles()).contains("test"); // Игнорировать, если профиль тестовый
-        if(!isTestProfile) {
-            if (alreadyCalled.get())
-                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
-            if (!alreadyCalled.compareAndSet(false, true))
-                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
-        }
+//        // Проверяем, был ли уже вызов и блокируем повторные вызовы
+//        boolean isTestProfile = Arrays.asList(env.getActiveProfiles()).contains("test"); // Игнорировать, если профиль тестовый
+//        if(!isTestProfile) {
+//            if (alreadyCalled.get())
+//                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
+//            if (!alreadyCalled.compareAndSet(false, true))
+//                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
+//        }
 
         // Создаём root-namespace
         Mono<ReadNamespaceDto> namespaceMono = service.createNamespace(new CreateNamespaceDto(
