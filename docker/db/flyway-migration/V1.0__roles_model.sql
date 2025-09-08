@@ -15,7 +15,7 @@ create table roles_model.flags
 create table roles_model.situation_data
 (
     id            uuid primary key,         -- Уникальный идентификатор ситуативных данных
-    title         varchar(30) unique,       -- Название данных (уникальное)
+    title         varchar(30),              -- Название данных
     text_value    text,                     -- Большое текстовое значение
     varchar_value varchar(300),             -- Строковое значение
     int_value     int,                      -- Целочисленное значение
