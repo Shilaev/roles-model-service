@@ -48,7 +48,7 @@ create unique index idx_unique_nodes_path on roles_model.nodes (path);
 create table roles_model.privileges
 (
     id    uuid primary key,  -- Уникальный идентификатор привилегии
-    title varchar(30) unique -- Название привилегии (уникальное)
+    title varchar(100) unique -- Название привилегии (уникальное)
 );
 
 -- Таблица для хранения сервисов, к которым привязаны пользователи и другие сущности
