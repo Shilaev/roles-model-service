@@ -16,7 +16,7 @@ create table roles_model.situation_data
 (
     id            uuid primary key,         -- Уникальный идентификатор ситуативных данных
     title         varchar(30) unique,       -- Название данных (уникальное)
-    text_value    text,
+    text_value    text,                     -- Большое текстовое значение
     varchar_value varchar(300),             -- Строковое значение
     int_value     int,                      -- Целочисленное значение
     date_value    timestamp with time zone, -- Временная метка

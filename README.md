@@ -879,12 +879,25 @@ entity_id = simple_user.id
 boolean_value = true
 ```
 
----
+- **situation_data** — Таблица, куда можно положить ситуативные данные в разных популярных форматах.
 
-#### Другие таблицы
+```sql
+    id            uuid primary key,         -- Уникальный идентификатор ситуативных данных
+    title         varchar(30) unique,       -- Название данных (уникальное)
+    text_value    text,                     -- Большое текстовое значение
+    varchar_value varchar(300),             -- Строковое значение
+    int_value     int,                      -- Целочисленное значение
+    date_value    timestamp with time zone, -- Временная метка
+    float_value   double precision,         -- Значение с плавающей точкой
+    uuid_value    uuid                      -- UUID значение
+```
 
-- **situation_data** — в разработке
-- **library_data** — в разработке
+- **library_data** — Таблица, куда можно положить json.
+
+```sql
+    id   uuid primary key, -- Уникальный идентификатор библиотечных данных
+    data jsonb             -- Данные в формате JSON
+```
 
 ---
 
