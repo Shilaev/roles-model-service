@@ -631,7 +631,7 @@ public class RolesModelServiceTest {
         assertThat(rolesModelService.getSituationDataById(testSituationData.id()).block())
                 .usingRecursiveComparison()
                 .withComparatorForFields(Comparator.comparing((ZonedDateTime zonedDateTime) -> zonedDateTime.truncatedTo(ChronoUnit.SECONDS).withZoneSameInstant(ZoneOffset.UTC)),
-                        "timestamp" // замените на имя поля с ZonedDateTime
+                        "timestampValue" // замените на имя поля с ZonedDateTime
                 )
                 .isEqualTo(testSituationData);
     }
@@ -664,7 +664,7 @@ public class RolesModelServiceTest {
                 .collectList().block())
                 .usingRecursiveComparison()
                 .withComparatorForFields(Comparator.comparing((ZonedDateTime zonedDateTime) -> zonedDateTime.truncatedTo(ChronoUnit.SECONDS).withZoneSameInstant(ZoneOffset.UTC)),
-                        "timestamp" // замените на имя поля с ZonedDateTime
+                        "timestampValue" // замените на имя поля с ZonedDateTime
                 )
                 .isEqualTo(List.of(testSituationData1, testSituationData2));
 
@@ -678,6 +678,7 @@ public class RolesModelServiceTest {
     @Test void createLibraryData_SingleLibraryDataCreatedSuccessfully() throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                "test_library_data",
                 mapper.readTree("{\"key\":\"value\"}")
         );
         ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
@@ -690,6 +691,7 @@ public class RolesModelServiceTest {
     @Test void getLibraryDataById_ReturnsCorrectLibraryData() throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto1 = new CreateLibraryDataDto(
+                "test_library_data",
                 mapper.readTree("{\"key\":\"value\"}")
         );
         ReadLibraryDataDto testLibraryData1 = rolesModelService.createLibraryData(testLibraryDataDto1).block();
@@ -702,11 +704,13 @@ public class RolesModelServiceTest {
     @Test void getLibraryDataById_ReturnsCorrectLibraryDataList() throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto1 = new CreateLibraryDataDto(
+                "test_library_data",
                 mapper.readTree("{\"key\":\"value\"}")
         );
         ReadLibraryDataDto testLibraryData1 = rolesModelService.createLibraryData(testLibraryDataDto1).block();
 
         CreateLibraryDataDto testLibraryDataDto2 = new CreateLibraryDataDto(
+                "test_library_data",
                 mapper.readTree("{\"key\":\"value\"}")
         );
         ReadLibraryDataDto testLibraryData2 = rolesModelService.createLibraryData(testLibraryDataDto2).block();
@@ -809,6 +813,7 @@ public class RolesModelServiceTest {
         //libraryData
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                "test_library_data",
                 mapper.readTree("{\"key\":\"value\"}")
         );
         ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
@@ -905,6 +910,7 @@ public class RolesModelServiceTest {
         //libraryData
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                "test_library_data",
                 mapper.readTree("{\"key\":\"value\"}")
         );
         ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
@@ -1040,6 +1046,7 @@ public class RolesModelServiceTest {
         //libraryData
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                "test_library_data",
                 mapper.readTree("{\"key\":\"value\"}")
         );
         ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
@@ -1141,6 +1148,7 @@ public class RolesModelServiceTest {
         //libraryData
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                "test_library_data",
                 mapper.readTree("{\"key\":\"value\"}")
         );
         ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
@@ -1235,6 +1243,7 @@ public class RolesModelServiceTest {
         //libraryData
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                "test_library_data",
                 mapper.readTree("{\"key\":\"value\"}")
         );
         ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
@@ -1330,6 +1339,7 @@ public class RolesModelServiceTest {
         //libraryData
         ObjectMapper mapper = new ObjectMapper();
         CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                "test_library_data",
                 mapper.readTree("{\"key\":\"value\"}")
         );
         ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();

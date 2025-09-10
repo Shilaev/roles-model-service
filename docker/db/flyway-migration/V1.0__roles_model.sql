@@ -14,21 +14,22 @@ create table roles_model.flags
 -- Таблица для хранения ситуативных данных, таких как текстовые или числовые значения
 create table roles_model.situation_data
 (
-    id            uuid primary key,         -- Уникальный идентификатор ситуативных данных
-    title         varchar(30),              -- Название данных
-    text_value    text,                     -- Большое текстовое значение
-    varchar_value varchar(300),             -- Строковое значение
-    int_value     int,                      -- Целочисленное значение
-    date_value    timestamp with time zone, -- Временная метка
-    float_value   double precision,         -- Значение с плавающей точкой
-    uuid_value    uuid                      -- UUID значение
+    id              uuid primary key,         -- Уникальный идентификатор ситуативных данных
+    title           varchar(30),              -- Название данных
+    text_value      text,                     -- Большое текстовое значение
+    varchar_value   varchar(300),             -- Строковое значение
+    int_value       int,                      -- Целочисленное значение
+    timestamp_value timestamp with time zone, -- Временная метка
+    float_value     double precision,         -- Значение с плавающей точкой
+    uuid_value      uuid                      -- UUID значение
 );
 
 -- Таблица для хранения библиотечных данных, которые используются реже и хранятся в формате JSON
 create table roles_model.library_data
 (
-    id   uuid primary key, -- Уникальный идентификатор библиотечных данных
-    data jsonb             -- Данные в формате JSON
+    id    uuid primary key, -- Уникальный идентификатор библиотечных данных
+    title varchar(300),     -- Наименвоание библиотечных данных
+    data  jsonb             -- Данные в формате JSON
 );
 
 -- Таблица для хранения узлов (ноды), которые представляют собой контейнеры для пользователей
@@ -47,7 +48,7 @@ create unique index idx_unique_nodes_path on roles_model.nodes (path);
 -- Таблица для хранения привилегий, которые могут быть связаны с пользователями
 create table roles_model.privileges
 (
-    id    uuid primary key,  -- Уникальный идентификатор привилегии
+    id    uuid primary key,   -- Уникальный идентификатор привилегии
     title varchar(100) unique -- Название привилегии (уникальное)
 );
 

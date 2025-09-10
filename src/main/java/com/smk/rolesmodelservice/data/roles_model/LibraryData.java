@@ -17,6 +17,7 @@ import java.util.UUID;
 @Data @NoArgsConstructor @AllArgsConstructor
 public class LibraryData implements Persistable<UUID> {
     @Id private UUID id;
+    @Column("title") private String title;
     @Column("data") private JsonNode data;
 
     @Transient @JsonIgnore
@@ -26,14 +27,16 @@ public class LibraryData implements Persistable<UUID> {
         return isNew;
     }
 
-    public LibraryData(JsonNode data) {
+    public LibraryData(String title, JsonNode data) {
         this.isNew = true;
         this.id = UUID.randomUUID();
+        this.title = title;
         this.data = data;
     }
 
-    public LibraryData(UUID id, JsonNode data) {
+    public LibraryData(UUID id, String title, JsonNode data) {
         this.id = id;
+        this.title = title;
         this.data = data;
     }
 }

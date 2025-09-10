@@ -656,7 +656,7 @@ public class RolesModelService {
                         dto.varcharValue(),
                         dto.textValue(),
                         dto.intValue(),
-                        dto.timestamp(),
+                        dto.timestampValue(),
                         dto.floatValue(),
                         dto.uuid()
                 )).onErrorMap(e -> new DBException("Ошибка при сохранении SituationData", e.getCause()))
@@ -666,7 +666,7 @@ public class RolesModelService {
                         savedSituationData.getVarcharValue(),
                         savedSituationData.getTextValue(),
                         savedSituationData.getIntValue(),
-                        savedSituationData.getTimestamp(),
+                        savedSituationData.getTimestampValue(),
                         savedSituationData.getFloatValue(),
                         savedSituationData.getUuid()
                 ));
@@ -705,10 +705,12 @@ public class RolesModelService {
      */
     public Mono<ReadLibraryDataDto> createLibraryData(CreateLibraryDataDto dto) {
         return libraryDataRepository.save(new LibraryData(
+                        dto.title(),
                         dto.data()
                 )).onErrorMap(e -> new DBException("Ошибка при сохранении LibraryData", e.getCause()))
                 .map(savedLibraryData -> new ReadLibraryDataDto(
                         savedLibraryData.getId(),
+                        savedLibraryData.getTitle(),
                         savedLibraryData.getData()
                 ));
     }

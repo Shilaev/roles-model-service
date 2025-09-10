@@ -83,13 +83,17 @@
 > А так же аутентификация и проксирование запросов.
 
 - **Namespace**
-    - [POST: /roles-model/create/namespace](#-post-roles-modelcreatenamespace) - Создание пространства имен <span style="color: green;">✅ [TESTED]</span>
+    - [POST: /roles-model/create/namespace](#-post-roles-modelcreatenamespace) - Создание пространства
+      имен <span style="color: green;">✅ [TESTED]</span>
     - [PATCH: /roles-model/update/namespace](#-patch-roles-modelupdatenamespace) - Обновление пространства имен
     - [GET: /roles-model/read/namespace-by-id](#-get-roles-modelreadnamespace-by-id) - Получение пространства имен по id
-    - [GET: /roles-model/read/namespace-by-ids](#-get-roles-modelreadnamespace-by-ids) - Получение пространств имен по списку ids
-    - [GET: /roles-model/read/namespace-by-title](#-get-roles-modelreadnamespace-by-title) - Получение пространства имен по title
+    - [GET: /roles-model/read/namespace-by-ids](#-get-roles-modelreadnamespace-by-ids) - Получение пространств имен по
+      списку ids
+    - [GET: /roles-model/read/namespace-by-title](#-get-roles-modelreadnamespace-by-title) - Получение пространства имен
+      по title
 - **Node**
-    - [POST: /roles-model/create/node](#-post-roles-modelcreatenode) - Создание ноды <span style="color: green;">✅ [TESTED]</span>
+    - [POST: /roles-model/create/node](#-post-roles-modelcreatenode) - Создание ноды <span style="color: green;">
+      ✅ [TESTED]</span>
     - [PATCH: /roles-model/update/node](#-patch-roles-modelupdatenode) - Обновление ноды по id
     - [GET: /roles-model/read/node-by-id](#-get-roles-modelreadnode-by-id) - Получение ноды по id
     - [GET: /roles-model/read/node-by-ids](#-get-roles-modelreadnode-by-ids) - Получение списка нод по ids
@@ -97,14 +101,18 @@
 - **User**
     - [POST: /roles-model/create/user](#-post-roles-modelcreateuser) - Создание пользователя
     - [GET: /roles-model/read/user-by-id](#-get-roles-modelreaduser-by-id) - Получение пользователя по id
-    - [GET: /roles-model/read/user-only-by-id](#-get-roles-modelreaduser-only-by-id) - Получение только информации пользователя по id
-    - [GET: /roles-model/read/user-only-by-username](#-get-roles-modelreaduser-only-by-username) - Получение только информации пользователя по username
-    - [GET: /roles-model/read/user-with-flag-by-id](#-get-roles-modelreaduser-with-flag-by-id) - Получение только информации пользователя с флагами по id
+    - [GET: /roles-model/read/user-only-by-id](#-get-roles-modelreaduser-only-by-id) - Получение только информации
+      пользователя по id
+    - [GET: /roles-model/read/user-only-by-username](#-get-roles-modelreaduser-only-by-username) - Получение только
+      информации пользователя по username
+    - [GET: /roles-model/read/user-with-flag-by-id](#-get-roles-modelreaduser-with-flag-by-id) - Получение только
+      информации пользователя с флагами по id
 - **Privilege**
     - [POST: /roles-model/create/privilege](#-post-roles-modelcreateprivilege) - Создание привилегии
     - [POST: /roles-model/create/privilege-link](#-post-roles-modelcreateprivilege-link) - Привязка привилегии
     - [GET: /roles-model/read/privilege-by-id](#-get-roles-modelreadprivilege-by-id) - Получение привилегии по id
-    - [GET: /roles-model/read/privilege-by-ids](#-get-roles-modelreadprivilege-by-ids) - Получение привилегий по списку ids
+    - [GET: /roles-model/read/privilege-by-ids](#-get-roles-modelreadprivilege-by-ids) - Получение привилегий по списку
+      ids
 - **Flag**
     - [POST: /roles-model/create/flag](#-post-roles-modelcreateflag) - Создание флага
     - [POST: /roles-model/create/flag-link](#-post-roles-modelcreateflag-link) - Привязки флага к сущности
@@ -112,19 +120,28 @@
     - [GET: /roles-model/read/flag-by-ids](#-get-roles-modelreadflag-by-ids) - Получение флагов по списку ids
 - **Situation data**
     - [POST: /roles-model/create/situation-data](#-post-roles-modelcreatesituation-data) - Создание ситуативных данных
-    - [POST: /roles-model/create/situation-data-link](#-post-roles-modelcreatesituation-data-link) - Привязка ситуативных данных
-    - [GET: /roles-model/read/situation-data-by-id](#-get-roles-modelreadsituation-data-by-id) - Получение ситуативных данных по id
-    - [GET: /roles-model/read/situation-data-by-ids](#-get-roles-modelreadsituation-data-by-ids) - Получение ситуативных данных по списку ids
+    - [POST: /roles-model/create/situation-data-link](#-post-roles-modelcreatesituation-data-link) - Привязка
+      ситуативных данных
+    - [GET: /roles-model/read/situation-data-by-id](#-get-roles-modelreadsituation-data-by-id) - Получение ситуативных
+      данных по id
+    - [GET: /roles-model/read/situation-data-by-ids](#-get-roles-modelreadsituation-data-by-ids) - Получение ситуативных
+      данных по списку ids
 - **Library data**
     - [POST: /roles-model/create/library-data](#-post-roles-modelcreatelibrary-data) - Создание библиотечных данных
-    - [POST: /roles-model/create/library-data-link](#-post-roles-modelcreatelibrary-data-link) - Привязка библиотечных данных
-    - [GET: /roles-model/read/library-data-by-id](#-get-roles-modelreadlibrary-data-by-id) - Получение библиотечных данных по id
-    - [GET: /roles-model/read/library-data-by-ids](#-get-roles-modelreadlibrary-data-by-ids) - Получение библиотечных данных по ids
+    - [POST: /roles-model/create/library-data-link](#-post-roles-modelcreatelibrary-data-link) - Привязка библиотечных
+      данных
+    - [GET: /roles-model/read/library-data-by-id](#-get-roles-modelreadlibrary-data-by-id) - Получение библиотечных
+      данных по id
+    - [GET: /roles-model/read/library-data-by-ids](#-get-roles-modelreadlibrary-data-by-ids) - Получение библиотечных
+      данных по ids
 - **Authentication**
-    - [POST: /roles-model/auth/authenticate](#-post-roles-modelauthauthenticate) - Аутентификация (логин) пользователя с получением jwt
-    - [POST: /roles-model/auth/first-initialization](#-post-roles-modelauthfirst-initialization) - Первичная инициализация приложения. Сгененирует jwt и namespace 'root-namespace'.
+    - [POST: /roles-model/auth/authenticate](#-post-roles-modelauthauthenticate) - Аутентификация (логин) пользователя с
+      получением jwt
+    - [POST: /roles-model/auth/first-initialization](#-post-roles-modelauthfirst-initialization) - Первичная
+      инициализация приложения. Сгененирует jwt и namespace 'root-namespace'.
 - **Proxy**
-    - [ALL: /roles-model/dynamic-route/{*path}](#-all-roles-modeldynamic-routepath) - Отправка любого запроса через прокси фильтры (проверку прав доступа и другие).
+    - [ALL: /roles-model/dynamic-route/{*path}](#-all-roles-modeldynamic-routepath) - Отправка любого запроса через
+      прокси фильтры (проверку прав доступа и другие).
 
 <br>
 
@@ -384,9 +401,9 @@
 
 > Создание ситуационных данных
 
-| Запрос                                                                                                                        | Ответ                                                                                                                                            |
-|-------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
-| **title**: "User  Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100<br/>**textValue**: "Detailed info"<br/>**dateValue**: "2024-06-01T12:00:00Z"<br/>**floatValue**: 55.5<br/>**uuidValue**: "123e4567-e89b-12d3-a456-426614174000" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "User  Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100<br/>**textValue**: "Detailed info"<br/>**dateValue**: "2024-06-01T12:00:00Z"<br/>**floatValue**: 55.5<br/>**uuidValue**: "123e4567-e89b-12d3-a456-426614174000" |
+| Запрос                                                                                                                                                                                                                                                | Ответ                                                                                                                                                                                                                                                                                                    |
+|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **title**: "User  Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100<br/>**textValue**: "Detailed info"<br/>**timestampValue**: "2024-06-01T12:00:00Z"<br/>**floatValue**: 55.5<br/>**uuidValue**: "123e4567-e89b-12d3-a456-426614174000" | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "User  Location"<br/>**varcharValue**: "Moscow"<br/>**intValue**: 100<br/>**textValue**: "Detailed info"<br/>**timestampValue**: "2024-06-01T12:00:00Z"<br/>**floatValue**: 55.5<br/>**uuidValue**: "123e4567-e89b-12d3-a456-426614174000" |
 
 <br>
 
@@ -428,9 +445,9 @@
 
 > Создание библиотечных данных
 
-| Запрос                                                            | Ответ                                                                                                                |
-|-------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
-| **data**: {"name": "User Manual", "version": "1.0", "pages": 150} | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**data**: {"name": "User Manual", "version": "1.0", "pages": 150} |
+| Запрос                                                                                 | Ответ                                                                                                                                     |
+|----------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| **title**: "FIO"<br/>**data**: {"name": "User Manual", "version": "1.0", "pages": 150} | **id**: "20d73396-a3a9-49e9-b812-963a7f9g2018"<br/>**title**: "FIO"<br/>**data**: {"name": "User Manual", "version": "1.0", "pages": 150} |
 
 <br>
 
@@ -887,9 +904,10 @@ boolean_value = true
     text_value    text,                     -- Большое текстовое значение
     varchar_value varchar(300),             -- Строковое значение
     int_value     int,                      -- Целочисленное значение
-    date_value    timestamp with time zone, -- Временная метка
+    date_value    timestamp
+with time zone, -- Временная метка
     float_value   double precision,         -- Значение с плавающей точкой
-    uuid_value    uuid                      -- UUID значение
+    uuid_value    uuid -- UUID значение
 ```
 
 - **library_data** — Таблица, куда можно положить json.
@@ -928,37 +946,37 @@ boolean_value = true
 #### Gradle зависимости
 
 - **Для облегчения разработки**
-  - `compileOnly 'org.projectlombok:lombok:1.18.32'`
-  - `annotationProcessor 'org.projectlombok:lombok:1.18.32'`  
-<br>
+    - `compileOnly 'org.projectlombok:lombok:1.18.32'`
+    - `annotationProcessor 'org.projectlombok:lombok:1.18.32'`  
+      <br>
 - **Для генерации JWT**
-  - `implementation 'com.nimbusds:nimbus-jose-jwt:9.39.1'`  
-<br>
+    - `implementation 'com.nimbusds:nimbus-jose-jwt:9.39.1'`  
+      <br>
 - **Для работы с YAML файлами**
-  - `implementation 'org.yaml:snakeyaml:2.4'`  
-<br>
+    - `implementation 'org.yaml:snakeyaml:2.4'`  
+      <br>
 - **Для работы с базой данных**
-  - `implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc:3.4.5'`
-  - `implementation 'io.r2dbc:r2dbc-postgresql:0.8.13.RELEASE'`
-  - `implementation 'org.postgresql:r2dbc-postgresql:1.0.7.RELEASE'`  
-<br>
+    - `implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc:3.4.5'`
+    - `implementation 'io.r2dbc:r2dbc-postgresql:0.8.13.RELEASE'`
+    - `implementation 'org.postgresql:r2dbc-postgresql:1.0.7.RELEASE'`  
+      <br>
 - **Для безопасности**
-  - `implementation 'org.mindrot:jbcrypt:0.4'`  
-<br>
+    - `implementation 'org.mindrot:jbcrypt:0.4'`  
+      <br>
 - **Для веб-разработки**
-  - `implementation 'org.springframework.boot:spring-boot-starter-webflux:3.4.5'`
-  - `implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'`
-  - `implementation 'javax.annotation:javax.annotation-api:1.3.2'`  
-<br>
+    - `implementation 'org.springframework.boot:spring-boot-starter-webflux:3.4.5'`
+    - `implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'`
+    - `implementation 'javax.annotation:javax.annotation-api:1.3.2'`  
+      <br>
 - **Для валидации**
-  - `implementation 'org.springframework.boot:spring-boot-starter-validation:3.3.2'`  
-<br>
+    - `implementation 'org.springframework.boot:spring-boot-starter-validation:3.3.2'`  
+      <br>
 - **Для тестирования**
-  - `testImplementation 'org.springframework.boot:spring-boot-starter-test:3.3.2'`
-  - `testImplementation 'io.projectreactor:reactor-test:3.8.0-M3'`
-  - `testImplementation 'org.testcontainers:postgresql:1.21.0'`
-  - `testImplementation 'io.rest-assured:rest-assured:5.5.2'`
-  - `testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'`
+    - `testImplementation 'org.springframework.boot:spring-boot-starter-test:3.3.2'`
+    - `testImplementation 'io.projectreactor:reactor-test:3.8.0-M3'`
+    - `testImplementation 'org.testcontainers:postgresql:1.21.0'`
+    - `testImplementation 'io.rest-assured:rest-assured:5.5.2'`
+    - `testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'`
 
 ---
 

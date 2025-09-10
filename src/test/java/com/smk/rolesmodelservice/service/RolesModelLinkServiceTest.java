@@ -124,6 +124,7 @@ public class RolesModelLinkServiceTest {
         )).block();
 
         libraryData = libraryDataRepository.save(new LibraryData(
+                "test_library-data",
                 null
         )).block();
     }

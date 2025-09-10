@@ -9,7 +9,7 @@ public record ReadSituationDataDto(
         String varcharValue,
         String textValue,
         int intValue,
-        ZonedDateTime timestamp,
+        ZonedDateTime timestampValue,
         float floatValue,
         UUID uuid
 ) {
