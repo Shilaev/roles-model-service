@@ -196,8 +196,9 @@ public class RolesModelController {
 
     @PostMapping("/create/privilege-link")
     private Mono<ResponseEntity<ReadPrivilegeToEntityDto>> createPrivilegeLink(@Valid @RequestBody CreatePrivilegeToEntityDto dto) {
-        linkService.addManyToManyLink(dto.privilegeId(), List.of(dto.entityId()), Privilege.class).subscribe();
-        return linkService.readPrivilegeToEntityById(dto.privilegeId(), dto.entityId()).map(ResponseEntity::ok);
+        return linkService.addManyToManyLink(dto.privilegeId(), List.of(dto.entityId()), Privilege.class).then(
+                linkService.readPrivilegeToEntityById(dto.privilegeId(), dto.entityId()).map(ResponseEntity::ok)
+        );
     }
 
     @GetMapping("/read/privilege-by-id")
@@ -254,10 +255,12 @@ public class RolesModelController {
 
     @PostMapping("create/situation-data-link")
     private Mono<ResponseEntity<ReadSituationDataToEntityDto>> createSituationDataLink(@Valid @RequestBody CreateSituationDataToEntityDto dto) {
-        linkService.addManyToManyLink(dto.situationDataId(), List.of(dto.entityId()), SituationData.class).subscribe();
-        return linkService.readSituationDataToEntityById(dto.situationDataId(), dto.entityId())
-                .map(ResponseEntity::ok);
+        return linkService.addManyToManyLink(dto.situationDataId(), List.of(dto.entityId()), SituationData.class)
+                .then(linkService.readSituationDataToEntityById(dto.situationDataId(), dto.entityId())
+                        .map(ResponseEntity::ok)
+                );
     }
+
 
     @GetMapping("/read/situation-data-by-id")
     private Mono<ResponseEntity<ReadSituationDataDto>> readSituationDataById(@RequestParam UUID id) {
@@ -284,8 +287,9 @@ public class RolesModelController {
 
     @PostMapping("/create/library-data-link")
     private Mono<ResponseEntity<ReadLibraryDataToEntityDto>> createLibraryDataLink(@Valid @RequestBody CreateLibraryDataToEntityDto dto) {
-        linkService.addManyToManyLink(dto.libraryDataId(), List.of(dto.entityId()), LibraryData.class).subscribe();
-        return linkService.readLibraryDataToEntityById(dto.libraryDataId(), dto.entityId()).map(ResponseEntity::ok);
+        return linkService.addManyToManyLink(dto.libraryDataId(), List.of(dto.entityId()), LibraryData.class).then(
+                linkService.readLibraryDataToEntityById(dto.libraryDataId(), dto.entityId()).map(ResponseEntity::ok)
+        );
     }
 
     @GetMapping("/read/library-data-by-id")

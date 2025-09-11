@@ -37,8 +37,8 @@ create table roles_model.library_data
 create table roles_model.nodes
 (
     id        uuid primary key,                       -- Уникальный идентификатор узла
-    title     varchar(30) unique,                     -- Название узла (уникальное)
-    type      varchar(30),                            -- Тип узла
+    title     varchar(300) unique,                    -- Название узла (уникальное)
+    type      varchar(300),                           -- Тип узла
     parent_id uuid references roles_model.nodes (id), -- Ссылка на родительский узел
     path      text                                    -- Путь к узлу
 );
@@ -49,7 +49,7 @@ create unique index idx_unique_nodes_path on roles_model.nodes (path);
 create table roles_model.privileges
 (
     id    uuid primary key,   -- Уникальный идентификатор привилегии
-    title varchar(100) unique -- Название привилегии (уникальное)
+    title varchar(300) unique -- Название привилегии (уникальное)
 );
 
 -- Таблица для хранения сервисов, к которым привязаны пользователи и другие сущности

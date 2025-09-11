@@ -307,7 +307,6 @@ public class RolesModelLinkService {
     protected Flux<ReadSituationDataToEntityDto> createSituationDataToEntity(List<CreateSituationDataToEntityDto> dtos) {
         return Flux.fromIterable(dtos)
                 .flatMap(dto -> {
-                    System.out.println("ВЫЗЫВАЕМ createSituationDataToEntity");
                     return createSituationDataToEntity(dto);
                 })
                 .onErrorMap(e -> new DBException("Ошибка при сохранении связки данные ситуации - сущность", e.getCause()));
