@@ -156,7 +156,7 @@ public class RolesModelController {
     //region ========================= User Methods =========================
 
     @PostMapping("/create/user")
-    private Mono<ResponseEntity<ReadUserDto>> createNamespace(@Valid @RequestBody CreateUserDto dto) {
+    private Mono<ResponseEntity<ReadUserDto>> createUser(@Valid @RequestBody CreateUserDto dto) {
         return service.createUser(dto).map(ResponseEntity::ok);
     }
 

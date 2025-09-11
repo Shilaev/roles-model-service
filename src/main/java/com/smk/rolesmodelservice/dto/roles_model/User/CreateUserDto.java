@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public record CreateUserDto(
         @NotBlank String username,
-        @NotBlank String password,
+        String password,
 
         @NotNull Boolean isEnabled,
         String disabledReason,
