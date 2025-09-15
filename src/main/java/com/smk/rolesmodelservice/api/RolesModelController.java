@@ -25,6 +25,8 @@ import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToE
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.CreateLibraryDataToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.ReadLibraryDataToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity.CreatePrivilegeToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity.ReadPrivilegeToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.SituationDataToEntity.CreateSituationDataToEntityDto;
@@ -149,6 +151,11 @@ public class RolesModelController {
     @PatchMapping("/update/node")
     private Mono<ResponseEntity<ReadNodeDto>> updateNode(@Valid @RequestBody UpdateNodeDto dto) {
         return service.updateNode(dto).map(ResponseEntity::ok);
+    }
+
+    @PostMapping("/put-into/node")
+    private Mono<ResponseEntity<ReadNodeToEntityDto>> putIntoNode(@Valid @RequestBody CreateNodeToEntityDto dto) {
+        return linkService.createNodeToEntity(dto).map(ResponseEntity::ok);
     }
 
     //endregion

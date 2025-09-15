@@ -295,7 +295,7 @@ public class RolesModelService {
     public Mono<ReadUserDto> createUser(CreateUserDto dto) {
         return userRepository.save(new User(
                         dto.username(),
-                        passwordEncoder.encode(dto.password()),
+                        dto.password() == null ? null : passwordEncoder.encode(dto.password()),
                         dto.isEnabled(),
                         dto.isEnabled() ? null : dto.disabledReason(),
                         dto.isEnabled() ? null : dto.disabledAt(),

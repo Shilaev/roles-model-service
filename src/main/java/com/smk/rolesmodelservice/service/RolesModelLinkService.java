@@ -108,7 +108,7 @@ public class RolesModelLinkService {
      * @param dto Данные для создания связи.
      * @return Mono с DTO созданной связи.
      */
-    protected Mono<ReadNodeToEntityDto> createNodeToEntity(CreateNodeToEntityDto dto) {
+    public Mono<ReadNodeToEntityDto> createNodeToEntity(CreateNodeToEntityDto dto) {
         return nodeToEntityRepository.save(new NodeToEntity(
                         dto.nodeId(),
                         dto.entityId()
@@ -124,7 +124,7 @@ public class RolesModelLinkService {
      * @param dtos Список данных для создания связей.
      * @return Flux с DTO созданных связей.
      */
-    protected Flux<ReadNodeToEntityDto> createNodeToEntity(List<CreateNodeToEntityDto> dtos) {
+    public Flux<ReadNodeToEntityDto> createNodeToEntity(List<CreateNodeToEntityDto> dtos) {
         return Flux.fromIterable(dtos)
                 .flatMap(this::createNodeToEntity)
                 .onErrorMap(e -> new DBException("Ошибка при сохранении связки узел - сущность", e.getCause()));
