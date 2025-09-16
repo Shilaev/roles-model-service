@@ -43,8 +43,6 @@ create table roles_model.nodes
     path      text                                    -- Путь к узлу
 );
 
-create unique index idx_unique_nodes_path on roles_model.nodes (path);
-
 -- Таблица для хранения привилегий, которые могут быть связаны с пользователями
 create table roles_model.privileges
 (

@@ -37,6 +37,15 @@ public class Node implements Persistable<UUID> {
         this.path = path;
     }
 
+    public Node(UUID id, String title, String type, UUID parentId, String path, Boolean isNew) {
+        this.isNew = isNew;
+        this.id = id;
+        this.title = title;
+        this.type = type;
+        this.parentId = parentId;
+        this.path = path;
+    }
+
     public Node(UUID id, String title, String type, UUID parentId, String path) {
         this.id = id;
         this.title = title;

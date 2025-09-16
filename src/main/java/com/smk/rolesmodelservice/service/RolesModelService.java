@@ -152,68 +152,74 @@ public class RolesModelService {
      * Создает новую ноду и генерирует путь для нее в виде строки.
      * <p>
      * Этот метод сохраняет новую ноду в репозитории и формирует путь от текущей ноды до корня дерева,
-     * используя идентификатор родительской ноды. Путь генерируется после сохранения ноды, чтобы гарантировать,
+     * используя идентификатор родительской ноды и namespace. Путь генерируется после сохранения ноды, чтобы гарантировать,
      * что идентификатор ноды доступен. Возвращает объект Mono, содержащий информацию о созданной ноде.
      *
      * @param dto объект, содержащий данные для создания новой ноды, включая название, тип и идентификатор родителя.
      * @return Mono<ReadNodeDto> объект, представляющий созданную ноду с ее данными, включая сгенерированный путь.
      */
     public Mono<ReadNodeDto> createNode(CreateNodeDto dto) {
-        Node nodeToSave = new Node(
-                dto.title(),
-                dto.type(),
-                dto.parentId(),
-                "" // временный путь
-        );
+        // Генерируем ID заранее
+        UUID newNodeId = UUID.randomUUID();
 
-        return nodeRepository.save(nodeToSave)
-                .onErrorMap(e -> new DBException("Ошибка при сохранении Node", e.getCause()))
+        // Генерируем путь перед созданием объекта
+        return generateNodePath(newNodeId, dto.parentId(), dto.namespace())
+                .flatMap(path -> {
+                    // Создаём Node с уже готовым путём
+                    Node nodeToSave = new Node(
+                            newNodeId,
+                            dto.title(),
+                            dto.type(),
+                            dto.parentId(),
+                            path,
+                            true
+                    );
+
+                    // Сохраняем сразу с готовым путём
+                    return nodeRepository.save(nodeToSave)
+                            .onErrorMap(e -> new DBException("Ошибка при сохранении Node", e.getCause()));
+                })
                 .flatMap(savedNode ->
-                        generateNodePath(savedNode.getId(), savedNode.getParentId())
-                                .flatMap(path -> {
-                                    savedNode.setPath(path);
-                                    savedNode.setNew(false);
-                                    return nodeRepository.save(savedNode)
-                                            .onErrorMap(e -> new DBException("Ошибка при обновлении пути Node", e.getCause()));
-                                })
+                        rolesModelLinkService.addManyToManyLink(dto.namespace(), List.of(savedNode.getId()), Namespace.class)
+                                .thenReturn(savedNode)
                 )
-                .flatMap(updatedNode ->
-                        rolesModelLinkService.addManyToManyLink(dto.namespace(), List.of(updatedNode.getId()), Namespace.class)
-                                .thenReturn(updatedNode)
-                )
-                .map(updatedNode -> new ReadNodeDto(
-                        updatedNode.getId(),
-                        updatedNode.getTitle(),
-                        updatedNode.getType(),
-                        updatedNode.getParentId(),
-                        updatedNode.getPath()
+                .map(savedNode -> new ReadNodeDto(
+                        savedNode.getId(),
+                        savedNode.getTitle(),
+                        savedNode.getType(),
+                        savedNode.getParentId(),
+                        savedNode.getPath()
                 ));
     }
 
+
     /**
-     * Рекурсивно генерирует путь до ноды.
+     * Рекурсивно генерирует путь до ноды, включая namespace в начало.
      * <p>
      * Метод строит строку, представляющую путь от текущей ноды до корня дерева,
-     * начиная с идентификатора родительской ноды. Если родительская нода не найдена,
+     * начиная с namespace и идентификатора родительской ноды. Если родительская нода не найдена,
      * выбрасывается исключение. Рекурсия продолжается, пока не будет достигнут корень дерева.
+     * Путь всегда начинается с namespace (например: "namespace-id/root-id/child-id").
      *
      * @param currentNodeId идентификатор текущей ноды.
      * @param parentId      идентификатор родительской ноды.
-     * @return строка, представляющая путь от текущей ноды до корня дерева.
+     * @param namespace     идентификатор namespace, который добавляется в начало пути.
+     * @return Mono<String> строка, представляющая путь от namespace до текущей ноды.
      */
-    private Mono<String> generateNodePath(UUID currentNodeId, UUID parentId) {
+    private Mono<String> generateNodePath(UUID currentNodeId, UUID parentId, UUID namespace) {
         if (parentId == null) {
-            // Базовый случай: если нет родителя, путь — это текущий ID
-            return Mono.just(currentNodeId.toString());
+            // Базовый случай: путь начинается с namespace + текущий ID
+            return Mono.just(namespace.toString() + "/" + currentNodeId.toString());
         }
 
         return nodeRepository.readNodeById(parentId)
                 .switchIfEmpty(Mono.error(new DBException("Родительская нода не найдена по ID: " + parentId)))
                 .flatMap(parentNode ->
-                        generateNodePath(parentNode.id(), parentNode.parentId())
+                        generateNodePath(parentNode.id(), parentNode.parentId(), namespace)
                                 .map(parentPath -> parentPath + "/" + currentNodeId.toString())
                 );
     }
+
 
     /**
      * Обновляет существующую ноду по ID.
@@ -236,7 +242,7 @@ public class RolesModelService {
                             .onErrorMap(e -> new DBException("Ошибка при сохранении обновленной ноды", e.getCause()));
                 })
                 .flatMap(savedNode ->
-                        generateNodePath(savedNode.getId(), savedNode.getParentId())
+                        generateNodePath(savedNode.getId(), savedNode.getParentId(), dto.namespace())
                                 .flatMap(path -> {
                                     savedNode.setPath(path);
                                     return nodeRepository.save(savedNode);
