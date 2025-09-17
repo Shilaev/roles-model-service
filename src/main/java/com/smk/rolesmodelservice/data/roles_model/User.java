@@ -13,6 +13,18 @@ import org.springframework.data.relational.core.mapping.Table;
 import java.time.ZonedDateTime;
 import java.util.UUID;
 
+//todo: Добавить пользователю поле inheritNodePrivileges: Boolean
+// если true, то если пользователь находится "внутри" node
+// к user.privileges конкатенируются node.privileges
+// если false, то если пользователь находится "внутри" node
+// у пользователя будут отняты node.privileges
+// если false, то при создании пользователя "внутри" node
+// пользователю не будут конкатенироваться node.privileges
+// при чем user.privileges личные не будут дополняться
+// получение privilege будет выполняться на лету, если
+// true, то user.privileges + node.privileges
+// false, то user.privileges
+
 @Table(name = "users", schema = "roles_model")
 @Data @NoArgsConstructor @AllArgsConstructor
 public class User implements Persistable<UUID> {
