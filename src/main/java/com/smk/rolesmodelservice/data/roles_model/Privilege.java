@@ -17,6 +17,7 @@ import java.util.UUID;
 public class Privilege implements Persistable<UUID> {
     @Id private UUID id;
     @Column("title") private String title;
+    @Column("namespace") private UUID namespace;
 
     @Transient @JsonIgnore
     private boolean isNew = false;
@@ -25,14 +26,16 @@ public class Privilege implements Persistable<UUID> {
         return isNew;
     }
 
-    public Privilege(String title) {
+    public Privilege(String title, UUID namespace) {
         this.isNew = true;
         this.id = UUID.randomUUID();
         this.title = title;
+        this.namespace = namespace;
     }
 
-    public Privilege(UUID id, String title) {
+    public Privilege(UUID id, String title, UUID namespace) {
         this.id = id;
         this.title = title;
+        this.namespace = namespace;
     }
 }

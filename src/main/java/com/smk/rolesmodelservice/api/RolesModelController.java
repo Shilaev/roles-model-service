@@ -11,6 +11,7 @@ import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.CreateLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.ReadLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
@@ -332,6 +333,7 @@ public class RolesModelController {
 
     @PostMapping("/auth/first-initialization")
     public Mono<ResponseEntity<String>> firstInitialization(@RequestBody FirstInitializationDto dto) {
+        //todo: Расскоментировать, на продакшене.
 //        // Проверяем, был ли уже вызов и блокируем повторные вызовы
 //        boolean isTestProfile = Arrays.asList(env.getActiveProfiles()).contains("test"); // Игнорировать, если профиль тестовый
 //        if(!isTestProfile) {
@@ -349,7 +351,8 @@ public class RolesModelController {
 
         return namespaceMono.flatMap(namespace -> {
 
-            Mono<ReadPrivilegeDto> privilegeMono = service.createPrivilege(new CreatePrivilegeDto("ROOT_ADMIN"));
+            Mono<ReadPrivilegeDto> privilegeMono = service.createPrivilege(new CreatePrivilegeDto("ROOT_ADMIN",
+                    namespace.id()));
 
             return privilegeMono.flatMap(privilege ->
                     service.createUser(new CreateUserDto(
@@ -361,12 +364,15 @@ public class RolesModelController {
                                     false,
                                     null,
                                     null,
-                                    null,
-                                    null,
-                                    null,
-                                    List.of(namespace.id()),
-                                    List.of(privilege.id()),
-                                    null
+                                    List.of(new NamespaceWithContentDto(
+                                                    namespace.id(),
+                                                    null,
+                                                    null,
+                                                    null,
+                                                    List.of(privilege.id()),
+                                                    null
+                                            )
+                                    )
                             )).flatMap(readUserDto -> {
                                 // Аутентификация пользователя и возврат токена
                                 return authenticateUser(new AuthenticateUserDto(

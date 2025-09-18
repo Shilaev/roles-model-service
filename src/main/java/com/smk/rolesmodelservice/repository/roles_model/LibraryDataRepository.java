@@ -15,6 +15,6 @@ import java.util.UUID;
 public interface LibraryDataRepository extends R2dbcRepository<LibraryData, UUID> {
     Mono<ReadLibraryDataDto> readLibraryDataById(UUID id);
 
-    @Query("SELECT * FROM roles_model.library_data f WHERE f.id IN (:ids)")
+    @Query("SELECT * FROM roles_model.library_data ld WHERE ld.id IN (:ids)")
     Flux<ReadLibraryDataDto> readLibraryDataById(List<UUID> ids);
 }

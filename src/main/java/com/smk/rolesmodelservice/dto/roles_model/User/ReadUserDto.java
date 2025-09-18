@@ -1,5 +1,7 @@
 package com.smk.rolesmodelservice.dto.roles_model.User;
 
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentDto;
+
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
@@ -18,11 +20,6 @@ public record ReadUserDto(
         String blockedReason,
         ZonedDateTime blockedAt,
 
-        Map<UUID, Boolean> userFlags,
-        List<UUID> situationData,
-        List<UUID> libraryData,
-        List<UUID> namespaces,
-        List<UUID> privileges,
-        List<UUID> nodes
+        List<NamespaceWithContentDto> namespaceWithContent
 ) {
 }

@@ -7,8 +7,9 @@ create schema if not exists roles_model;
 -- Таблица для хранения флагов, которые могут использоваться для фильтрации сущностей
 create table roles_model.flags
 (
-    id    uuid primary key,  -- Уникальный идентификатор флага
-    title varchar(30) unique -- Название флага (уникальное)
+    id        uuid primary key,   -- Уникальный идентификатор флага
+    title     varchar(30) unique, -- Название флага (уникальное)
+    namespace uuid                -- неймспейс, к которому привязан флаг
 );
 
 -- Таблица для хранения ситуативных данных, таких как текстовые или числовые значения
@@ -21,15 +22,17 @@ create table roles_model.situation_data
     int_value       int,                      -- Целочисленное значение
     timestamp_value timestamp with time zone, -- Временная метка
     float_value     double precision,         -- Значение с плавающей точкой
-    uuid_value      uuid                      -- UUID значение
+    uuid_value      uuid,                     -- UUID значение
+    namespace       uuid                      -- неймспейс, к которому привязан флаг
 );
 
 -- Таблица для хранения библиотечных данных, которые используются реже и хранятся в формате JSON
 create table roles_model.library_data
 (
-    id    uuid primary key, -- Уникальный идентификатор библиотечных данных
-    title varchar(300),     -- Наименвоание библиотечных данных
-    data  jsonb             -- Данные в формате JSON
+    id        uuid primary key, -- Уникальный идентификатор библиотечных данных
+    title     varchar(300),     -- Наименвоание библиотечных данных
+    data      jsonb,            -- Данные в формате JSON
+    namespace uuid              -- неймспейс, к которому привязан флаг
 );
 
 -- Таблица для хранения узлов (ноды), которые представляют собой контейнеры для пользователей
@@ -40,14 +43,16 @@ create table roles_model.nodes
     title     varchar(300) unique,                    -- Название узла (уникальное)
     type      varchar(300),                           -- Тип узла
     parent_id uuid references roles_model.nodes (id), -- Ссылка на родительский узел
-    path      text                                    -- Путь к узлу
+    path      text,                                   -- Путь к узлу
+    namespace uuid                                    -- неймспейс, к которому привязан флаг
 );
 
 -- Таблица для хранения привилегий, которые могут быть связаны с пользователями
 create table roles_model.privileges
 (
-    id    uuid primary key,   -- Уникальный идентификатор привилегии
-    title varchar(300) unique -- Название привилегии (уникальное)
+    id        uuid primary key,    -- Уникальный идентификатор привилегии
+    title     varchar(300) unique, -- Название привилегии (уникальное)
+    namespace uuid                 -- неймспейс, к которому привязан флаг
 );
 
 -- Таблица для хранения сервисов, к которым привязаны пользователи и другие сущности

@@ -20,6 +20,7 @@ public class Node implements Persistable<UUID> {
     @Column("type") private String type;
     @Column("parent_id") private UUID parentId;
     @Column("path") private String path;
+    @Column("namespace") private UUID namespace;
 
     @Transient @JsonIgnore
     private boolean isNew = false;
@@ -28,29 +29,32 @@ public class Node implements Persistable<UUID> {
         return isNew;
     }
 
-    public Node(String title, String type, UUID parentId, String path) {
+    public Node(String title, String type, UUID parentId, String path, UUID namespace) {
         this.isNew = true;
         this.id = UUID.randomUUID();
         this.title = title;
         this.type = type;
         this.parentId = parentId;
         this.path = path;
+        this.namespace = namespace;
     }
 
-    public Node(UUID id, String title, String type, UUID parentId, String path, Boolean isNew) {
+    public Node(UUID id, String title, String type, UUID parentId, String path, Boolean isNew, UUID namespace) {
         this.isNew = isNew;
         this.id = id;
         this.title = title;
         this.type = type;
         this.parentId = parentId;
         this.path = path;
+        this.namespace = namespace;
     }
 
-    public Node(UUID id, String title, String type, UUID parentId, String path) {
+    public Node(UUID id, String title, String type, UUID parentId, String path, UUID namespace) {
         this.id = id;
         this.title = title;
         this.type = type;
         this.parentId = parentId;
         this.path = path;
+        this.namespace = namespace;
     }
 }

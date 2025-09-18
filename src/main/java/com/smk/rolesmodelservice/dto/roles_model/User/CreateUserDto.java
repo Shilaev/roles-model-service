@@ -1,12 +1,11 @@
 package com.smk.rolesmodelservice.dto.roles_model.User;
 
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentDto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.ZonedDateTime;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 public record CreateUserDto(
         @NotBlank String username,
@@ -20,11 +19,6 @@ public record CreateUserDto(
         String blockedReason,
         ZonedDateTime blockedAt,
 
-        Map<UUID, Boolean> userFlags,
-        List<UUID> situationData,
-        List<UUID> libraryData,
-        List<@NotNull UUID> namespaces,
-        List<UUID> privileges,
-        List<UUID> nodes
+        List<NamespaceWithContentDto> namespaceWithContent
 ) {
 }

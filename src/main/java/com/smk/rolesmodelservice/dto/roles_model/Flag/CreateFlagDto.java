@@ -1,9 +1,11 @@
 package com.smk.rolesmodelservice.dto.roles_model.Flag;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+
+import java.util.UUID;
 
 public record CreateFlagDto(
-        @NotBlank String title
+        @NotBlank String title,
+        UUID namespace
 ) {
 }

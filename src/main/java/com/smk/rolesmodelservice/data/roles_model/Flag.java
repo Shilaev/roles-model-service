@@ -17,6 +17,7 @@ import java.util.UUID;
 public class Flag implements Persistable<UUID> {
     @Id private UUID id;
     @Column("title") private String title;
+    @Column("namespace") private UUID namespace;
 
     @Transient @JsonIgnore
     private boolean isNew = false;
@@ -25,14 +26,16 @@ public class Flag implements Persistable<UUID> {
         return isNew;
     }
 
-    public Flag(String title) {
+    public Flag(String title, UUID namespace) {
         this.isNew = true;
         this.id = UUID.randomUUID();
         this.title = title;
+        this.namespace = namespace;
     }
 
-    public Flag(UUID id, String title) {
+    public Flag(UUID id, String title, UUID namespace) {
         this.id = id;
         this.title = title;
+        this.namespace = namespace;
     }
 }

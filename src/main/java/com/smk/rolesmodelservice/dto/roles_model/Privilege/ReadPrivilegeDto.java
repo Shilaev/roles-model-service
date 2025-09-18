@@ -4,6 +4,7 @@ import java.util.UUID;
 
 public record ReadPrivilegeDto(
         UUID id,
-        String title
+        String title,
+        UUID namespace
 ) {
 }
