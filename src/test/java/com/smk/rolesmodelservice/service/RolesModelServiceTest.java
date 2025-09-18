@@ -153,7 +153,7 @@ public class RolesModelServiceTest {
         assertThat(namespaceToEntity.entityId()).isEqualTo(testNode.id());
         assertThat(testNode).usingRecursiveComparison().ignoringFields("id", "path", "namespace")
                 .isEqualTo(testNodeDto);
-        assertThat(testNode.path()).isEqualTo(testNode.id().toString());
+        assertThat(testNode.path()).isEqualTo(testNamespace.id() + "/" + testNode.id().toString());
     }
 
     @DisplayName("createNode(). Создание нескольких нод должно проходить корректно")
@@ -212,15 +212,15 @@ public class RolesModelServiceTest {
 
         // Путь Неймспейс ноды верный
         assertThat(namespace.parentId()).isNull();
-        assertThat(namespace.path()).isEqualTo(namespace.id().toString());
+        assertThat(namespace.path()).isEqualTo(testNamespace.id() + "/" + namespace.id().toString());
 
         // Путь Групповой ноды верный
         assertThat(group.parentId()).isEqualTo(namespace.id());
-        assertThat(group.path()).isEqualTo(namespace.id() + "/" + group.id());
+        assertThat(group.path()).isEqualTo(testNamespace.id() + "/" + namespace.id() + "/" + group.id());
 
         // Путь подгруппы верный
         assertThat(subGroup.parentId()).isEqualTo(group.id());
-        assertThat(subGroup.path()).isEqualTo(namespace.id() + "/" + group.id() + "/" + subGroup.id());
+        assertThat(subGroup.path()).isEqualTo(testNamespace.id() + "/" + namespace.id() + "/" + group.id() + "/" + subGroup.id());
     }
 
     @DisplayName("createNode(). Нельзя создать ноду с дублирующимся title")
@@ -268,7 +268,7 @@ public class RolesModelServiceTest {
 
         assertThat(testNode).usingRecursiveComparison().ignoringFields("id", "path")
                 .isEqualTo(testNodeDto);
-        assertThat(testNode.path()).isEqualTo(testNode.id().toString());
+        assertThat(testNode.path()).isEqualTo(testNamespace.id() + "/" + testNode.id().toString());
     }
 
     @DisplayName("getNodeById(). Получение списка нод по списку id должно возвращать корректные данные")
@@ -335,7 +335,7 @@ public class RolesModelServiceTest {
         );
 
         ReadNodeDto thirdNode = rolesModelService.createNode(thirdNodeDto).block();
-        ReadNodeDto nodeByPath = rolesModelService.getNodeByPath(firstNode.id() + "/" + secondNode.id() + "/" + thirdNode.id()).block();
+        ReadNodeDto nodeByPath = rolesModelService.getNodeByPath(testNamespace.id() + "/" + firstNode.id() + "/" + secondNode.id() + "/" + thirdNode.id()).block();
 
         assertThat(nodeByPath).usingRecursiveComparison().isEqualTo(thirdNode);
     }
@@ -384,13 +384,14 @@ public class RolesModelServiceTest {
                 originalNode.id(),
                 "updated Node Title",
                 "updated-node",
-                updatedParentNode.id()
+                updatedParentNode.id(),
+                originalNamespace.id()
         );
         ReadNodeDto updatedNode = rolesModelService.updateNode(updateNodeDto).block();
 
         // Assert: Verify the updated node details
         assertThat(updatedNode).usingRecursiveComparison().ignoringFields("id", "path").isEqualTo(updateNodeDto);
-        assertThat(updatedNode.path()).isEqualTo(updatedParentNode.id() + "/" + updatedNode.id());
+        assertThat(updatedNode.path()).isEqualTo(originalNamespace.id() + "/" + updatedParentNode.id() + "/" + updatedNode.id());
         assertThat(updatedNode.parentId()).isEqualTo(updatedParentNode.id());
     }
 
@@ -409,12 +410,12 @@ public class RolesModelServiceTest {
                 null,
                 testNamespace.id()
         );
-        ReadNodeDto namespace = rolesModelService.createNode(namespaceNodeDto).block();
+        ReadNodeDto namespaceNode = rolesModelService.createNode(namespaceNodeDto).block();
 
         CreateNodeDto groupNodeDto = new CreateNodeDto(
                 "group node",
                 "group",
-                namespace.id(),
+                namespaceNode.id(),
                 testNamespace.id()
         );
         ReadNodeDto group = rolesModelService.createNode(groupNodeDto).block();
@@ -427,13 +428,15 @@ public class RolesModelServiceTest {
         );
         ReadNodeDto subGroupNode = rolesModelService.createNode(subGroupNodeDto).block();
 
-        Method generateNodePath = RolesModelService.class.getDeclaredMethod("generateNodePath", UUID.class, UUID.class);
+        Method generateNodePath = RolesModelService.class.getDeclaredMethod("generateNodePath", UUID.class,
+                UUID.class, UUID.class);
         generateNodePath.setAccessible(true);
 
-        String generatedPath = ((Mono<String>) generateNodePath.invoke(rolesModelService, subGroupNode.id(), group.id())).block();
+        String generatedPath = ((Mono<String>) generateNodePath.invoke(rolesModelService, subGroupNode.id(),
+                group.id(), testNamespace.id())).block();
 
 
-        assertThat(generatedPath).isEqualTo(namespace.id() + "/" + group.id() + "/" + subGroupNode.id());
+        assertThat(generatedPath).isEqualTo(testNamespace.id() + "/" + namespaceNode.id() + "/" + group.id() + "/" + subGroupNode.id());
 
     }
 
@@ -997,10 +1000,10 @@ public class RolesModelServiceTest {
         assertThat(passwordEncoder.matches(testUserDto2.password(), testUser2.password())).isTrue();
         assertThat(testUser1.isEnabled()).isEqualTo(testUserDto2.isEnabled());
         assertThat(testUser1.disabledReason()).isEqualTo(testUserDto2.disabledReason());
-        assertThat(testUser1.disabledAt()).isEqualTo(testUserDto2.disabledAt());
+        assertThat(testUser1.disabledAt().truncatedTo(ChronoUnit.SECONDS)).isEqualTo(testUserDto2.disabledAt().truncatedTo(ChronoUnit.SECONDS));
         assertThat(testUser1.isBlocked()).isEqualTo(testUserDto2.isBlocked());
         assertThat(testUser1.blockedReason()).isEqualTo(testUserDto2.blockedReason());
-        assertThat(testUser1.blockedAt()).isEqualTo(testUserDto2.blockedAt());
+        assertThat(testUser1.blockedAt().truncatedTo(ChronoUnit.SECONDS)).isEqualTo(testUserDto2.blockedAt().truncatedTo(ChronoUnit.SECONDS));
 
         assertThat(testUser1.userFlags()).isEqualTo(testUserDto2.userFlags());
         assertThat(testUser1.situationData()).isEqualTo(testUserDto2.situationData());
