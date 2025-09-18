@@ -25,9 +25,9 @@ import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToE
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.CreateLibraryDataToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.ReadLibraryDataToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeWithContentDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.PutIntoNodeDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithContentDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity.CreatePrivilegeToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity.ReadPrivilegeToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.SituationDataToEntity.CreateSituationDataToEntityDto;
@@ -155,12 +155,12 @@ public class RolesModelController {
     }
 
     @PostMapping("/put-into/node")
-    private Mono<ResponseEntity<ReadNodeToEntityDto>> putIntoNode(@Valid @RequestBody PutIntoNodeDto dto) {
+    private Mono<ResponseEntity<ReadNodeWithContentDto>> putIntoNode(@Valid @RequestBody PutIntoNodeDto dto) {
         return service.getNodeById(dto.entityId())
-                // Если entityId - это "нода", то используем "положи Ноду в ноду"
+                // Если contentId - это "нода", то используем "положи Ноду в ноду"
                 .flatMap(ent -> service.putNodeIntoNode(dto.nodeId(), dto.entityId()))
                 // Если нет, то привязываем с помощью roles_model_link.nodes_entities таблицы
-                .switchIfEmpty(linkService.createNodeToEntity(new CreateNodeToEntityDto(dto.nodeId(), dto.entityId())))
+                .switchIfEmpty(linkService.createNodeToEntity(new CreateNodeWithContentDto(dto.nodeId(), dto.entityId())))
                 .map(ResponseEntity::ok);
     }
 

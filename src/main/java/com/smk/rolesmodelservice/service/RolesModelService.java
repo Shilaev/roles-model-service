@@ -19,7 +19,7 @@ import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDa
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithContentDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.*;
 import lombok.RequiredArgsConstructor;
@@ -295,17 +295,21 @@ public class RolesModelService {
      * (Добавляет к subNode родительскую ноду targetNode)
      *
      * @param targetNodeId Куда положить
-     * @param subNodeId    Что положить
+     * @param contentNodeId    Что положить
      * @return Mono<ReadNodeToEntityDto>
      */
-    public Mono<ReadNodeToEntityDto> putNodeIntoNode(UUID targetNodeId, UUID subNodeId) {
-        Mono<ReadNodeDto> subNode = getNodeById(subNodeId);
-        return subNode.flatMap(readNodeDto -> updateNode(new UpdateNodeDto(
-                readNodeDto.id(),
-                readNodeDto.title(),
-                readNodeDto.type(),
-                targetNodeId // subNode получает parentId
-        ))).map(readNodeDto -> new ReadNodeToEntityDto(readNodeDto.parentId(), readNodeDto.id()));
+    public Mono<ReadNodeWithContentDto> putNodeIntoNode(UUID targetNodeId, UUID contentNodeId) {
+        Mono<ReadNodeDto> subNode = getNodeById(contentNodeId);
+        return subNode.flatMap(readNodeDto -> {
+            // Если у subNode уже есть parentId, то нужно предупредить, что
+            // contentNodeId "переместится из одной коробочки в другую"
+            return updateNode(new UpdateNodeDto(
+                    readNodeDto.id(),
+                    readNodeDto.title(),
+                    readNodeDto.type(),
+                    targetNodeId // subNode получает parentId
+            ));
+        }).map(readNodeDto -> new ReadNodeWithContentDto(readNodeDto.parentId(), readNodeDto.id()));
     }
 
     //endregion

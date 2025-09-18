@@ -21,8 +21,10 @@ import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDa
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithContentDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
+import com.smk.rolesmodelservice.repository.roles_model.NodeRepository;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
@@ -63,6 +65,7 @@ public class RolesModelServiceTest {
             .withDatabaseName("roles-model")
             .withUsername("roles-model")
             .withPassword("roles-model");
+    @Autowired private NodeRepository nodeRepository;
 
     /**
      * Динамическая регистрация свойств тестконтейнера, чтобы приложение могло обращаться к нему.
@@ -384,8 +387,7 @@ public class RolesModelServiceTest {
                 originalNode.id(),
                 "updated Node Title",
                 "updated-node",
-                updatedParentNode.id(),
-                originalNamespace.id()
+                updatedParentNode.id()
         );
         ReadNodeDto updatedNode = rolesModelService.updateNode(updateNodeDto).block();
 
@@ -438,6 +440,40 @@ public class RolesModelServiceTest {
 
         assertThat(generatedPath).isEqualTo(testNamespace.id() + "/" + namespaceNode.id() + "/" + group.id() + "/" + subGroupNode.id());
 
+    }
+
+    // putNodeIntoNode
+    @DisplayName("putNodeIntoNode(). Метод должен корректно добавлять parentId к subNode и возвращать ReadNodeWithContentDto")
+    @Test void putNodeIntoNode_Update_SubNode_parentId_Successfully() {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test_namespace",
+                "test_namespace"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        // Создаем Неймспейс ноду
+        CreateNodeDto namespaceNodeDto = new CreateNodeDto(
+                "Global Namespace",
+                "namespace",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto namespaceNode = rolesModelService.createNode(namespaceNodeDto).block();
+
+        // Создаем Ноду с типом 'group', которую потом положим в Неймспейс ноду
+        CreateNodeDto groupNodeDto = new CreateNodeDto(
+                "group node",
+                "group",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto group = rolesModelService.createNode(groupNodeDto).block();
+
+        ReadNodeWithContentDto updateResult = rolesModelService.putNodeIntoNode(namespaceNode.id(), group.id()).block();
+        assertThat(updateResult.nodeId()).isEqualTo(namespaceNode.id());
+        assertThat(updateResult.nodeId()).isEqualTo(nodeRepository.readNodeByTitle(namespaceNode.title()).block().id());
+        assertThat(updateResult.contentId()).isEqualTo(group.id());
+        assertThat(updateResult.contentId()).isEqualTo(nodeRepository.readNodeByTitle(group.title()).block().id());
     }
 
     //endregion

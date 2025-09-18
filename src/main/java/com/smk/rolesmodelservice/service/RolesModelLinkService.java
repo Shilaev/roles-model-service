@@ -8,8 +8,8 @@ import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.CreateLibraryD
 import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.ReadLibraryDataToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.CreateNamespaceToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithContentDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity.CreatePrivilegeToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity.ReadPrivilegeToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.SituationDataToEntity.CreateSituationDataToEntityDto;
@@ -112,12 +112,12 @@ public class RolesModelLinkService {
      * @param dto Данные для создания связи.
      * @return Mono с DTO созданной связи.
      */
-    public Mono<ReadNodeToEntityDto> createNodeToEntity(CreateNodeToEntityDto dto) {
+    public Mono<ReadNodeWithContentDto> createNodeToEntity(CreateNodeWithContentDto dto) {
         return nodeToEntityRepository.save(new NodeToEntity(
                         dto.nodeId(),
-                        dto.entityId()
+                        dto.contentId()
                 )).onErrorMap(e -> new DBException("Ошибка при сохранении связки узел - сущность", e.getCause()))
-                .map(savedNodeToEntity -> new ReadNodeToEntityDto(
+                .map(savedNodeToEntity -> new ReadNodeWithContentDto(
                         savedNodeToEntity.getNodeId(),
                         savedNodeToEntity.getEntityId()));
     }
@@ -128,7 +128,7 @@ public class RolesModelLinkService {
      * @param dtos Список данных для создания связей.
      * @return Flux с DTO созданных связей.
      */
-    public Flux<ReadNodeToEntityDto> createNodeToEntity(List<CreateNodeToEntityDto> dtos) {
+    public Flux<ReadNodeWithContentDto> createNodeToEntity(List<CreateNodeWithContentDto> dtos) {
         return Flux.fromIterable(dtos)
                 .flatMap(this::createNodeToEntity)
                 .onErrorMap(e -> new DBException("Ошибка при сохранении связки узел - сущность", e.getCause()));
@@ -141,9 +141,9 @@ public class RolesModelLinkService {
      * @param entityId Идентификатор сущности.
      * @return Mono с DTO найденной связи.
      */
-    public Mono<ReadNodeToEntityDto> readNodeToEntityById(UUID nodeId, UUID entityId) {
+    public Mono<ReadNodeWithContentDto> readNodeToEntityById(UUID nodeId, UUID entityId) {
         return nodeToEntityRepository.readNodeToEntitiesByNodeIdAndEntityId(nodeId, entityId)
-                .switchIfEmpty(Mono.error(new DBException("Связь узел - сущность не найдена по ID: " + "nodeId " + nodeId + " entityId " + "entityId"))
+                .switchIfEmpty(Mono.error(new DBException("Связь узел - сущность не найдена по ID: " + "nodeId " + nodeId + " contentId " + "contentId"))
                 );
     }
 
@@ -153,7 +153,7 @@ public class RolesModelLinkService {
      * @param nodeAndEntityMap Карта идентификаторов узлов и сущностей.
      * @return Flux с DTO найденных связей.
      */
-    public Flux<ReadNodeToEntityDto> readNodeToEntityById(Map<UUID, UUID> nodeAndEntityMap) {
+    public Flux<ReadNodeWithContentDto> readNodeToEntityById(Map<UUID, UUID> nodeAndEntityMap) {
         return Flux.fromIterable(nodeAndEntityMap.entrySet()).flatMap(entryMap ->
                 readNodeToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
@@ -202,7 +202,7 @@ public class RolesModelLinkService {
      */
     public Mono<ReadPrivilegeToEntityDto> readPrivilegeToEntityById(UUID privilegeId, UUID entityId) {
         return privilegeToEntityRepository.readPrivilegeToEntityByPrivilegeIdAndEntityId(privilegeId, entityId)
-                .switchIfEmpty(Mono.error(new DBException("Связь привилегия - сущность не найдена по ID: " + "privilegeId " + privilegeId + " entityId " + "entityId")));
+                .switchIfEmpty(Mono.error(new DBException("Связь привилегия - сущность не найдена по ID: " + "privilegeId " + privilegeId + " contentId " + "contentId")));
     }
 
     /**
@@ -325,7 +325,7 @@ public class RolesModelLinkService {
      */
     public Mono<ReadSituationDataToEntityDto> readSituationDataToEntityById(UUID situationId, UUID entityId) {
         return situationDataToEntityRepository.readSituationDataToEntityBySituationDataIdAndEntityId(situationId, entityId)
-                .switchIfEmpty(Mono.error(new DBException("Связь данные ситуации - сущность не найдена по ID: " + "situationId " + situationId + " entityId " + "entityId")));
+                .switchIfEmpty(Mono.error(new DBException("Связь данные ситуации - сущность не найдена по ID: " + "situationId " + situationId + " contentId " + "contentId")));
     }
 
     /**
@@ -424,8 +424,8 @@ public class RolesModelLinkService {
                     .collectList()
                     .map(list -> (List<?>) list);
         } else if (objectClass.equals(Node.class)) {
-            List<CreateNodeToEntityDto> dtos = entityIds.stream()
-                    .map(entId -> new CreateNodeToEntityDto(objectId, entId))
+            List<CreateNodeWithContentDto> dtos = entityIds.stream()
+                    .map(entId -> new CreateNodeWithContentDto(objectId, entId))
                     .toList();
             return createNodeToEntity(dtos)
                     .collectList()

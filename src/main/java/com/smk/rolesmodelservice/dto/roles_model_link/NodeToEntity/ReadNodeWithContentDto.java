@@ -2,8 +2,8 @@ package com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity;
 
 import java.util.UUID;
 
-public record ReadNodeToEntityDto(
+public record ReadNodeWithContentDto(
         UUID nodeId,
-        UUID entityId
+        UUID contentId
 ) {
 }
