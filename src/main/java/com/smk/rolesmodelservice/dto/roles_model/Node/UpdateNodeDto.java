@@ -6,7 +6,6 @@ public record UpdateNodeDto(
         UUID id,
         String title,
         String type,
-        UUID parentId,
-        UUID namespace
+        UUID parentId
 ) {
 }

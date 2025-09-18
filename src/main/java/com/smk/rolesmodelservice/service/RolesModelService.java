@@ -19,6 +19,7 @@ import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDa
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.*;
 import lombok.RequiredArgsConstructor;
@@ -192,7 +193,6 @@ public class RolesModelService {
                 ));
     }
 
-
     /**
      * Рекурсивно генерирует путь до ноды, включая namespace в начало.
      * <p>
@@ -220,7 +220,6 @@ public class RolesModelService {
                 );
     }
 
-
     /**
      * Обновляет существующую ноду по ID.
      *
@@ -242,11 +241,14 @@ public class RolesModelService {
                             .onErrorMap(e -> new DBException("Ошибка при сохранении обновленной ноды", e.getCause()));
                 })
                 .flatMap(savedNode ->
-                        generateNodePath(savedNode.getId(), savedNode.getParentId(), dto.namespace())
-                                .flatMap(path -> {
-                                    savedNode.setPath(path);
-                                    return nodeRepository.save(savedNode);
-                                })
+                        rolesModelLinkService.getNamespaceToEntityByEntityId(dto.id()).flatMap(
+                                namespaceToEntity ->
+                                        generateNodePath(savedNode.getId(), savedNode.getParentId(),
+                                                namespaceToEntity.namespaceId())
+                        ).flatMap(path -> {
+                            savedNode.setPath(path);
+                            return nodeRepository.save(savedNode);
+                        })
                 )
                 .map(updatedNode -> new ReadNodeDto(
                         updatedNode.getId(),
@@ -286,6 +288,24 @@ public class RolesModelService {
      */
     public Mono<ReadNodeDto> getNodeByPath(String path) {
         return nodeRepository.readNodeByPath(path);
+    }
+
+    /**
+     * Кладет ноду в другую ноду.
+     * (Добавляет к subNode родительскую ноду targetNode)
+     *
+     * @param targetNodeId Куда положить
+     * @param subNodeId    Что положить
+     * @return Mono<ReadNodeToEntityDto>
+     */
+    public Mono<ReadNodeToEntityDto> putNodeIntoNode(UUID targetNodeId, UUID subNodeId) {
+        Mono<ReadNodeDto> subNode = getNodeById(subNodeId);
+        return subNode.flatMap(readNodeDto -> updateNode(new UpdateNodeDto(
+                readNodeDto.id(),
+                readNodeDto.title(),
+                readNodeDto.type(),
+                targetNodeId // subNode получает parentId
+        ))).map(readNodeDto -> new ReadNodeToEntityDto(readNodeDto.parentId(), readNodeDto.id()));
     }
 
     //endregion

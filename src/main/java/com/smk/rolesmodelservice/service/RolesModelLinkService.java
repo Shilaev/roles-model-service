@@ -95,6 +95,10 @@ public class RolesModelLinkService {
                 readNamespaceToEntityById(entryMap.getKey(), entryMap.getValue()));
     }
 
+    public Mono<ReadNamespaceToEntityDto> getNamespaceToEntityByEntityId(UUID entityId) {
+        return namespaceToEntityRepository.readNamespaceToEntitiesByEntityId(entityId);
+    }
+
     // update
     // delete
 
