@@ -4,7 +4,7 @@ import com.smk.rolesmodelservice.data.EntityType;
 
 import java.util.UUID;
 
-public record CreateNodeWithContentDto(
+public record ReadNodeToEntityDto(
         UUID nodeId,
         UUID entityId,
         EntityType entityType

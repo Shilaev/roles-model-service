@@ -22,7 +22,7 @@ import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationData
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.CreateNamespaceToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.*;
 import lombok.RequiredArgsConstructor;
@@ -185,7 +185,11 @@ public class RolesModelService {
                             .onErrorMap(e -> new DBException("Ошибка при сохранении Node", e.getCause()));
                 })
                 .flatMap(savedNode ->
-                        rolesModelLinkService.addManyToManyLink(dto.namespace(), List.of(savedNode.getId()), Namespace.class)
+                        rolesModelLinkService.addManyToManyLink(
+                                        dto.namespace(),
+                                        List.of(savedNode.getId()),
+                                        EntityType.User,
+                                        Namespace.class)
                                 .thenReturn(savedNode)
                 )
                 .map(savedNode -> new ReadNodeDto(
@@ -302,7 +306,7 @@ public class RolesModelService {
      * @param contentNodeId Что положить
      * @return Mono<ReadNodeToEntityDto>
      */
-    public Mono<ReadNodeWithEntityDto> putNodeIntoNode(UUID targetNodeId, UUID contentNodeId) {
+    public Mono<ReadNodeToEntityDto> putNodeIntoNode(UUID targetNodeId, UUID contentNodeId) {
         Mono<ReadNodeDto> subNode = getNodeById(contentNodeId);
         return subNode.flatMap(readNodeDto -> {
             // Если у subNode уже есть parentId, то нужно предупредить, что
@@ -313,7 +317,7 @@ public class RolesModelService {
                     readNodeDto.type(),
                     targetNodeId // subNode получает parentId
             ));
-        }).map(readNodeDto -> new ReadNodeWithEntityDto(readNodeDto.parentId(), readNodeDto.id(), EntityType.Node));
+        }).map(readNodeDto -> new ReadNodeToEntityDto(readNodeDto.parentId(), readNodeDto.id(), EntityType.Node));
     }
 
     //endregion
@@ -345,6 +349,7 @@ public class RolesModelService {
                                 Mono<List<?>> linkNamespaceMono = rolesModelLinkService.addManyToManyLink(
                                         namespaceWithContent.namespaceId(),
                                         List.of(savedUser.getId()),
+                                        EntityType.User,
                                         Namespace.class
                                 );
 
@@ -375,6 +380,7 @@ public class RolesModelService {
                                                     .flatMap(sdId -> rolesModelLinkService.addManyToManyLink(
                                                             sdId,
                                                             List.of(savedUser.getId()),
+                                                            EntityType.User,
                                                             SituationData.class
                                                     ))
                                                     .then(Mono.just(sdIds))
@@ -393,6 +399,7 @@ public class RolesModelService {
                                                     .flatMap(ldId -> rolesModelLinkService.addManyToManyLink(
                                                             ldId,
                                                             List.of(savedUser.getId()),
+                                                            EntityType.User,
                                                             LibraryData.class
                                                     ))
                                                     .then(Mono.just(ldIds))
@@ -411,6 +418,7 @@ public class RolesModelService {
                                                     .flatMap(privId -> rolesModelLinkService.addManyToManyLink(
                                                             privId,
                                                             List.of(savedUser.getId()),
+                                                            EntityType.User,
                                                             Privilege.class
                                                     ))
                                                     .then(Mono.just(privIds))
@@ -429,6 +437,7 @@ public class RolesModelService {
                                                     .flatMap(nId -> rolesModelLinkService.addManyToManyLink(
                                                             nId,
                                                             List.of(savedUser.getId()),
+                                                            EntityType.User,
                                                             Node.class
                                                     ))
                                                     .then(Mono.just(nIds))

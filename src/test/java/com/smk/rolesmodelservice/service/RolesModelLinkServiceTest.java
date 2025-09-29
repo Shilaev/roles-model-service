@@ -4,8 +4,18 @@ import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.configuration.PasswordEncoder;
 import com.smk.rolesmodelservice.data.EntityType;
 import com.smk.rolesmodelservice.data.roles_model.*;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeWithContentDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.PullFromNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegeDto;
+import com.smk.rolesmodelservice.dto.roles_model.User.CreateUserDto;
+import com.smk.rolesmodelservice.dto.roles_model.User.ReadUserDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
 import com.smk.rolesmodelservice.repository.roles_model.*;
 import com.smk.rolesmodelservice.repository.roles_model_link.NamespaceToEntityRepository;
 import org.junit.jupiter.api.*;
@@ -18,6 +28,9 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import java.time.ZonedDateTime;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -262,7 +275,7 @@ public class RolesModelLinkServiceTest {
         UUID nodeId = UUID.randomUUID();
         UUID entityId = UUID.randomUUID();
 
-        ReadNodeWithEntityDto nodeToEntity = rolesModelLinkService.createNodeToEntity(new CreateNodeWithContentDto(
+        ReadNodeToEntityDto nodeToEntity = rolesModelLinkService.createNodeToEntity(new CreateNodeToEntityDto(
                 nodeId,
                 entityId,
                 EntityType.Namespace
@@ -271,6 +284,67 @@ public class RolesModelLinkServiceTest {
         assertThat(nodeToEntity).isEqualTo(rolesModelLinkService.readNodeToEntityById(nodeId, entityId).block());
     }
 
+    @DisplayName("testGetAllEntities")
+    @Test void testGetAllEntities() {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test_namespace",
+                "test_namespace"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+
+        CreateUserDto testUserDto = new CreateUserDto(
+                "test-username",
+                "test-username",
+
+                false,
+                "disabled_reason",
+                ZonedDateTime.now(),
+
+                true,
+                "blocked_reason",
+                ZonedDateTime.now(),
+
+                List.of(new NamespaceWithContentDto(
+                        testNamespace.id(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                ))
+        );
+
+        ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
+
+        CreateNodeDto testNodeDto = new CreateNodeDto(
+                "TestNodeTitle",
+                "test-node",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto testNode = rolesModelService.createNode(testNodeDto).block();
+
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
+                "test-privilege",
+                testNamespace.id()
+        );
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
+
+        ReadNodeToEntityDto nodeToEntity = rolesModelLinkService.createNodeToEntity(new CreateNodeToEntityDto(testNode.id(), testPrivilege.id(),
+                EntityType.Privilege)).block();
+        ReadNodeToEntityDto nodeToEntity2 =
+                rolesModelLinkService.createNodeToEntity(new CreateNodeToEntityDto(testNode.id(), testUser.id(),
+                        EntityType.User)).block();
+
+        PullFromNodeDto result = rolesModelLinkService.getAllEntitiesIdsFromNode(testNode.id()).block();
+        assertThat(result).isEqualTo(new PullFromNodeDto(
+                List.of(testPrivilege.id()),
+                Collections.emptyList(),
+                List.of(testUser.id())
+        ));
+
+    }
 
     //endregion
 

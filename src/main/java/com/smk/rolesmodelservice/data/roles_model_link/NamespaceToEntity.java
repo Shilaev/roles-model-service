@@ -1,5 +1,6 @@
 package com.smk.rolesmodelservice.data.roles_model_link;
 
+import com.smk.rolesmodelservice.data.EntityType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,5 +14,5 @@ import java.util.UUID;
 public class NamespaceToEntity {
     @Column("namespace_id") private UUID namespaceId;
     @Column("entity_id") private UUID entityId;
-    @Column("entity_type") private String entityType;
+    @Column("entity_type") private EntityType entityType;
 }

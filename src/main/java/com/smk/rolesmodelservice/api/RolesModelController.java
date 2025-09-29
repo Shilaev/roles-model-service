@@ -27,9 +27,9 @@ import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToE
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.LibraryDataToEntity.CreateLibraryDataToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.LibraryDataToEntity.ReadLibraryDataToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.PutIntoNodeDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity.CreatePrivilegeToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity.ReadPrivilegeToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.SituationDataToEntity.CreateSituationDataToEntityDto;
@@ -163,12 +163,12 @@ public class RolesModelController {
     }
 
     @PostMapping("/put-into/node")
-    private Mono<ResponseEntity<ReadNodeWithEntityDto>> putIntoNode(@Valid @RequestBody PutIntoNodeDto dto) {
+    private Mono<ResponseEntity<ReadNodeToEntityDto>> putIntoNode(@Valid @RequestBody PutIntoNodeDto dto) {
         return service.getNodeById(dto.entityId())
                 // Если entityId - это "нода", то используем "положи Ноду в ноду"
                 .flatMap(ent -> service.putNodeIntoNode(dto.nodeId(), dto.entityId()))
                 // Если нет, то привязываем с помощью roles_model_link.nodes_entities таблицы
-                .switchIfEmpty(linkService.createNodeToEntity(new CreateNodeWithContentDto(dto.nodeId(), dto.entityId(), dto.entityType())))
+                .switchIfEmpty(linkService.createNodeToEntity(new CreateNodeToEntityDto(dto.nodeId(), dto.entityId(), dto.entityType())))
                 .map(ResponseEntity::ok);
     }
 
@@ -218,7 +218,8 @@ public class RolesModelController {
 
     @PostMapping("/create/privilege-link")
     private Mono<ResponseEntity<ReadPrivilegeToEntityDto>> createPrivilegeLink(@Valid @RequestBody CreatePrivilegeToEntityDto dto) {
-        return linkService.addManyToManyLink(dto.privilegeId(), List.of(dto.entityId()), Privilege.class).then(
+        return linkService.addManyToManyLink(dto.privilegeId(), List.of(dto.entityId()), dto.entityType(),
+                Privilege.class).then(
                 linkService.readPrivilegeToEntityById(dto.privilegeId(), dto.entityId()).map(ResponseEntity::ok)
         );
     }
@@ -277,7 +278,7 @@ public class RolesModelController {
 
     @PostMapping("create/situation-data-link")
     private Mono<ResponseEntity<ReadSituationDataToEntityDto>> createSituationDataLink(@Valid @RequestBody CreateSituationDataToEntityDto dto) {
-        return linkService.addManyToManyLink(dto.situationDataId(), List.of(dto.entityId()), SituationData.class)
+        return linkService.addManyToManyLink(dto.situationDataId(), List.of(dto.entityId()), dto.entityType(), SituationData.class)
                 .then(linkService.readSituationDataToEntityById(dto.situationDataId(), dto.entityId())
                         .map(ResponseEntity::ok)
                 );
@@ -309,7 +310,7 @@ public class RolesModelController {
 
     @PostMapping("/create/library-data-link")
     private Mono<ResponseEntity<ReadLibraryDataToEntityDto>> createLibraryDataLink(@Valid @RequestBody CreateLibraryDataToEntityDto dto) {
-        return linkService.addManyToManyLink(dto.libraryDataId(), List.of(dto.entityId()), LibraryData.class).then(
+        return linkService.addManyToManyLink(dto.libraryDataId(), List.of(dto.entityId()), dto.entityType(), LibraryData.class).then(
                 linkService.readLibraryDataToEntityById(dto.libraryDataId(), dto.entityId()).map(ResponseEntity::ok)
         );
     }

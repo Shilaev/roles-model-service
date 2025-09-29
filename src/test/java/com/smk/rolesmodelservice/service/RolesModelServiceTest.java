@@ -14,6 +14,7 @@ import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentD
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.PullFromNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
@@ -22,7 +23,7 @@ import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDa
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
 import com.smk.rolesmodelservice.repository.roles_model.NodeRepository;
@@ -42,10 +43,7 @@ import java.lang.reflect.Method;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.catchThrowable;
@@ -470,7 +468,7 @@ public class RolesModelServiceTest {
         );
         ReadNodeDto group = rolesModelService.createNode(groupNodeDto).block();
 
-        ReadNodeWithEntityDto updateResult = rolesModelService.putNodeIntoNode(namespaceNode.id(), group.id()).block();
+        ReadNodeToEntityDto updateResult = rolesModelService.putNodeIntoNode(namespaceNode.id(), group.id()).block();
         assertThat(updateResult.nodeId()).isEqualTo(namespaceNode.id());
         assertThat(updateResult.nodeId()).isEqualTo(nodeRepository.readNodeByTitle(namespaceNode.title()).block().id());
         assertThat(updateResult.entityId()).isEqualTo(group.id());
@@ -1014,6 +1012,13 @@ public class RolesModelServiceTest {
         assertThat(testUser.namespaceWithContent())
                 .usingRecursiveComparison()
                 .isEqualTo(testUserDto.namespaceWithContent());
+
+        assertThat(rolesModelLinkService.getAllEntitiesIdsFromNode(testNode.id()).block())
+                .isEqualTo(new PullFromNodeDto(
+                        Collections.emptyList(),
+                        Collections.emptyList(),
+                        List.of(testUser.id())
+                ));
     }
 
     @DisplayName("createUser(). Создать 2 пользователей. Заблокированый пользователь")
