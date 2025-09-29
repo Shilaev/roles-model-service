@@ -25,8 +25,8 @@ import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationData
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.CreateLibraryDataToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.ReadLibraryDataToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.LibraryDataToEntity.CreateLibraryDataToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.LibraryDataToEntity.ReadLibraryDataToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeWithContentDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.PutIntoNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithEntityDto;
@@ -168,7 +168,7 @@ public class RolesModelController {
                 // Если entityId - это "нода", то используем "положи Ноду в ноду"
                 .flatMap(ent -> service.putNodeIntoNode(dto.nodeId(), dto.entityId()))
                 // Если нет, то привязываем с помощью roles_model_link.nodes_entities таблицы
-                .switchIfEmpty(linkService.createNodeToEntity(new CreateNodeWithContentDto(dto.nodeId(), dto.entityId())))
+                .switchIfEmpty(linkService.createNodeToEntity(new CreateNodeWithContentDto(dto.nodeId(), dto.entityId(), dto.entityType())))
                 .map(ResponseEntity::ok);
     }
 
@@ -249,7 +249,7 @@ public class RolesModelController {
 
     @PostMapping("/create/flag-link")
     private Mono<ResponseEntity<ReadFlagToEntityDto>> createFlagLink(@Valid @RequestBody CreateFlagToEntityDto dto) {
-        return linkService.addFlagToEntityLink(dto.flagId(), dto.entityId(), dto.booleanValue()).map(ResponseEntity::ok);
+        return linkService.addFlagToEntityLink(dto.flagId(), dto.entityId(), dto.booleanValue(), dto.entityType()).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/flag-by-id")

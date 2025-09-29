@@ -3,6 +3,7 @@ package com.smk.rolesmodelservice.configuration;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.smk.rolesmodelservice.data.EntityType;
 import io.r2dbc.postgresql.codec.Json;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,8 @@ public class R2dbcPostgresConfig {
         List<Converter<?, ?>> converters = new ArrayList<>();
         converters.add(new JsonToJsonNodeConverter(objectMapper));
         converters.add(new JsonNodeToJsonConverter(objectMapper));
+        converters.add(new VarcharToEntityTypeConverter());
+        converters.add(new EntityTypeToVarcharConverter());
         return R2dbcCustomConversions.of(PostgresDialect.INSTANCE, converters);
     }
 
@@ -68,6 +71,26 @@ public class R2dbcPostgresConfig {
                 R2dbcPostgresConfig.log.error("Error occurred while serializing map to JSON: {}", source, e);
             }
             return Json.of("");
+        }
+    }
+
+    @ReadingConverter
+    static class VarcharToEntityTypeConverter implements Converter<String, EntityType> {
+        @Override
+        public EntityType convert(String varcharEntityType) {
+            try {
+                return EntityType.valueOf(varcharEntityType);
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Invalid entity_type: " + varcharEntityType, e);
+            }
+        }
+
+    }
+
+    @WritingConverter
+    class EntityTypeToVarcharConverter implements Converter<EntityType, String> {
+        @Override public String convert(EntityType entityType) {
+            return entityType.name();
         }
     }
 

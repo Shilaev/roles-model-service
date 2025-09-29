@@ -2,11 +2,10 @@ package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.configuration.PasswordEncoder;
+import com.smk.rolesmodelservice.data.EntityType;
 import com.smk.rolesmodelservice.data.roles_model.*;
-import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
-import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.CreateNamespaceToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithEntityDto;
 import com.smk.rolesmodelservice.repository.roles_model.*;
 import com.smk.rolesmodelservice.repository.roles_model_link.NamespaceToEntityRepository;
 import org.junit.jupiter.api.*;
@@ -19,10 +18,9 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
-import java.time.ZonedDateTime;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 @SpringBootTest
 @DisplayName("RolesModelLinkService")
@@ -259,7 +257,19 @@ public class RolesModelLinkServiceTest {
     //endregion
 
     //region ========================= NodeToEntity Tests =========================
+    @DisplayName("createNodeToEntity(). Проверка, что единичный NodeToEntity создается корректно")
+    @Test void createNodeToEntityExpectedCorrect() {
+        UUID nodeId = UUID.randomUUID();
+        UUID entityId = UUID.randomUUID();
 
+        ReadNodeWithEntityDto nodeToEntity = rolesModelLinkService.createNodeToEntity(new CreateNodeWithContentDto(
+                nodeId,
+                entityId,
+                EntityType.Namespace
+        )).block();
+
+        assertThat(nodeToEntity).isEqualTo(rolesModelLinkService.readNodeToEntityById(nodeId, entityId).block());
+    }
 
 
     //endregion

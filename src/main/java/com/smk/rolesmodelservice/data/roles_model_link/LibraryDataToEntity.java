@@ -13,4 +13,5 @@ import java.util.UUID;
 public class LibraryDataToEntity {
     @Column("library_data_id") private UUID libraryDataId;
     @Column("entity_id") private UUID entityId;
+    @Column("entity_type") private String entityType;
 }

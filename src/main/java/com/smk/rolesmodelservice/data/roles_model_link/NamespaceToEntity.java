@@ -13,4 +13,5 @@ import java.util.UUID;
 public class NamespaceToEntity {
     @Column("namespace_id") private UUID namespaceId;
     @Column("entity_id") private UUID entityId;
+    @Column("entity_type") private String entityType;
 }

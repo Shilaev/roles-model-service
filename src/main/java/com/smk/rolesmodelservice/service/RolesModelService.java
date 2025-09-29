@@ -1,6 +1,7 @@
 package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.configuration.PasswordEncoder;
+import com.smk.rolesmodelservice.data.EntityType;
 import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
@@ -12,7 +13,6 @@ import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentD
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
-import com.smk.rolesmodelservice.dto.roles_model.Node.PullFromNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
@@ -313,7 +313,7 @@ public class RolesModelService {
                     readNodeDto.type(),
                     targetNodeId // subNode получает parentId
             ));
-        }).map(readNodeDto -> new ReadNodeWithEntityDto(readNodeDto.parentId(), readNodeDto.id()));
+        }).map(readNodeDto -> new ReadNodeWithEntityDto(readNodeDto.parentId(), readNodeDto.id(), EntityType.Node));
     }
 
     //endregion
@@ -357,7 +357,8 @@ public class RolesModelService {
                                             .flatMap(entry -> rolesModelLinkService.addFlagToEntityLink(
                                                     entry.getKey(),
                                                     savedUser.getId(),
-                                                    entry.getValue()
+                                                    entry.getValue(),
+                                                    EntityType.User
                                             ))
                                             .then(Mono.just(namespaceWithContent.userFlags()));
                                 }
@@ -638,7 +639,7 @@ public class RolesModelService {
         return privilegeRepository.save(new Privilege(dto.title(), dto.namespace()))
                 .flatMap(savedPrivilege ->
                         rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                        dto.namespace(), savedPrivilege.getId()
+                                        dto.namespace(), savedPrivilege.getId(), EntityType.Privilege
                                 ))
                                 .thenReturn(new ReadPrivilegeDto(
                                         savedPrivilege.getId(),
@@ -694,7 +695,7 @@ public class RolesModelService {
         return flagRepository.save(new Flag(dto.title(), dto.namespace()))
                 .flatMap(savedFlag ->
                         rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                        dto.namespace(), savedFlag.getId()
+                                        dto.namespace(), savedFlag.getId(), EntityType.Flag
                                 ))
                                 .thenReturn(new ReadFlagDto(
                                         savedFlag.getId(),
@@ -748,7 +749,7 @@ public class RolesModelService {
                 dto.namespace()
         )).flatMap(savedSituationData ->
                 rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                dto.namespace(), savedSituationData.getId()
+                                dto.namespace(), savedSituationData.getId(), EntityType.SituationData
                         ))
                         .thenReturn(new ReadSituationDataDto(
                                 savedSituationData.getId(),
@@ -804,7 +805,7 @@ public class RolesModelService {
                         dto.namespace()
                 )).flatMap(savedLibraryData ->
                         rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                        dto.namespace(), savedLibraryData.getId()
+                                        dto.namespace(), savedLibraryData.getId(), EntityType.LibraryData
                                 ))
                                 .thenReturn(new ReadLibraryDataDto(
                                         savedLibraryData.getId(),

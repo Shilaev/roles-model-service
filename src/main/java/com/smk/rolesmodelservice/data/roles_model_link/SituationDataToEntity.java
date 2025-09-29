@@ -13,4 +13,5 @@ import java.util.UUID;
 public class SituationDataToEntity {
     @Column("situation_data_id") private UUID situationDataId;
     @Column("entity_id") private UUID entityId;
+    @Column("entity_type") private String entityType;
 }

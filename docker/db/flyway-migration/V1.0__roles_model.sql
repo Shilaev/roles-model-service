@@ -79,14 +79,16 @@ create table roles_model.users
     blocked_at      timestamp with time zone  -- Время блокировки пользователя
 );
 
+
 -- Создание схемы для хранения связей между сущностями и флагами
 create schema if not exists roles_model_link;
 
 -- У сущностей есть такие привилегии
 create table roles_model_link.privileges_entities
 (
-    privilege_id uuid, -- Уникальный идентификатор привилегии
-    entity_id    uuid  -- Уникальный идентификатор сущности
+    privilege_id uuid,       -- Уникальный идентификатор привилегии
+    entity_id    uuid,       -- Уникальный идентификатор сущности
+    entity_type  varchar(30) -- тип связанной сущности для быстрого определения
 );
 
 create index idx_privileges_entities_entity_id on roles_model_link.privileges_entities (entity_id);
@@ -94,9 +96,10 @@ create index idx_privileges_entities_entity_id on roles_model_link.privileges_en
 -- У сущностей есть такие флаги для фильтрации
 create table roles_model_link.flags_entities
 (
-    flag_id       uuid, -- Уникальный идентификатор флага
-    entity_id     uuid, -- Уникальный идентификатор сущности
-    boolean_value bool  -- Значение флага для каждой связки
+    flag_id       uuid,       -- Уникальный идентификатор флага
+    entity_id     uuid,       -- Уникальный идентификатор сущности
+    boolean_value bool,       -- Значение флага для каждой связки
+    entity_type   varchar(30) -- тип связанной сущности для быстрого определения
 );
 
 create index idx_flags_entities_entity_id on roles_model_link.flags_entities (entity_id);
@@ -104,8 +107,9 @@ create index idx_flags_entities_entity_id on roles_model_link.flags_entities (en
 -- У сущностей есть такие ситуативные данные для фильтрации
 create table roles_model_link.situation_data_entities
 (
-    situation_data_id uuid, -- Уникальный идентификатор ситуативных данных
-    entity_id         uuid  -- Уникальный идентификатор сущности
+    situation_data_id uuid,       -- Уникальный идентификатор ситуативных данных
+    entity_id         uuid,       -- Уникальный идентификатор сущности
+    entity_type       varchar(30) -- тип связанной сущности для быстрого определения
 );
 
 create index idx_situation_data_entities_entity_id on roles_model_link.situation_data_entities (entity_id);
@@ -113,8 +117,9 @@ create index idx_situation_data_entities_entity_id on roles_model_link.situation
 -- У сущностей есть такие библиотечные данные
 create table roles_model_link.library_data_entities
 (
-    library_data_id uuid, -- Уникальный идентификатор библиотечных данных
-    entity_id       uuid  -- Уникальный идентификатор сущности
+    library_data_id uuid,       -- Уникальный идентификатор библиотечных данных
+    entity_id       uuid,       -- Уникальный идентификатор сущности
+    entity_type     varchar(30) -- тип связанной сущности для быстрого определения
 );
 
 create index idx_library_data_entities_entity_id on roles_model_link.library_data_entities (entity_id);
@@ -122,8 +127,9 @@ create index idx_library_data_entities_entity_id on roles_model_link.library_dat
 -- Пространство имен содержит внутри такие сущности
 create table roles_model_link.namespaces_entities
 (
-    namespace_id uuid, -- Уникальный идентификатор сервиса
-    entity_id    uuid  -- Уникальный идентификатор сущности
+    namespace_id uuid,       -- Уникальный идентификатор сервиса
+    entity_id    uuid,       -- Уникальный идентификатор сущности
+    entity_type  varchar(30) -- тип связанной сущности для быстрого определения
 );
 
 create index idx_namespaces_entities_entity_id on roles_model_link.namespaces_entities (entity_id);
@@ -131,8 +137,9 @@ create index idx_namespaces_entities_entity_id on roles_model_link.namespaces_en
 -- Нода содержит внутри такие сущности
 create table roles_model_link.nodes_entities
 (
-    node_id   uuid, -- Уникальный идентификатор пользователя
-    entity_id uuid  -- Уникальный идентификатор сущности
+    node_id     uuid,       -- Уникальный идентификатор пользователя
+    entity_id   uuid,-- Уникальный идентификатор сущности
+    entity_type varchar(30) -- тип связанной сущности для быстрого определения
 );
 
 create index idx_nodes_entities_entity_id on roles_model_link.nodes_entities (entity_id);

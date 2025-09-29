@@ -13,4 +13,5 @@ import java.util.UUID;
 public class PrivilegeToEntity {
     @Column("privilege_id") private UUID privilegeId;
     @Column("entity_id") private UUID entityId;
+    @Column("entity_type") private String entityType;
 }

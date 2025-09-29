@@ -1,11 +1,12 @@
 package com.smk.rolesmodelservice.service;
 
+import com.smk.rolesmodelservice.data.EntityType;
 import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.data.roles_model_link.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.CreateLibraryDataToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.LibraryData.ReadLibraryDataToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.LibraryDataToEntity.CreateLibraryDataToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.LibraryDataToEntity.ReadLibraryDataToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.CreateNamespaceToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.CreateNodeWithContentDto;
@@ -53,11 +54,13 @@ public class RolesModelLinkService {
     protected Mono<ReadNamespaceToEntityDto> createNamespaceToEntity(CreateNamespaceToEntityDto dto) {
         return namespaceToEntityRepository.save(new NamespaceToEntity(
                         dto.namespaceId(),
-                        dto.entityId()
+                        dto.entityId(),
+                        dto.entityType().name()
                 )).onErrorMap(e -> new DBException("Ошибка при сохранении связки пространство имен - сущность", e.getCause()))
                 .map(savedNamespaceToEntity -> new ReadNamespaceToEntityDto(
                         savedNamespaceToEntity.getNamespaceId(),
-                        savedNamespaceToEntity.getEntityId()));
+                        savedNamespaceToEntity.getEntityId(),
+                        EntityType.valueOf(savedNamespaceToEntity.getEntityType())));
     }
 
     /**
@@ -115,11 +118,13 @@ public class RolesModelLinkService {
     public Mono<ReadNodeWithEntityDto> createNodeToEntity(CreateNodeWithContentDto dto) {
         return nodeToEntityRepository.save(new NodeToEntity(
                         dto.nodeId(),
-                        dto.contentId()
+                        dto.entityId(),
+                        dto.entityType().name()
                 )).onErrorMap(e -> new DBException("Ошибка при сохранении связки узел - сущность", e.getCause()))
                 .map(savedNodeToEntity -> new ReadNodeWithEntityDto(
                         savedNodeToEntity.getNodeId(),
-                        savedNodeToEntity.getEntityId()));
+                        savedNodeToEntity.getEntityId(),
+                        EntityType.valueOf(savedNodeToEntity.getEntityType())));
     }
 
     /**
@@ -178,11 +183,13 @@ public class RolesModelLinkService {
     protected Mono<ReadPrivilegeToEntityDto> createPrivilegeToEntity(CreatePrivilegeToEntityDto dto) {
         return privilegeToEntityRepository.save(new PrivilegeToEntity(
                         dto.privilegeId(),
-                        dto.entityId()
+                        dto.entityId(),
+                        dto.entityType().name()
                 )).onErrorMap(e -> new DBException("Ошибка при сохранении связки привилегия - сущность", e.getCause()))
                 .map(savedPrivilegeToEntity -> new ReadPrivilegeToEntityDto(
                         savedPrivilegeToEntity.getPrivilegeId(),
-                        savedPrivilegeToEntity.getEntityId()));
+                        savedPrivilegeToEntity.getEntityId(),
+                        EntityType.valueOf(savedPrivilegeToEntity.getEntityType())));
     }
 
     /**
@@ -237,13 +244,15 @@ public class RolesModelLinkService {
         return flagToEntityRepository.save(new FlagToEntity(
                         dto.flagId(),
                         dto.entityId(),
-                        dto.booleanValue()
+                        dto.booleanValue(),
+                        dto.entityType()
                 ))
                 .onErrorMap(e -> new DBException("Ошибка при сохранении связки флаг - сущность", e.getCause()))
                 .map(savedFlagToEntity -> new ReadFlagToEntityDto(
                         savedFlagToEntity.getFlagId(),
                         savedFlagToEntity.getEntityId(),
-                        savedFlagToEntity.getBooleanValue()
+                        savedFlagToEntity.getBooleanValue(),
+                        savedFlagToEntity.getEntityType()
                 ));
     }
 
@@ -298,12 +307,14 @@ public class RolesModelLinkService {
     protected Mono<ReadSituationDataToEntityDto> createSituationDataToEntity(CreateSituationDataToEntityDto dto) {
         return situationDataToEntityRepository.save(new SituationDataToEntity(
                         dto.situationDataId(),
-                        dto.entityId()
+                        dto.entityId(),
+                        dto.entityType().name()
                 ))
                 .onErrorMap(e -> new DBException("Ошибка при сохранении связки данные ситуации - сущность", e.getCause()))
                 .map(savedSituationDataToEntity -> new ReadSituationDataToEntityDto(
                         savedSituationDataToEntity.getSituationDataId(),
-                        savedSituationDataToEntity.getEntityId()));
+                        savedSituationDataToEntity.getEntityId(),
+                        EntityType.valueOf(savedSituationDataToEntity.getEntityType())));
     }
 
     /**
@@ -359,12 +370,14 @@ public class RolesModelLinkService {
     protected Mono<ReadLibraryDataToEntityDto> createLibraryDataToEntity(CreateLibraryDataToEntityDto dto) {
         return libraryDataToEntityRepository.save(new LibraryDataToEntity(
                         dto.libraryDataId(),
-                        dto.entityId()
+                        dto.entityId(),
+                        dto.entityType().name()
                 ))
                 .onErrorMap(e -> new DBException("Ошибка при сохранении связки библиотечные данные - сущность", e.getCause()))
                 .map(savedLibraryDataToEntity -> new ReadLibraryDataToEntityDto(
                         savedLibraryDataToEntity.getLibraryDataId(),
-                        savedLibraryDataToEntity.getEntityId()));
+                        savedLibraryDataToEntity.getEntityId(),
+                        EntityType.valueOf(savedLibraryDataToEntity.getEntityType())));
     }
 
     /**
@@ -415,35 +428,35 @@ public class RolesModelLinkService {
         }
         if (objectClass.equals(LibraryData.class)) {
             List<CreateLibraryDataToEntityDto> dtos = entityIds.stream()
-                    .map(entId -> new CreateLibraryDataToEntityDto(objectId, entId))
+                    .map(entId -> new CreateLibraryDataToEntityDto(objectId, entId, EntityType.LibraryData))
                     .toList();
             return createLibraryDataToEntity(dtos)
                     .collectList()
                     .map(list -> (List<?>) list);
         } else if (objectClass.equals(Namespace.class)) {
             List<CreateNamespaceToEntityDto> dtos = entityIds.stream()
-                    .map(entId -> new CreateNamespaceToEntityDto(objectId, entId))
+                    .map(entId -> new CreateNamespaceToEntityDto(objectId, entId, EntityType.Namespace))
                     .toList();
             return createNamespaceToEntity(dtos)
                     .collectList()
                     .map(list -> (List<?>) list);
         } else if (objectClass.equals(Node.class)) {
             List<CreateNodeWithContentDto> dtos = entityIds.stream()
-                    .map(entId -> new CreateNodeWithContentDto(objectId, entId))
+                    .map(entId -> new CreateNodeWithContentDto(objectId, entId, EntityType.Node))
                     .toList();
             return createNodeToEntity(dtos)
                     .collectList()
                     .map(list -> (List<?>) list);
         } else if (objectClass.equals(Privilege.class)) {
             List<CreatePrivilegeToEntityDto> dtos = entityIds.stream()
-                    .map(entId -> new CreatePrivilegeToEntityDto(objectId, entId))
+                    .map(entId -> new CreatePrivilegeToEntityDto(objectId, entId, EntityType.Privilege))
                     .toList();
             return createPrivilegeToEntity(dtos)
                     .collectList()
                     .map(list -> (List<?>) list);
         } else if (objectClass.equals(SituationData.class)) {
             List<CreateSituationDataToEntityDto> dtos = entityIds.stream()
-                    .map(entId -> new CreateSituationDataToEntityDto(objectId, entId))
+                    .map(entId -> new CreateSituationDataToEntityDto(objectId, entId, EntityType.SituationData))
                     .toList();
             return createSituationDataToEntity(dtos)
                     .collectList()
@@ -453,9 +466,9 @@ public class RolesModelLinkService {
         }
     }
 
-    public Mono<ReadFlagToEntityDto> addFlagToEntityLink(UUID flagId, UUID entityId, Boolean value) {
-        return flagToEntityRepository.save(new FlagToEntity(flagId, entityId, value))
-                .map(flagToEntity -> new ReadFlagToEntityDto(flagId, entityId, value));
+    public Mono<ReadFlagToEntityDto> addFlagToEntityLink(UUID flagId, UUID entityId, Boolean value, EntityType entityType) {
+        return flagToEntityRepository.save(new FlagToEntity(flagId, entityId, value, entityType))
+                .map(flagToEntity -> new ReadFlagToEntityDto(flagId, entityId, value, entityType));
     }
 
     //endregion
