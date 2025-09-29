@@ -7,6 +7,6 @@ import java.util.List;
 public record AuthenticateUserDto(
         @NotBlank String username,
         @NotBlank String password,
-        List<@NotBlank String> namespaceName
+        List<@NotBlank String> namespace
 ) {
 }

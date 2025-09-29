@@ -22,7 +22,7 @@ import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDa
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
 import com.smk.rolesmodelservice.repository.roles_model.NodeRepository;
@@ -470,11 +470,11 @@ public class RolesModelServiceTest {
         );
         ReadNodeDto group = rolesModelService.createNode(groupNodeDto).block();
 
-        ReadNodeWithContentDto updateResult = rolesModelService.putNodeIntoNode(namespaceNode.id(), group.id()).block();
+        ReadNodeWithEntityDto updateResult = rolesModelService.putNodeIntoNode(namespaceNode.id(), group.id()).block();
         assertThat(updateResult.nodeId()).isEqualTo(namespaceNode.id());
         assertThat(updateResult.nodeId()).isEqualTo(nodeRepository.readNodeByTitle(namespaceNode.title()).block().id());
-        assertThat(updateResult.contentId()).isEqualTo(group.id());
-        assertThat(updateResult.contentId()).isEqualTo(nodeRepository.readNodeByTitle(group.title()).block().id());
+        assertThat(updateResult.entityId()).isEqualTo(group.id());
+        assertThat(updateResult.entityId()).isEqualTo(nodeRepository.readNodeByTitle(group.title()).block().id());
     }
 
     //endregion

@@ -12,6 +12,7 @@ import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentD
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.PullFromNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
@@ -21,7 +22,7 @@ import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationData
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.CreateNamespaceToEntityDto;
-import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeWithEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.repository.roles_model.*;
 import lombok.RequiredArgsConstructor;
@@ -301,7 +302,7 @@ public class RolesModelService {
      * @param contentNodeId Что положить
      * @return Mono<ReadNodeToEntityDto>
      */
-    public Mono<ReadNodeWithContentDto> putNodeIntoNode(UUID targetNodeId, UUID contentNodeId) {
+    public Mono<ReadNodeWithEntityDto> putNodeIntoNode(UUID targetNodeId, UUID contentNodeId) {
         Mono<ReadNodeDto> subNode = getNodeById(contentNodeId);
         return subNode.flatMap(readNodeDto -> {
             // Если у subNode уже есть parentId, то нужно предупредить, что
@@ -312,7 +313,7 @@ public class RolesModelService {
                     readNodeDto.type(),
                     targetNodeId // subNode получает parentId
             ));
-        }).map(readNodeDto -> new ReadNodeWithContentDto(readNodeDto.parentId(), readNodeDto.id()));
+        }).map(readNodeDto -> new ReadNodeWithEntityDto(readNodeDto.parentId(), readNodeDto.id()));
     }
 
     //endregion
@@ -580,6 +581,7 @@ public class RolesModelService {
                 });
     }
 
+
     /**
      * Получить пользователя по Username.
      *
@@ -614,7 +616,7 @@ public class RolesModelService {
                                         user.id(),
                                         user.username(),
                                         privilegeIds,
-                                        authDto.namespaceName(),
+                                        authDto.namespace(),
                                         ZonedDateTime.now(),
                                         ZonedDateTime.now().plus(expiresAfter, ChronoUnit.HOURS)
                                 ));

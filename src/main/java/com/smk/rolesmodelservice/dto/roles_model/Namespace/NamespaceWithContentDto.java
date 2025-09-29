@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public record NamespaceWithContentDto (
+public record NamespaceWithContentDto(
         UUID namespaceId,
         Map<UUID, Boolean> userFlags,
         List<UUID> situationData,

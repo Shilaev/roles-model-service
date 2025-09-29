@@ -23,7 +23,7 @@ create table roles_model.situation_data
     timestamp_value timestamp with time zone, -- Временная метка
     float_value     double precision,         -- Значение с плавающей точкой
     uuid_value      uuid,                     -- UUID значение
-    namespace       uuid                      -- неймспейс, к которому привязан флаг
+    namespace       uuid                      -- неймспейс, к которому привязаны ситуативные данные
 );
 
 -- Таблица для хранения библиотечных данных, которые используются реже и хранятся в формате JSON
