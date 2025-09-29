@@ -14,7 +14,7 @@ import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentD
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
-import com.smk.rolesmodelservice.dto.roles_model.Node.PullFromNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.PullAllFromNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
@@ -1014,7 +1014,7 @@ public class RolesModelServiceTest {
                 .isEqualTo(testUserDto.namespaceWithContent());
 
         assertThat(rolesModelLinkService.getAllEntitiesIdsFromNode(testNode.id()).block())
-                .isEqualTo(new PullFromNodeDto(
+                .isEqualTo(new PullAllFromNodeDto(
                         Collections.emptyList(),
                         Collections.emptyList(),
                         List.of(testUser.id())

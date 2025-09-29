@@ -15,7 +15,7 @@ import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentD
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
-import com.smk.rolesmodelservice.dto.roles_model.Node.PullFromNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.PullAllFromNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
@@ -151,8 +151,8 @@ public class RolesModelController {
         return service.getNodeByPath(path).map(ResponseEntity::ok);
     }
 
-    @GetMapping("/pull-from/node")
-    private Mono<ResponseEntity<PullFromNodeDto>> pullFromNode(@RequestParam UUID id) {
+    @GetMapping("/pull-all-from/node")
+    private Mono<ResponseEntity<PullAllFromNodeDto>> pullAllFromNode(@RequestParam UUID id) {
         return linkService.getAllEntitiesIdsFromNode(id).map(ResponseEntity::ok);
     }
 

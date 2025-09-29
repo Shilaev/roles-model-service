@@ -3,7 +3,7 @@ package com.smk.rolesmodelservice.service;
 import com.smk.rolesmodelservice.data.EntityType;
 import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.data.roles_model_link.*;
-import com.smk.rolesmodelservice.dto.roles_model.Node.PullFromNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.PullAllFromNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.LibraryDataToEntity.CreateLibraryDataToEntityDto;
@@ -154,20 +154,20 @@ public class RolesModelLinkService {
                 );
     }
 
-    public Mono<PullFromNodeDto> getAllEntitiesIdsFromNode(UUID id) {
+    public Mono<PullAllFromNodeDto> getAllEntitiesIdsFromNode(UUID id) {
         Flux<NodeToEntity> nodeToEntityByNodeId = nodeToEntityRepository.getNodeToEntityByNodeId(id);
 
         return nodeToEntityByNodeId
-                .reduce(new PullFromNodeDto(new ArrayList<>(), new ArrayList<>(), new ArrayList<>()),
-                        (pullFromNodeDto, nodeToEntity) -> {
+                .reduce(new PullAllFromNodeDto(new ArrayList<>(), new ArrayList<>(), new ArrayList<>()),
+                        (pullAllFromNodeDto, nodeToEntity) -> {
                             if (nodeToEntity.getEntityType().equals(EntityType.Privilege)) {
-                                pullFromNodeDto.privileges().add(nodeToEntity.getEntityId());
+                                pullAllFromNodeDto.privileges().add(nodeToEntity.getEntityId());
                             } else if (nodeToEntity.getEntityType().equals(EntityType.Node)) {
-                                pullFromNodeDto.nodes().add(nodeToEntity.getEntityId());
+                                pullAllFromNodeDto.nodes().add(nodeToEntity.getEntityId());
                             } else if (nodeToEntity.getEntityType().equals(EntityType.User)) {
-                                pullFromNodeDto.users().add(nodeToEntity.getEntityId());
+                                pullAllFromNodeDto.users().add(nodeToEntity.getEntityId());
                             }
-                            return pullFromNodeDto;
+                            return pullAllFromNodeDto;
                         });
     }
 
