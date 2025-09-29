@@ -151,10 +151,9 @@ public class RolesModelController {
         return service.getNodeByPath(path).map(ResponseEntity::ok);
     }
 
-    @GetMapping("pull-from/node")
+    @GetMapping("/pull-from/node")
     private Mono<ResponseEntity<PullFromNodeDto>> pullFromNode(@RequestParam UUID id) {
-        //todo: реализовать pullFromNode
-        return null;
+        return linkService.getAllEntitiesIdsFromNode(id).map(ResponseEntity::ok);
     }
 
     @PatchMapping("/update/node")
@@ -171,7 +170,6 @@ public class RolesModelController {
                 .switchIfEmpty(linkService.createNodeToEntity(new CreateNodeToEntityDto(dto.nodeId(), dto.entityId(), dto.entityType())))
                 .map(ResponseEntity::ok);
     }
-
 
     //endregion
 
