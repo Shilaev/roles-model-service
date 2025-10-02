@@ -4,13 +4,15 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.configuration.PasswordEncoder;
+import com.smk.rolesmodelservice.data.EntityType;
+import com.smk.rolesmodelservice.data.roles_model.Node;
 import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.CreateLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.ReadLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
-import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.LinkedEntities;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
@@ -916,7 +918,7 @@ public class RolesModelServiceTest {
 
     //createUser
     @DisplayName("createUser(). Создать 1 пользователя. Заблокированый пользователь")
-    @Test void createUserExpectedCorrect1() throws JsonProcessingException {
+    @Test void createUserExpectedCorrect() throws JsonProcessingException {
         //region additional info
         //namespaces
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
@@ -990,7 +992,7 @@ public class RolesModelServiceTest {
                 "blocked_reason",
                 ZonedDateTime.now(),
 
-                List.of(new NamespaceWithContentDto(
+                List.of(new LinkedEntities(
                         testNamespace.id(),
                         Map.of(testFlag1.id(), true, testFlag2.id(), false),
                         List.of(testSituationData.id()),
@@ -1013,9 +1015,9 @@ public class RolesModelServiceTest {
         assertThat(testUser.blockedAt()).isEqualTo(testUserDto.blockedAt());
 
 
-        assertThat(testUser.namespaceWithContent())
+        assertThat(testUser.linkedEntities())
                 .usingRecursiveComparison()
-                .isEqualTo(testUserDto.namespaceWithContent());
+                .isEqualTo(testUserDto.linkedEntities());
 
         assertThat(rolesModelLinkService.getAllEntitiesIdsFromNode(testNode.id()).block())
                 .isEqualTo(new PullAllFromNodeDto(
@@ -1025,8 +1027,128 @@ public class RolesModelServiceTest {
                 ));
     }
 
+    @DisplayName("createUser(). Создать 1 пользователя. Использовать права ноды. Заблокированый пользователь.")
+    @Test void createUserWithNodePrivilegesExpectedCorrect() throws JsonProcessingException {
+        //region additional info
+        //namespaces
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test-namespace",
+                "test-description"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        //userflag
+        CreateFlagDto testFlagDto1 = new CreateFlagDto(
+                "testFlag1",
+                testNamespace.id()
+        );
+        ReadFlagDto testFlag1 = rolesModelService.createFlag(testFlagDto1).block();
+
+        CreateFlagDto testFlagDto2 = new CreateFlagDto(
+                "testFlag2",
+                testNamespace.id()
+        );
+        ReadFlagDto testFlag2 = rolesModelService.createFlag(testFlagDto2).block();
+
+        //situationData
+        CreateSituationDataDto testSituationDataDto = new CreateSituationDataDto(
+                "test-situation-data",
+                "test-varchar-value",
+                "test-text",
+                0,
+                ZonedDateTime.now(),
+                5.5f,
+                UUID.fromString("bbc7105a-c323-4f50-b841-a949c62498b9"),
+                testNamespace.id()
+        );
+        ReadSituationDataDto testSituationData = rolesModelService.createSituationData(testSituationDataDto).block();
+
+        //libraryData
+        ObjectMapper mapper = new ObjectMapper();
+        CreateLibraryDataDto testLibraryDataDto = new CreateLibraryDataDto(
+                "test_library_data",
+                mapper.readTree("{\"key\":\"value\"}"),
+                testNamespace.id()
+        );
+        ReadLibraryDataDto testLibraryData = rolesModelService.createLibraryData(testLibraryDataDto).block();
+
+        //privileges
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
+                "test-privilege",
+                testNamespace.id()
+        );
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
+
+        CreatePrivilegeDto testNodePrivilegeDto = new CreatePrivilegeDto(
+                "test-node-privilege",
+                testNamespace.id()
+        );
+        ReadPrivilegeDto testNodePrivilege = rolesModelService.createPrivilege(testNodePrivilegeDto).block();
+
+        //nodes
+        CreateNodeDto testNodeDto = new CreateNodeDto(
+                "TestNodeTitle",
+                "test-node",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto testNode = rolesModelService.createNode(testNodeDto).block();
+
+        rolesModelLinkService.addManyToManyLink(testNode.id(),
+                List.of(testNodePrivilege.id()),
+                EntityType.Privilege,
+                Node.class
+        ).block();
+
+        //endregion
+
+        CreateUserDto testUserDto = new CreateUserDto(
+                "test-username",
+                "test-username",
+
+                false,
+                "disabled_reason",
+                ZonedDateTime.now(),
+
+                true,
+                "blocked_reason",
+                ZonedDateTime.now(),
+
+                List.of(new LinkedEntities(
+                        testNamespace.id(),
+                        Map.of(testFlag1.id(), true, testFlag2.id(), false),
+                        List.of(testSituationData.id()),
+                        List.of(testLibraryData.id()),
+                        List.of(testPrivilege.id()),
+                        List.of(testNode.id())
+                )),
+                true
+        );
+
+        ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
+
+        assertThat(testUser.username()).isEqualTo(testUserDto.username());
+        assertThat(passwordEncoder.matches(testUserDto.password(), testUser.password())).isTrue();
+        assertThat(testUser.isEnabled()).isEqualTo(testUserDto.isEnabled());
+        assertThat(testUser.disabledReason()).isEqualTo(testUserDto.disabledReason());
+        assertThat(testUser.disabledAt()).isEqualTo(testUserDto.disabledAt());
+        assertThat(testUser.isBlocked()).isEqualTo(testUserDto.isBlocked());
+        assertThat(testUser.blockedReason()).isEqualTo(testUserDto.blockedReason());
+        assertThat(testUser.blockedAt()).isEqualTo(testUserDto.blockedAt());
+
+
+        assertThat(testUser.linkedEntities())
+                .usingRecursiveComparison()
+                .ignoringFields("privileges")
+                .isEqualTo(testUser.linkedEntities());
+
+        assertThat(testUser.linkedEntities().getFirst().privileges()).isEqualTo(
+                List.of(testNodePrivilege.id(), testUserDto.linkedEntities().getFirst().privileges().getFirst())
+        );
+    }
+
     @DisplayName("createUser(). Создать 2 пользователей. Заблокированый пользователь")
-    @Test void createSeveralUsersExpectedCorrect1() throws JsonProcessingException {
+    @Test void createSeveralUsersExpectedCorrect() throws JsonProcessingException {
         //region additional info
         //namespaces
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
@@ -1100,7 +1222,7 @@ public class RolesModelServiceTest {
                 "blocked_reason",
                 ZonedDateTime.now(),
 
-                List.of(new NamespaceWithContentDto(
+                List.of(new LinkedEntities(
                         testNamespace.id(),
                         Map.of(testFlag1.id(), true, testFlag2.id(), false),
                         List.of(testSituationData.id()),
@@ -1124,7 +1246,7 @@ public class RolesModelServiceTest {
                 "blocked_reason",
                 ZonedDateTime.now(),
 
-                List.of(new NamespaceWithContentDto(
+                List.of(new LinkedEntities(
                         testNamespace.id(),
                         Map.of(testFlag1.id(), true, testFlag2.id(), false),
                         List.of(testSituationData.id()),
@@ -1148,9 +1270,9 @@ public class RolesModelServiceTest {
         assertThat(testUser1.blockedReason()).isEqualTo(testUserDto1.blockedReason());
         assertThat(testUser1.blockedAt()).isEqualTo(testUserDto1.blockedAt());
 
-        assertThat(testUser1.namespaceWithContent())
+        assertThat(testUser1.linkedEntities())
                 .usingRecursiveComparison()
-                .isEqualTo(testUserDto1.namespaceWithContent());
+                .isEqualTo(testUserDto1.linkedEntities());
 
         assertThat(testUser2.username()).isEqualTo(testUserDto2.username());
         assertThat(passwordEncoder.matches(testUserDto2.password(), testUser2.password())).isTrue();
@@ -1161,9 +1283,9 @@ public class RolesModelServiceTest {
         assertThat(testUser2.blockedReason()).isEqualTo(testUserDto2.blockedReason());
         assertThat(testUser2.blockedAt().truncatedTo(ChronoUnit.SECONDS)).isEqualTo(testUserDto2.blockedAt().truncatedTo(ChronoUnit.SECONDS));
 
-        assertThat(testUser2.namespaceWithContent())
+        assertThat(testUser2.linkedEntities())
                 .usingRecursiveComparison()
-                .isEqualTo(testUserDto2.namespaceWithContent());
+                .isEqualTo(testUserDto2.linkedEntities());
     }
 
     @DisplayName("getUserById(). Достать 1 пользователя. Заблокированый пользователь")
@@ -1241,7 +1363,7 @@ public class RolesModelServiceTest {
                 "blocked_reason",
                 ZonedDateTime.now(),
 
-                List.of(new NamespaceWithContentDto(
+                List.of(new LinkedEntities(
                         testNamespace.id(),
                         Map.of(testFlag1.id(), true, testFlag2.id(), false),
                         List.of(testSituationData.id()),
@@ -1269,9 +1391,9 @@ public class RolesModelServiceTest {
         assertThat(testUser.blockedAt().truncatedTo(ChronoUnit.MINUTES))
                 .isEqualTo(userFromDb.blockedAt().truncatedTo(ChronoUnit.MINUTES));
 
-        assertThat(testUser.namespaceWithContent())
+        assertThat(testUser.linkedEntities())
                 .usingRecursiveComparison()
-                .isEqualTo(userFromDb.namespaceWithContent());
+                .isEqualTo(userFromDb.linkedEntities());
     }
 
     @DisplayName("getUserOnlyById(). Достать 1 пользователя. Заблокированый пользователь")
@@ -1349,7 +1471,7 @@ public class RolesModelServiceTest {
                 "blocked_reason",
                 ZonedDateTime.now(),
 
-                List.of(new NamespaceWithContentDto(
+                List.of(new LinkedEntities(
                         testNamespace.id(),
                         Map.of(testFlag1.id(), true, testFlag2.id(), false),
                         List.of(testSituationData.id()),
@@ -1452,7 +1574,7 @@ public class RolesModelServiceTest {
                 "blocked_reason",
                 ZonedDateTime.now(),
 
-                List.of(new NamespaceWithContentDto(
+                List.of(new LinkedEntities(
                         testNamespace.id(),
                         Map.of(testFlag1.id(), true, testFlag2.id(), false),
                         List.of(testSituationData.id()),
@@ -1479,7 +1601,7 @@ public class RolesModelServiceTest {
         assertThat(testUser.blockedAt().truncatedTo(ChronoUnit.MINUTES))
                 .isEqualTo(userFromDb.blockedAt().truncatedTo(ChronoUnit.MINUTES));
 
-        assertThat(testUser.namespaceWithContent().stream()
+        assertThat(testUser.linkedEntities().stream()
                 .filter(nwc -> nwc.namespaceId().equals(testNamespace.id())).findFirst().get()
                 .userFlags()
         ).isEqualTo(userFromDb.userFlags());
@@ -1560,7 +1682,7 @@ public class RolesModelServiceTest {
                 "blocked_reason",
                 ZonedDateTime.now(),
 
-                List.of(new NamespaceWithContentDto(
+                List.of(new LinkedEntities(
                         testNamespace.id(),
                         Map.of(testFlag1.id(), true, testFlag2.id(), false),
                         List.of(testSituationData.id()),
@@ -1576,7 +1698,7 @@ public class RolesModelServiceTest {
         AuthenticationDto authenticationDto = new AuthenticationDto(
                 testUserDto.username(),
                 testUserDto.password(),
-                testUserDto.namespaceWithContent().stream()
+                testUserDto.linkedEntities().stream()
                         .map(nsContent -> namespaceRepository.readNamespaceById(nsContent.namespaceId()).block().title()).toList(),
                 AuthStrategyType.USERNAME_PASSWORD
         );
@@ -1586,11 +1708,11 @@ public class RolesModelServiceTest {
         JwtDto deserializeUserJwt = jwtMarshallerService.deserialize(testUserJWT);
         assertThat(deserializeUserJwt.userId()).isEqualTo(testUser.id());
         assertThat(deserializeUserJwt.username()).isEqualTo(testUser.username());
-        List<UUID> expectedPrivileges = testUser.namespaceWithContent().stream()
+        List<UUID> expectedPrivileges = testUser.linkedEntities().stream()
                 .flatMap(ns -> ns.privileges().stream())
                 .toList();
         assertThat(deserializeUserJwt.privileges()).isEqualTo(expectedPrivileges);
-        List<String> expectedNamespaceNames = testUser.namespaceWithContent().stream()
+        List<String> expectedNamespaceNames = testUser.linkedEntities().stream()
                 .map(ns -> namespaceRepository.readNamespaceById(ns.namespaceId()).block().title())
                 .toList();  // Добавлено .toList()
         assertThat(deserializeUserJwt.namespaceNames()).isEqualTo(expectedNamespaceNames);

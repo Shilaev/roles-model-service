@@ -5,7 +5,7 @@ import com.smk.rolesmodelservice.configuration.PasswordEncoder;
 import com.smk.rolesmodelservice.data.EntityType;
 import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
-import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.LinkedEntities;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.PullAllFromNodeDto;
@@ -307,7 +307,7 @@ public class RolesModelLinkServiceTest {
                 "blocked_reason",
                 ZonedDateTime.now(),
 
-                List.of(new NamespaceWithContentDto(
+                List.of(new LinkedEntities(
                         testNamespace.id(),
                         null,
                         null,

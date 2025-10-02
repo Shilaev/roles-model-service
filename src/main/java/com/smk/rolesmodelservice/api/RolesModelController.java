@@ -11,7 +11,7 @@ import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.CreateLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.ReadLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
-import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.LinkedEntities;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
@@ -372,7 +372,7 @@ public class RolesModelController {
                                     false,
                                     null,
                                     null,
-                                    List.of(new NamespaceWithContentDto(
+                                    List.of(new LinkedEntities(
                                                     namespace.id(),
                                                     null,
                                                     null,

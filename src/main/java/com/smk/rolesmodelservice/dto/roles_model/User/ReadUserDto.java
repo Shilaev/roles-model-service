@@ -1,10 +1,9 @@
 package com.smk.rolesmodelservice.dto.roles_model.User;
 
-import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.LinkedEntities;
 
 import java.time.ZonedDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 public record ReadUserDto(
@@ -20,6 +19,6 @@ public record ReadUserDto(
         String blockedReason,
         ZonedDateTime blockedAt,
 
-        List<NamespaceWithContentDto> namespaceWithContent
+        List<LinkedEntities> linkedEntities
 ) {
 }

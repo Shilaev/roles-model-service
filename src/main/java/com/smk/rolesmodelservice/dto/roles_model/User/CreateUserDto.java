@@ -1,6 +1,6 @@
 package com.smk.rolesmodelservice.dto.roles_model.User;
 
-import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.LinkedEntities;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -19,7 +19,7 @@ public record CreateUserDto(
         String blockedReason,
         ZonedDateTime blockedAt,
 
-        List<NamespaceWithContentDto> namespaceWithContent,
+        List<LinkedEntities> linkedEntities,
         Boolean useNodePrivileges
 ) {
 }

@@ -8,7 +8,7 @@ import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.CreateLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.ReadLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
-import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentDto;
+import com.smk.rolesmodelservice.dto.roles_model.Namespace.LinkedEntities;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
@@ -32,10 +32,8 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -346,7 +344,7 @@ public class RolesModelService {
                 ))
                 .flatMap(savedUser -> {
                     // Обрабатываем каждый NamespaceWithContentDto
-                    return Flux.fromIterable(dto.namespaceWithContent())
+                    return Flux.fromIterable(dto.linkedEntities())
                             .flatMap(namespaceWithContent -> {
                                 // 1) Создаём связь namespace с пользователем
                                 Mono<List<?>> linkNamespaceMono = rolesModelLinkService.addManyToManyLink(
@@ -411,16 +409,34 @@ public class RolesModelService {
 
                                 // 5) privileges: аналогично
                                 Mono<List<UUID>> privilegeIdsMono;
+
                                 if (namespaceWithContent.privileges() == null || namespaceWithContent.privileges().isEmpty()) {
                                     privilegeIdsMono = Mono.just(List.of());
-                                } else if (dto.useNodePrivileges()) {
-                                    privilegeIdsMono = Flux.fromIterable(namespaceWithContent.nodes())
-                                            .flatMap(this::getNodePrivilegesById)
-                                            .flatMapIterable(privileges -> privileges)
-                                            .distinct()
+                                } else {
+                                    Mono<List<UUID>> nodePrivilegesMono = Mono.just(List.<UUID>of());
+                                    if (dto.useNodePrivileges()) {
+                                        nodePrivilegesMono = Flux.fromIterable(namespaceWithContent.nodes())
+                                                .flatMap(this::getNodePrivilegesById)
+                                                .flatMapIterable(Function.identity())
+                                                .distinct()
+                                                .collectList()
+                                                .defaultIfEmpty(List.of());
+                                    }
+
+                                    Mono<List<UUID>> namespacePrivilegesMono = getPrivilegesById(namespaceWithContent.privileges())
+                                            .map(ReadPrivilegeDto::id)
                                             .collectList()
-                                            .defaultIfEmpty(List.of())
+                                            .defaultIfEmpty(List.of());
+
+                                    // Объединяем nodePrivileges и namespacePrivileges
+                                    privilegeIdsMono = Mono.zip(nodePrivilegesMono, namespacePrivilegesMono)
+                                            .map(tuple -> {
+                                                Set<UUID> combined = new LinkedHashSet<>(tuple.getT1());
+                                                combined.addAll(tuple.getT2());
+                                                return new ArrayList<>(combined);
+                                            })
                                             .flatMap(privIds ->
+                                                    // Добавляем связи для всех привилегий
                                                     Flux.fromIterable(privIds)
                                                             .flatMap(privId -> rolesModelLinkService.addManyToManyLink(
                                                                     privId,
@@ -429,19 +445,6 @@ public class RolesModelService {
                                                                     Privilege.class
                                                             ))
                                                             .then(Mono.just(privIds))
-                                            );
-                                } else {
-                                    privilegeIdsMono = getPrivilegesById(namespaceWithContent.privileges())
-                                            .map(ReadPrivilegeDto::id)
-                                            .collectList()
-                                            .flatMap(privIds -> Flux.fromIterable(privIds)
-                                                    .flatMap(privId -> rolesModelLinkService.addManyToManyLink(
-                                                            privId,
-                                                            List.of(savedUser.getId()),
-                                                            EntityType.User,
-                                                            Privilege.class
-                                                    ))
-                                                    .then(Mono.just(privIds))
                                             );
                                 }
 
@@ -473,7 +476,7 @@ public class RolesModelService {
                                                 privilegeIdsMono,
                                                 nodeIdsMono
                                         )
-                                        .map(tuple -> new NamespaceWithContentDto(
+                                        .map(tuple -> new LinkedEntities(
                                                 namespaceWithContent.namespaceId(),
                                                 tuple.getT2(),
                                                 tuple.getT3(),
@@ -561,7 +564,7 @@ public class RolesModelService {
 
                                                     // Собираем контент для этого namespace в DTO
                                                     return Mono.zip(flagsMono, situationDataIdsMono, libraryDataIdsMono, privilegeIdsMono, nodeIdsMono)
-                                                            .map(tuple -> new NamespaceWithContentDto(
+                                                            .map(tuple -> new LinkedEntities(
                                                                     namespaceDto.id(),
                                                                     tuple.getT1(),  // flags
                                                                     tuple.getT2(),  // situationDataIds
@@ -610,7 +613,6 @@ public class RolesModelService {
                     );
                 });
     }
-
 
     /**
      * Получить пользователя по Username.
