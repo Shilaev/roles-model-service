@@ -916,7 +916,6 @@ public class RolesModelServiceTest {
 
     //region ========================= User tests =========================
 
-    //createUser
     @DisplayName("createUser(). Создать 1 пользователя. Заблокированый пользователь")
     @Test void createUserExpectedCorrect() throws JsonProcessingException {
         //region additional info

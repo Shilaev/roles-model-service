@@ -1,7 +1,6 @@
 package com.smk.rolesmodelservice.api;
 
 import com.smk.rolesmodelservice.configuration.flux_gateway.DynamicRoutingService;
-import com.smk.rolesmodelservice.configuration.flux_gateway.JwtValidationFilter;
 import com.smk.rolesmodelservice.data.roles_model.LibraryData;
 import com.smk.rolesmodelservice.data.roles_model.Privilege;
 import com.smk.rolesmodelservice.data.roles_model.SituationData;
@@ -66,7 +65,6 @@ public class RolesModelController {
     private final RolesModelService service;
     private final RolesModelLinkService linkService;
     private final AtomicBoolean alreadyCalled = new AtomicBoolean(false);
-    private final JwtValidationFilter jwtValidationFilter;
     private final DynamicRoutingService dynamicRoutingService;
     private final WebClient webClient = WebClient.builder().build();
     private final Environment env;
