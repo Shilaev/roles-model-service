@@ -3,7 +3,6 @@ package com.smk.rolesmodelservice.service;
 import com.smk.rolesmodelservice.configuration.PasswordEncoder;
 import com.smk.rolesmodelservice.data.EntityType;
 import com.smk.rolesmodelservice.data.roles_model.*;
-import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.CreateLibraryDataDto;
@@ -13,6 +12,7 @@ import com.smk.rolesmodelservice.dto.roles_model.Namespace.NamespaceWithContentD
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.UpdateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.CreateNodeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Node.PullAllFromNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
@@ -24,15 +24,14 @@ import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEnt
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.CreateNamespaceToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
+import com.smk.rolesmodelservice.interfaces.authentication.AuthStrategyType;
+import com.smk.rolesmodelservice.interfaces.authentication.AuthenticationStrategy;
 import com.smk.rolesmodelservice.repository.roles_model.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.time.ZonedDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -44,8 +43,6 @@ import java.util.stream.Collectors;
 public class RolesModelService {
     //region ========================= Autowired components =========================
 
-    @Value("${spring.expires_jwt_after_hours}")
-    private int expiresAfter;
     private final NodeRepository nodeRepository;
     private final FlagRepository flagRepository;
     private final SituationDataRepository situationDataRepository;
@@ -55,7 +52,8 @@ public class RolesModelService {
     private final RolesModelLinkService rolesModelLinkService;
     private final PasswordEncoder passwordEncoder;
     private final PrivilegeRepository privilegeRepository;
-    private final JwtMarshallerService jwtMarshallerService;
+    // автоматически заполняется Map<Имя бина, Реализации интерфейса>
+    private final Map<String, AuthenticationStrategy> strategies;
 
     //endregion
 
@@ -278,6 +276,11 @@ public class RolesModelService {
                 .switchIfEmpty(Mono.error(new DBException("Нода не найдена по ID: " + id)));
     }
 
+    public Mono<List<UUID>> getNodePrivilegesById(UUID id) {
+        return rolesModelLinkService.getAllEntitiesIdsFromNode(id)
+                .map(PullAllFromNodeDto::privileges);
+    }
+
     /**
      * Получить Список Нод по списку ID.
      *
@@ -410,6 +413,23 @@ public class RolesModelService {
                                 Mono<List<UUID>> privilegeIdsMono;
                                 if (namespaceWithContent.privileges() == null || namespaceWithContent.privileges().isEmpty()) {
                                     privilegeIdsMono = Mono.just(List.of());
+                                } else if (dto.useNodePrivileges()) {
+                                    privilegeIdsMono = Flux.fromIterable(namespaceWithContent.nodes())
+                                            .flatMap(this::getNodePrivilegesById)
+                                            .flatMapIterable(privileges -> privileges)
+                                            .distinct()
+                                            .collectList()
+                                            .defaultIfEmpty(List.of())
+                                            .flatMap(privIds ->
+                                                    Flux.fromIterable(privIds)
+                                                            .flatMap(privId -> rolesModelLinkService.addManyToManyLink(
+                                                                    privId,
+                                                                    List.of(savedUser.getId()),
+                                                                    EntityType.User,
+                                                                    Privilege.class
+                                                            ))
+                                                            .then(Mono.just(privIds))
+                                            );
                                 } else {
                                     privilegeIdsMono = getPrivilegesById(namespaceWithContent.privileges())
                                             .map(ReadPrivilegeDto::id)
@@ -609,29 +629,14 @@ public class RolesModelService {
      * @param authDto DTO с данными для аутентификации.
      * @return Mono<Void> с результатом аутентификации (успех или ошибка).
      */
-    public Mono<String> authenticateUser(AuthenticateUserDto authDto) {
-        return getUserOnlyByUsername(authDto.username())
-                .flatMap(user -> {
-                    boolean passwordMatches = passwordEncoder.matches(authDto.password(), user.password());
-                    if (!passwordMatches) {
-                        return Mono.error(new SecurityException("Неверное имя пользователя или пароль"));
-                    }
-                    // Получаем привилегии реактивно
-                    return userRepository.readPrivilegesByUserId(user.id())
-                            .map(privilege -> privilege.id())
-                            .collectList()
-                            .map(privilegeIds -> {
-                                // Генерируем JWT уже внутри map
-                                return jwtMarshallerService.serialize(new JwtDto(
-                                        user.id(),
-                                        user.username(),
-                                        privilegeIds,
-                                        authDto.namespace(),
-                                        ZonedDateTime.now(),
-                                        ZonedDateTime.now().plus(expiresAfter, ChronoUnit.HOURS)
-                                ));
-                            });
-                });
+    public Mono<String> authenticateUser(AuthenticationDto authDto) {
+        AuthenticationStrategy authStrategy = switch (authDto.strategy()) {
+            case AuthStrategyType.USERNAME_PASSWORD -> strategies.get("usernamePasswordAuthenticationStrategy");
+            case AuthStrategyType.USERNAME_EXTERNAL_SERVICE ->
+                    strategies.get("usernameExternalServiceAuthenticationStrategy");
+            case AuthStrategyType.EXTERNAL_SERVICE -> strategies.get("externalServiceAuthenticationStrategy");
+        };
+        return authStrategy.authenticate(authDto);
     }
 
     //endregion

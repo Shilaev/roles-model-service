@@ -35,6 +35,7 @@ import com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity.ReadPriv
 import com.smk.rolesmodelservice.dto.roles_model_link.SituationDataToEntity.CreateSituationDataToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.SituationDataToEntity.ReadSituationDataToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
+import com.smk.rolesmodelservice.interfaces.authentication.AuthStrategyType;
 import com.smk.rolesmodelservice.service.RolesModelLinkService;
 import com.smk.rolesmodelservice.service.RolesModelService;
 import jakarta.validation.Valid;
@@ -42,6 +43,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.bind.annotation.*;
@@ -51,6 +53,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -333,21 +336,20 @@ public class RolesModelController {
     //region ========================= Authentication Methods =========================
 
     @PostMapping("/auth/authenticate")
-    private Mono<ResponseEntity<String>> authenticateUser(@Valid @RequestBody AuthenticateUserDto dto) {
+    private Mono<ResponseEntity<String>> authenticateUser(@Valid @RequestBody AuthenticationDto dto) {
         return service.authenticateUser(dto).map(ResponseEntity::ok); // отдаст JWT
     }
 
     @PostMapping("/auth/first-initialization")
     public Mono<ResponseEntity<String>> firstInitialization(@RequestBody FirstInitializationDto dto) {
-        //todo: Расскоментировать, на продакшене.
-//        // Проверяем, был ли уже вызов и блокируем повторные вызовы
-//        boolean isTestProfile = Arrays.asList(env.getActiveProfiles()).contains("test"); // Игнорировать, если профиль тестовый
-//        if(!isTestProfile) {
-//            if (alreadyCalled.get())
-//                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
-//            if (!alreadyCalled.compareAndSet(false, true))
-//                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
-//        }
+        // Проверяем, был ли уже вызов и блокируем повторные вызовы
+        boolean isTestProfile = Arrays.asList(env.getActiveProfiles()).contains("develop"); // Игнорировать, если профиль тестовый
+        if (!isTestProfile) {
+            if (alreadyCalled.get())
+                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
+            if (!alreadyCalled.compareAndSet(false, true))
+                return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
+        }
 
         // Создаём root-namespace
         Mono<ReadNamespaceDto> namespaceMono = service.createNamespace(new CreateNamespaceDto(
@@ -378,13 +380,15 @@ public class RolesModelController {
                                                     List.of(privilege.id()),
                                                     null
                                             )
-                                    )
+                                    ),
+                                    false
                             )).flatMap(readUserDto -> {
                                 // Аутентификация пользователя и возврат токена
-                                return authenticateUser(new AuthenticateUserDto(
+                                return authenticateUser(new AuthenticationDto(
                                         dto.username(),
                                         dto.password(),
-                                        List.of(namespace.title())
+                                        List.of(namespace.title()),
+                                        AuthStrategyType.USERNAME_PASSWORD
                                 ));
                             })
                             .onErrorMap(throwable -> new DBException("Ошибка инициализации", throwable.getCause()))

@@ -24,6 +24,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.r2dbc.core.DatabaseClient;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -36,6 +37,7 @@ import java.util.UUID;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 @SpringBootTest
+@ActiveProfiles("develop")
 @DisplayName("RolesModelLinkService")
 @Execution(ExecutionMode.CONCURRENT)
 public class RolesModelLinkServiceTest {
@@ -312,7 +314,8 @@ public class RolesModelLinkServiceTest {
                         null,
                         null,
                         null
-                ))
+                )),
+                false
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();

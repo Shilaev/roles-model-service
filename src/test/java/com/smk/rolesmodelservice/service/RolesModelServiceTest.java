@@ -25,6 +25,7 @@ import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
+import com.smk.rolesmodelservice.interfaces.authentication.AuthStrategyType;
 import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
 import com.smk.rolesmodelservice.repository.roles_model.NodeRepository;
 import org.junit.jupiter.api.*;
@@ -33,6 +34,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.r2dbc.core.DatabaseClient;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -50,6 +52,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.catchThrowable;
 
 
 @SpringBootTest
+@ActiveProfiles("develop")
 @DisplayName("RolesModelService")
 @Execution(ExecutionMode.CONCURRENT)
 public class RolesModelServiceTest {
@@ -994,7 +997,8 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                ))
+                )),
+                false
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
@@ -1103,7 +1107,8 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                ))
+                )),
+                false
 
         );
 
@@ -1126,7 +1131,8 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                ))
+                )),
+                false
         );
 
         List<ReadUserDto> createdUsers = rolesModelService.createUser(List.of(testUserDto1, testUserDto2)).collectList().block();
@@ -1242,7 +1248,8 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                ))
+                )),
+                false
 
         );
 
@@ -1349,7 +1356,8 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                ))
+                )),
+                false
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
@@ -1451,7 +1459,8 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                ))
+                )),
+                false
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
@@ -1558,19 +1567,21 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                ))
+                )),
+                false
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
 
-        AuthenticateUserDto authenticateUserDto = new AuthenticateUserDto(
+        AuthenticationDto authenticationDto = new AuthenticationDto(
                 testUserDto.username(),
                 testUserDto.password(),
                 testUserDto.namespaceWithContent().stream()
-                        .map(nsContent -> namespaceRepository.readNamespaceById(nsContent.namespaceId()).block().title()).toList()
+                        .map(nsContent -> namespaceRepository.readNamespaceById(nsContent.namespaceId()).block().title()).toList(),
+                AuthStrategyType.USERNAME_PASSWORD
         );
 
-        String testUserJWT = rolesModelService.authenticateUser(authenticateUserDto).block();
+        String testUserJWT = rolesModelService.authenticateUser(authenticationDto).block();
 
         JwtDto deserializeUserJwt = jwtMarshallerService.deserialize(testUserJWT);
         assertThat(deserializeUserJwt.userId()).isEqualTo(testUser.id());

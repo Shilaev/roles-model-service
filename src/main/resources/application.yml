@@ -6,6 +6,6 @@ spring:
   application:
     name: roles-model-service
   profiles:
-    active: sandbox
+    active: develop
   expires_jwt_after_hours: 18
 

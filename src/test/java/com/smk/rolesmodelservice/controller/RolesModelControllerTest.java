@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("RolesModelController")
-@ActiveProfiles("test")
+@ActiveProfiles("develop")
 @Execution(ExecutionMode.CONCURRENT)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class RolesModelControllerTest {

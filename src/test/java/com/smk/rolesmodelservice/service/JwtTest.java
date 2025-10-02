@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.util.AntPathMatcher;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
@@ -19,6 +19,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
+@ActiveProfiles("develop")
 @DisplayName("JWT")
 @Execution(ExecutionMode.CONCURRENT)
 class JwtTest {
@@ -69,10 +70,4 @@ class JwtTest {
         // Проверка, что десериализованный объект равен исходному объекту
         assertThat(deserializedJwt).usingRecursiveComparison().isEqualTo(jwtDto);
     }
-
-    private final AntPathMatcher antPathMatcher = new AntPathMatcher();
-    @Test void t(){
-        assertThat(antPathMatcher.match("/roles-model/**", "/roles-model/create/namespace")).isTrue();
-    }
-
 }

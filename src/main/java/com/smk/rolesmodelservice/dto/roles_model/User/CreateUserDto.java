@@ -19,6 +19,7 @@ public record CreateUserDto(
         String blockedReason,
         ZonedDateTime blockedAt,
 
-        List<NamespaceWithContentDto> namespaceWithContent
+        List<NamespaceWithContentDto> namespaceWithContent,
+        Boolean useNodePrivileges
 ) {
 }
