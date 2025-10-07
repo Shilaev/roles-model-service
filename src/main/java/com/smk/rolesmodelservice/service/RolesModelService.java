@@ -19,6 +19,7 @@ import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegeDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
+import com.smk.rolesmodelservice.dto.roles_model.SituationData.UpdateSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.CreateNamespaceToEntityDto;
@@ -625,6 +626,30 @@ public class RolesModelService {
                 .switchIfEmpty(Mono.error(new DBException("Пользователь не найден по имени: " + username)));
     }
 
+    public Mono<ReadUserOnlyDto> updateUser(UpdateOnlyUserDto dto) {
+        return userRepository.save(new User(
+                dto.id(),
+                dto.username(),
+                dto.password() == null ? null : passwordEncoder.encode(dto.password()),
+                dto.isEnabled(),
+                dto.isEnabled() ? null : dto.disabledReason(),
+                dto.isEnabled() ? null : dto.disabledAt(),
+                dto.isBlocked(),
+                dto.isBlocked() ? dto.blockedReason() : null,
+                dto.isBlocked() ? dto.blockedAt() : null
+        )).map(savedUser -> new ReadUserOnlyDto(
+                savedUser.getId(),
+                savedUser.getUsername(),
+                savedUser.getPassword(),
+                savedUser.getIsEnabled(),
+                savedUser.getDisabledReason(),
+                savedUser.getDisabledAt(),
+                savedUser.getIsBlocked(),
+                savedUser.getBlockedReason(),
+                savedUser.getBlockedAt()
+        )).onErrorMap(e -> new DBException("Ошибка при сохранении пользователя", e.getCause()));
+    }
+
     /**
      * Аутентификация пользователя.
      *
@@ -665,7 +690,6 @@ public class RolesModelService {
                 )
                 .onErrorMap(e -> new DBException("Ошибка при сохранении Privilege", e.getCause()));
     }
-
 
     /**
      * Получить привилегию по ID.
@@ -779,8 +803,6 @@ public class RolesModelService {
                                 dto.namespace()
                         ))
         ).onErrorMap(e -> new DBException("Ошибка при сохранении SituationData", e.getCause()));
-
-
     }
 
     /**
@@ -802,6 +824,35 @@ public class RolesModelService {
      */
     public Flux<ReadSituationDataDto> getSituationDataById(List<UUID> ids) {
         return situationDataRepository.readAllSituationDataById(ids);
+    }
+
+    public Mono<ReadSituationDataDto> updateSituationData(UpdateSituationDataDto dto) {
+        return situationDataRepository.save(new SituationData(
+                dto.id(),
+                dto.title(),
+                dto.varcharValue(),
+                dto.textValue(),
+                dto.intValue(),
+                dto.timestampValue(),
+                dto.floatValue(),
+                dto.uuidValue(),
+                dto.namespace()
+        )).flatMap(savedSituationData ->
+                rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
+                                dto.namespace(), savedSituationData.getId(), EntityType.SituationData
+                        ))
+                        .thenReturn(new ReadSituationDataDto(
+                                savedSituationData.getId(),
+                                savedSituationData.getTitle(),
+                                savedSituationData.getVarcharValue(),
+                                savedSituationData.getTextValue(),
+                                savedSituationData.getIntValue(),
+                                savedSituationData.getTimestampValue(),
+                                savedSituationData.getFloatValue(),
+                                savedSituationData.getUuidValue(),
+                                dto.namespace()
+                        ))
+        ).onErrorMap(e -> new DBException("Ошибка при сохранении SituationData", e.getCause()));
     }
 
     //endregion

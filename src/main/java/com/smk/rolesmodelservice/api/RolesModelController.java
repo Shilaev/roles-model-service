@@ -201,10 +201,10 @@ public class RolesModelController {
         return service.getUserWithFlagById(id).map(ResponseEntity::ok);
     }
 
-    /*    @PatchMapping("/update/user")
-    private Mono<ResponseEntity<ReadUserDto>> updateUser(@Valid @RequestBody UpdateUserDto dto) {
+    @PatchMapping("/update/user")
+    private Mono<ResponseEntity<ReadUserOnlyDto>> updateUser(@Valid @RequestBody UpdateOnlyUserDto dto) {
         return service.updateUser(dto).map(ResponseEntity::ok);
-    }*/
+    }
 
     //endregion
 
