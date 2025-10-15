@@ -125,7 +125,7 @@ public class RolesModelControllerTest {
     private String jwt = "";
     private Namespace testNamespace;
 
-    @DisplayName("POST /roles-model/create/namespace - успешно создаёт namespace")
+    @DisplayName("POST /roles-model/create/namespaceId - успешно создаёт namespaceId")
     @Test void rolesModelCreateNamespaceTest() {
         CreateNamespaceDto createNamespaceDto = new CreateNamespaceDto("title", "description");
 

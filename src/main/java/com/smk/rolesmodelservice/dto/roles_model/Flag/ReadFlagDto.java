@@ -5,6 +5,6 @@ import java.util.UUID;
 public record ReadFlagDto(
         UUID id,
         String title,
-        UUID namespace
+        UUID namespaceId
 ) {
 }

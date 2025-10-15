@@ -178,90 +178,90 @@ public class RolesModelLinkServiceTest {
 
     @DisplayName("createNamespaceToEntity(). Проверка, что единичный NamespaceToEntity создается корректно")
     @Test void createNamespaceExpectedCorrect() {
-//        ReadNamespaceDto namespace = rolesModelService.createNamespace((new CreateNamespaceDto(
-//                "test-namespace",
-//                "test-namespace"
+//        ReadNamespaceDto namespaceId = rolesModelService.createNamespace((new CreateNamespaceDto(
+//                "test-namespaceId",
+//                "test-namespaceId"
 //        ))).block();
 //
-//        //region namespace to node
+//        //region namespaceId to node
 //        ReadNamespaceToEntityDto namespaceToNode = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-//                namespace.id(),
+//                namespaceId.id(),
 //                node.getId()
 //        )).block();
 //
 //
 //        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
-//                namespace.id(),
+//                namespaceId.id(),
 //                node.getId()
 //        ).block()).usingRecursiveComparison()
 //                .isEqualTo(namespaceToNode);
 //        //endregion
 //
-//        //region namespace to user
+//        //region namespaceId to user
 //        ReadNamespaceToEntityDto namespaceToUser = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-//                namespace.id(),
+//                namespaceId.id(),
 //                user.getId()
 //        )).block();
 //
 //
 //        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
-//                namespace.id(),
+//                namespaceId.id(),
 //                user.getId()
 //        ).block()).usingRecursiveComparison()
 //                .isEqualTo(namespaceToUser);
 //        //endregion
 //
-//        //region namespace to privilege
+//        //region namespaceId to privilege
 //        ReadNamespaceToEntityDto namespaceToPrivilege = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-//                namespace.id(),
+//                namespaceId.id(),
 //                privilege.getId()
 //        )).block();
 //
 //
 //        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
-//                namespace.id(),
+//                namespaceId.id(),
 //                privilege.getId()
 //        ).block()).usingRecursiveComparison()
 //                .isEqualTo(namespaceToPrivilege);
 //        //endregion
 //
-//        //region namespace to flag
+//        //region namespaceId to flag
 //        ReadNamespaceToEntityDto namespaceToFlag = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-//                namespace.id(),
+//                namespaceId.id(),
 //                flag.getId()
 //        )).block();
 //
 //
 //        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
-//                namespace.id(),
+//                namespaceId.id(),
 //                flag.getId()
 //        ).block()).usingRecursiveComparison()
 //                .isEqualTo(namespaceToFlag);
 //        //endregion
 //
-//        //region namespace to situationData
+//        //region namespaceId to situationData
 //        ReadNamespaceToEntityDto namespaceToSituationData = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-//                namespace.id(),
+//                namespaceId.id(),
 //                situationData.getId()
 //        )).block();
 //
 //
 //        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
-//                namespace.id(),
+//                namespaceId.id(),
 //                situationData.getId()
 //        ).block()).usingRecursiveComparison()
 //                .isEqualTo(namespaceToSituationData);
 //        //endregion
 //
-//        //region namespace to libraryData
+//        //region namespaceId to libraryData
 //        ReadNamespaceToEntityDto namespaceToLibraryData = rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-//                namespace.id(),
+//                namespaceId.id(),
 //                libraryData.getId()
 //        )).block();
 //
 //
 //        assertThat(namespaceToEntityRepository.readNamespaceToEntityByNamespaceIdAndEntityId(
-//                namespace.id(),
+//                namespaceId.id(),
 //                libraryData.getId()
 //        ).block()).usingRecursiveComparison()
 //                .isEqualTo(namespaceToLibraryData);

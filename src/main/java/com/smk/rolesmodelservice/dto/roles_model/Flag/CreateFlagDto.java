@@ -6,6 +6,6 @@ import java.util.UUID;
 
 public record CreateFlagDto(
         @NotBlank String title,
-        UUID namespace
+        UUID namespaceId
 ) {
 }

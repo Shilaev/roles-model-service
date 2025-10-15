@@ -24,7 +24,7 @@ public class SituationData implements Persistable<UUID> {
     @Column("timestamp_value") private ZonedDateTime timestampValue;
     @Column("float_value") private float floatValue;
     @Column("uuid_value") private UUID uuidValue;
-    @Column("namespace") private UUID namespace;
+    @Column("namespace_id") private UUID namespaceId;
 
     @Transient @JsonIgnore
     private boolean isNew = false;
@@ -34,7 +34,7 @@ public class SituationData implements Persistable<UUID> {
     }
 
     public SituationData(String title, String varcharValue, String textValue, int intValue, ZonedDateTime timestampValue,
-                         float floatValue, UUID uuidValue, UUID namespace) {
+                         float floatValue, UUID uuidValue, UUID namespaceId) {
         this.isNew = true;
         this.id = UUID.randomUUID();
         this.title = title;
@@ -44,11 +44,11 @@ public class SituationData implements Persistable<UUID> {
         this.timestampValue = timestampValue;
         this.floatValue = floatValue;
         this.uuidValue = uuidValue;
-        this.namespace = namespace;
+        this.namespaceId = namespaceId;
     }
 
     public SituationData(UUID id, String title, String varcharValue, String textValue, int intValue,
-                         ZonedDateTime timestampValue, float floatValue, UUID uuidValue, UUID namespace) {
+                         ZonedDateTime timestampValue, float floatValue, UUID uuidValue, UUID namespaceId) {
         this.id = id;
         this.title = title;
         this.varcharValue = varcharValue;
@@ -57,6 +57,6 @@ public class SituationData implements Persistable<UUID> {
         this.timestampValue = timestampValue;
         this.floatValue = floatValue;
         this.uuidValue = uuidValue;
-        this.namespace = namespace;
+        this.namespaceId = namespaceId;
     }
 }

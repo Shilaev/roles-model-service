@@ -153,7 +153,7 @@ public class RolesModelService {
      * Создает новую ноду и генерирует путь для нее в виде строки.
      * <p>
      * Этот метод сохраняет новую ноду в репозитории и формирует путь от текущей ноды до корня дерева,
-     * используя идентификатор родительской ноды и namespace. Путь генерируется после сохранения ноды, чтобы гарантировать,
+     * используя идентификатор родительской ноды и namespaceId. Путь генерируется после сохранения ноды, чтобы гарантировать,
      * что идентификатор ноды доступен. Возвращает объект Mono, содержащий информацию о созданной ноде.
      *
      * @param dto объект, содержащий данные для создания новой ноды, включая название, тип и идентификатор родителя.
@@ -164,7 +164,7 @@ public class RolesModelService {
         UUID newNodeId = UUID.randomUUID();
 
         // Генерируем путь перед созданием объекта
-        return generateNodePath(newNodeId, dto.parentId(), dto.namespace())
+        return generateNodePath(newNodeId, dto.parentId(), dto.namespaceId())
                 .flatMap(path -> {
                     // Создаём Node с уже готовым путём
                     Node nodeToSave = new Node(
@@ -174,7 +174,7 @@ public class RolesModelService {
                             dto.parentId(),
                             path,
                             true,
-                            dto.namespace()
+                            dto.namespaceId()
                     );
 
                     // Сохраняем сразу с готовым путём
@@ -183,7 +183,7 @@ public class RolesModelService {
                 })
                 .flatMap(savedNode ->
                         rolesModelLinkService.addManyToManyLink(
-                                        dto.namespace(),
+                                        dto.namespaceId(),
                                         List.of(savedNode.getId()),
                                         EntityType.User,
                                         Namespace.class)
@@ -199,21 +199,21 @@ public class RolesModelService {
     }
 
     /**
-     * Рекурсивно генерирует путь до ноды, включая namespace в начало.
+     * Рекурсивно генерирует путь до ноды, включая namespaceId в начало.
      * <p>
      * Метод строит строку, представляющую путь от текущей ноды до корня дерева,
-     * начиная с namespace и идентификатора родительской ноды. Если родительская нода не найдена,
+     * начиная с namespaceId и идентификатора родительской ноды. Если родительская нода не найдена,
      * выбрасывается исключение. Рекурсия продолжается, пока не будет достигнут корень дерева.
-     * Путь всегда начинается с namespace (например: "namespace-id/root-id/child-id").
+     * Путь всегда начинается с namespaceId (например: "namespaceId-id/root-id/child-id").
      *
      * @param currentNodeId идентификатор текущей ноды.
      * @param parentId      идентификатор родительской ноды.
-     * @param namespace     идентификатор namespace, который добавляется в начало пути.
-     * @return Mono<String> строка, представляющая путь от namespace до текущей ноды.
+     * @param namespace     идентификатор namespaceId, который добавляется в начало пути.
+     * @return Mono<String> строка, представляющая путь от namespaceId до текущей ноды.
      */
     private Mono<String> generateNodePath(UUID currentNodeId, UUID parentId, UUID namespace) {
         if (parentId == null) {
-            // Базовый случай: путь начинается с namespace + текущий ID
+            // Базовый случай: путь начинается с namespaceId + текущий ID
             return Mono.just(namespace.toString() + "/" + currentNodeId.toString());
         }
 
@@ -347,7 +347,7 @@ public class RolesModelService {
                     // Обрабатываем каждый NamespaceWithContentDto
                     return Flux.fromIterable(dto.linkedEntities())
                             .flatMap(namespaceWithContent -> {
-                                // 1) Создаём связь namespace с пользователем
+                                // 1) Создаём связь namespaceId с пользователем
                                 Mono<List<?>> linkNamespaceMono = rolesModelLinkService.addManyToManyLink(
                                         namespaceWithContent.namespaceId(),
                                         List.of(savedUser.getId()),
@@ -355,7 +355,7 @@ public class RolesModelService {
                                         Namespace.class
                                 );
 
-                                // 2) userFlags: сохраняем флаги с булевыми значениями для этого namespace
+                                // 2) userFlags: сохраняем флаги с булевыми значениями для этого namespaceId
                                 Mono<Map<UUID, Boolean>> flagMapsMono;
                                 if (namespaceWithContent.userFlags() == null || namespaceWithContent.userFlags().isEmpty()) {
                                     flagMapsMono = Mono.just(Collections.emptyMap());
@@ -468,7 +468,7 @@ public class RolesModelService {
                                             );
                                 }
 
-                                // Объединяем всё для этого namespace и возвращаем NamespaceWithContentDto с IDs
+                                // Объединяем всё для этого namespaceId и возвращаем NamespaceWithContentDto с IDs
                                 return Mono.zip(
                                                 linkNamespaceMono.then(Mono.just(true)),
                                                 flagMapsMono,
@@ -533,7 +533,7 @@ public class RolesModelService {
                                 .flatMap(namespaces ->
                                         Flux.fromIterable(namespaces)
                                                 .flatMap(namespaceDto -> {
-                                                    // Получаем контент для этого namespace
+                                                    // Получаем контент для этого namespaceId
                                                     Mono<Map<UUID, Boolean>> flagsMono = userRepository.readUserFlags(id).collectList()
                                                             .map(flags -> flags.stream()
                                                                     .collect(Collectors.toMap(
@@ -563,7 +563,7 @@ public class RolesModelService {
                                                                     .map(ReadNodeDto::id)
                                                                     .collect(Collectors.toList()));
 
-                                                    // Собираем контент для этого namespace в DTO
+                                                    // Собираем контент для этого namespaceId в DTO
                                                     return Mono.zip(flagsMono, situationDataIdsMono, libraryDataIdsMono, privilegeIdsMono, nodeIdsMono)
                                                             .map(tuple -> new LinkedEntities(
                                                                     namespaceDto.id(),
@@ -677,15 +677,15 @@ public class RolesModelService {
      * @return Mono с DTO созданной привилегии.
      */
     public Mono<ReadPrivilegeDto> createPrivilege(CreatePrivilegeDto dto) {
-        return privilegeRepository.save(new Privilege(dto.title(), dto.namespace()))
+        return privilegeRepository.save(new Privilege(dto.title(), dto.namespaceId()))
                 .flatMap(savedPrivilege ->
                         rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                        dto.namespace(), savedPrivilege.getId(), EntityType.Privilege
+                                        dto.namespaceId(), savedPrivilege.getId(), EntityType.Privilege
                                 ))
                                 .thenReturn(new ReadPrivilegeDto(
                                         savedPrivilege.getId(),
                                         savedPrivilege.getTitle(),
-                                        dto.namespace()
+                                        dto.namespaceId()
                                 ))
                 )
                 .onErrorMap(e -> new DBException("Ошибка при сохранении Privilege", e.getCause()));
@@ -732,15 +732,15 @@ public class RolesModelService {
      * @return Mono с DTO созданного флага.
      */
     public Mono<ReadFlagDto> createFlag(CreateFlagDto dto) {
-        return flagRepository.save(new Flag(dto.title(), dto.namespace()))
+        return flagRepository.save(new Flag(dto.title(), dto.namespaceId()))
                 .flatMap(savedFlag ->
                         rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                        dto.namespace(), savedFlag.getId(), EntityType.Flag
+                                        dto.namespaceId(), savedFlag.getId(), EntityType.Flag
                                 ))
                                 .thenReturn(new ReadFlagDto(
                                         savedFlag.getId(),
                                         savedFlag.getTitle(),
-                                        dto.namespace()
+                                        dto.namespaceId()
                                 ))
                 )
                 .onErrorMap(e -> new DBException("Ошибка при сохранении Flag", e.getCause()));
@@ -786,10 +786,10 @@ public class RolesModelService {
                 dto.timestampValue(),
                 dto.floatValue(),
                 dto.uuidValue(),
-                dto.namespace()
+                dto.namespaceId()
         )).flatMap(savedSituationData ->
                 rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                dto.namespace(), savedSituationData.getId(), EntityType.SituationData
+                                dto.namespaceId(), savedSituationData.getId(), EntityType.SituationData
                         ))
                         .thenReturn(new ReadSituationDataDto(
                                 savedSituationData.getId(),
@@ -800,7 +800,7 @@ public class RolesModelService {
                                 savedSituationData.getTimestampValue(),
                                 savedSituationData.getFloatValue(),
                                 savedSituationData.getUuidValue(),
-                                dto.namespace()
+                                dto.namespaceId()
                         ))
         ).onErrorMap(e -> new DBException("Ошибка при сохранении SituationData", e.getCause()));
     }
@@ -836,10 +836,10 @@ public class RolesModelService {
                 dto.timestampValue(),
                 dto.floatValue(),
                 dto.uuidValue(),
-                dto.namespace()
+                dto.namespaceId()
         )).flatMap(savedSituationData ->
                 rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                dto.namespace(), savedSituationData.getId(), EntityType.SituationData
+                                dto.namespaceId(), savedSituationData.getId(), EntityType.SituationData
                         ))
                         .thenReturn(new ReadSituationDataDto(
                                 savedSituationData.getId(),
@@ -850,7 +850,7 @@ public class RolesModelService {
                                 savedSituationData.getTimestampValue(),
                                 savedSituationData.getFloatValue(),
                                 savedSituationData.getUuidValue(),
-                                dto.namespace()
+                                dto.namespaceId()
                         ))
         ).onErrorMap(e -> new DBException("Ошибка при сохранении SituationData", e.getCause()));
     }
@@ -869,16 +869,16 @@ public class RolesModelService {
         return libraryDataRepository.save(new LibraryData(
                         dto.title(),
                         dto.data(),
-                        dto.namespace()
+                        dto.namespaceId()
                 )).flatMap(savedLibraryData ->
                         rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                        dto.namespace(), savedLibraryData.getId(), EntityType.LibraryData
+                                        dto.namespaceId(), savedLibraryData.getId(), EntityType.LibraryData
                                 ))
                                 .thenReturn(new ReadLibraryDataDto(
                                         savedLibraryData.getId(),
                                         savedLibraryData.getTitle(),
                                         savedLibraryData.getData(),
-                                        dto.namespace()
+                                        dto.namespaceId()
                                 ))
                 )
                 .onErrorMap(e -> new DBException("Ошибка при сохранении LibraryData", e.getCause()));

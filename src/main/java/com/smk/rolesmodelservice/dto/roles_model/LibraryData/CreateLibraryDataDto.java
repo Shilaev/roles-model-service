@@ -7,6 +7,6 @@ import java.util.UUID;
 public record CreateLibraryDataDto(
         String title,
         JsonNode data,
-        UUID namespace
+        UUID namespaceId
 ) {
 }

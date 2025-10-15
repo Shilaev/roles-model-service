@@ -6,6 +6,6 @@ public record CreateNodeDto(
         String title,
         String type,
         UUID parentId,
-        UUID namespace
+        UUID namespaceId
 ) {
 }

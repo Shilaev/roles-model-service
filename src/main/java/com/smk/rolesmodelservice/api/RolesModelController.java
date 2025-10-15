@@ -1,6 +1,7 @@
 package com.smk.rolesmodelservice.api;
 
 import com.smk.rolesmodelservice.configuration.flux_gateway.DynamicRoutingService;
+import com.smk.rolesmodelservice.data.EntityType;
 import com.smk.rolesmodelservice.data.roles_model.LibraryData;
 import com.smk.rolesmodelservice.data.roles_model.Privilege;
 import com.smk.rolesmodelservice.data.roles_model.SituationData;
@@ -126,7 +127,7 @@ public class RolesModelController {
     }
 
 
-    //todo: @DeleteMapping...namespace...
+    //todo: @DeleteMapping...namespaceId...
 
     //endregion
 
@@ -164,13 +165,18 @@ public class RolesModelController {
 
     @PostMapping("/put-into/node")
     private Mono<ResponseEntity<ReadNodeToEntityDto>> putIntoNode(@Valid @RequestBody PutIntoNodeDto dto) {
-        return service.getNodeById(dto.entityId())
-                // Если entityId - это "нода", то используем "положи Ноду в ноду"
-                .flatMap(ent -> service.putNodeIntoNode(dto.nodeId(), dto.entityId()))
-                // Если нет, то привязываем с помощью roles_model_link.nodes_entities таблицы
-                .switchIfEmpty(linkService.createNodeToEntity(new CreateNodeToEntityDto(dto.nodeId(), dto.entityId(), dto.entityType())))
-                .map(ResponseEntity::ok);
+        // Проверяем entityType перед операциями
+        Mono<ReadNodeToEntityDto> result;
+        if (dto.entityType().equals(EntityType.Node)) {
+            // Если entityType == "Node", выполняем putNodeIntoNode
+            result = service.putNodeIntoNode(dto.nodeId(), dto.entityId());
+        } else {
+            // Иначе, выполняем createNodeToEntity
+            result = linkService.createNodeToEntity(new CreateNodeToEntityDto(dto.nodeId(), dto.entityId(), dto.entityType()));
+        }
+        return result.map(ResponseEntity::ok);
     }
+
 
     //endregion
 
@@ -349,10 +355,10 @@ public class RolesModelController {
                 return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body("Already initialized"));
         }
 
-        // Создаём root-namespace
+        // Создаём root-namespaceId
         Mono<ReadNamespaceDto> namespaceMono = service.createNamespace(new CreateNamespaceDto(
-                "root-namespace",
-                "Пространство имен, инициализированное для root namespace"
+                "root-namespaceId",
+                "Пространство имен, инициализированное для root namespaceId"
         ));
 
         return namespaceMono.flatMap(namespace -> {

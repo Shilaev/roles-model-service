@@ -158,7 +158,7 @@ public class RolesModelServiceTest {
 
         assertThat(namespaceToEntity.namespaceId()).isEqualTo(testNamespace.id());
         assertThat(namespaceToEntity.entityId()).isEqualTo(testNode.id());
-        assertThat(testNode).usingRecursiveComparison().ignoringFields("id", "path", "namespace")
+        assertThat(testNode).usingRecursiveComparison().ignoringFields("id", "path", "namespaceId")
                 .isEqualTo(testNodeDto);
         assertThat(testNode.path()).isEqualTo(testNamespace.id() + "/" + testNode.id().toString());
     }
@@ -178,7 +178,7 @@ public class RolesModelServiceTest {
         List<ReadNamespaceDto> testNamespaces =
                 rolesModelService.createNamespace(List.of(testNamespaceDto1, testNamespaceDto2)).collectList().block();
 
-        assertThat(testNamespaces).usingRecursiveComparison().ignoringFields("id", "path", "namespace")
+        assertThat(testNamespaces).usingRecursiveComparison().ignoringFields("id", "path", "namespaceId")
                 .isEqualTo(List.of(testNamespaceDto1, testNamespaceDto2));
     }
 
@@ -193,7 +193,7 @@ public class RolesModelServiceTest {
         // Создаем Неймспейс ноду
         CreateNodeDto namespaceNodeDto = new CreateNodeDto(
                 "Global Namespace",
-                "namespace",
+                "namespaceId",
                 null,
                 testNamespace.id()
         );
@@ -349,7 +349,7 @@ public class RolesModelServiceTest {
 
     @DisplayName("updateNode(). Обновление информации о ноде должно проходить успешно")
     @Test void updateNode_NodeUpdatedSuccessfully() {
-        // Arrange: Create original namespace and parent node
+        // Arrange: Create original namespaceId and parent node
         CreateNamespaceDto originalNamespaceDto = new CreateNamespaceDto(
                 "original_namespace",
                 "Original Namespace"
@@ -372,7 +372,7 @@ public class RolesModelServiceTest {
         );
         ReadNodeDto originalNode = rolesModelService.createNode(originalNodeDto).block();
 
-        // Act: Update namespace and parent node
+        // Act: Update namespaceId and parent node
         CreateNamespaceDto updatedNamespaceDto = new CreateNamespaceDto(
                 "updated_namespace",
                 "updated Namespace"
@@ -412,7 +412,7 @@ public class RolesModelServiceTest {
         // Создаем Неймспейс ноду
         CreateNodeDto namespaceNodeDto = new CreateNodeDto(
                 "Global Namespace",
-                "namespace",
+                "namespaceId",
                 null,
                 testNamespace.id()
         );
@@ -458,7 +458,7 @@ public class RolesModelServiceTest {
         // Создаем Неймспейс ноду
         CreateNodeDto namespaceNodeDto = new CreateNodeDto(
                 "Global Namespace",
-                "namespace",
+                "namespaceId",
                 null,
                 testNamespace.id()
         );
@@ -484,10 +484,10 @@ public class RolesModelServiceTest {
 
     //region ========================= Namespace tests =========================
 
-    @DisplayName("createNamespace(). Создание одиночного namespace должно проходить корректно")
+    @DisplayName("createNamespace(). Создание одиночного namespaceId должно проходить корректно")
     @Test void createNamespace_SingleNamespaceCreatedSuccessfully() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
@@ -496,7 +496,7 @@ public class RolesModelServiceTest {
                 .isEqualTo(testNamespaceDto);
     }
 
-    @DisplayName("createNamespace(). Создание нескольких namespace должно проходить корректно")
+    @DisplayName("createNamespace(). Создание нескольких namespaceId должно проходить корректно")
     @Test void createNamespace_MultipleNamespacesCreatedSuccessfully() {
         CreateNamespaceDto testNamespaceDto1 = new CreateNamespaceDto(
                 "test-namespace1",
@@ -514,7 +514,7 @@ public class RolesModelServiceTest {
                 .isEqualTo(List.of(testNamespaceDto1, testNamespaceDto2));
     }
 
-    @DisplayName("createNamespace(). Нельзя создать namespace с дублирующимся title")
+    @DisplayName("createNamespace(). Нельзя создать namespaceId с дублирующимся title")
     @Test void createNamespace_FailWhenTitleAlreadyExists() {
         CreateNamespaceDto testNamespaceDto1 = new CreateNamespaceDto(
                 "test-namespace1",
@@ -531,10 +531,10 @@ public class RolesModelServiceTest {
                 .isInstanceOf(DBException.class);
     }
 
-    @DisplayName("getNamespaceById(). Получение namespace по id должно возвращать корректные данные")
+    @DisplayName("getNamespaceById(). Получение namespaceId по id должно возвращать корректные данные")
     @Test void getNamespaceById_ReturnsCorrectNamespace() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
@@ -544,10 +544,10 @@ public class RolesModelServiceTest {
                 .isEqualTo(testNamespaceDto);
     }
 
-    @DisplayName("getNamespaceByTitle(). Получение namespace по title должно возвращать корректные данные")
+    @DisplayName("getNamespaceByTitle(). Получение namespaceId по title должно возвращать корректные данные")
     @Test void getNamespaceByTitle_ReturnsCorrectNamespace() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
@@ -557,7 +557,7 @@ public class RolesModelServiceTest {
                 .isEqualTo(testNamespaceDto);
     }
 
-    @DisplayName("getNamespacesById(). Получение нескольких namespace по списку id должно возвращать корректные данные")
+    @DisplayName("getNamespacesById(). Получение нескольких namespaceId по списку id должно возвращать корректные данные")
     @Test void getNamespacesById_ReturnsCorrectNamespaces() {
         CreateNamespaceDto testNamespaceDto1 = new CreateNamespaceDto(
                 "test-namespace1",
@@ -576,10 +576,10 @@ public class RolesModelServiceTest {
                 .isEqualTo(List.of(testNamespaceDto1, testNamespaceDto2));
     }
 
-    @DisplayName("updateNamespace(). Обновление информации о namespace должно проходить успешно")
+    @DisplayName("updateNamespace(). Обновление информации о namespaceId должно проходить успешно")
     @Test void updateNamespace_NamespaceUpdatedSuccessfully() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
@@ -921,7 +921,7 @@ public class RolesModelServiceTest {
         //region additional info
         //namespaces
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
@@ -1031,7 +1031,7 @@ public class RolesModelServiceTest {
         //region additional info
         //namespaces
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
@@ -1151,7 +1151,7 @@ public class RolesModelServiceTest {
         //region additional info
         //namespaces
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
@@ -1292,7 +1292,7 @@ public class RolesModelServiceTest {
         //region additional info
         //namespaces
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
@@ -1400,7 +1400,7 @@ public class RolesModelServiceTest {
         //region additional info
         //namespaces
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
@@ -1503,7 +1503,7 @@ public class RolesModelServiceTest {
         //region additional info
         //namespaces
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
@@ -1611,7 +1611,7 @@ public class RolesModelServiceTest {
         //region additional info
         //namespaces
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
@@ -1722,7 +1722,7 @@ public class RolesModelServiceTest {
         //region additional info
         //namespaces
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
-                "test-namespace",
+                "test-namespaceId",
                 "test-description"
         );
         ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();

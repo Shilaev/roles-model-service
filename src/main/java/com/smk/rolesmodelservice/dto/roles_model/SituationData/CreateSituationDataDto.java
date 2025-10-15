@@ -11,6 +11,6 @@ public record CreateSituationDataDto(
         ZonedDateTime timestampValue,
         float floatValue,
         UUID uuidValue,
-        UUID namespace
+        UUID namespaceId
 ) {
 }

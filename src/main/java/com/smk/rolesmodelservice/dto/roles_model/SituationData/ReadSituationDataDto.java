@@ -12,6 +12,6 @@ public record ReadSituationDataDto(
         ZonedDateTime timestampValue,
         float floatValue,
         UUID uuidValue,
-        UUID namespace
+        UUID namespaceId
 ) {
 }

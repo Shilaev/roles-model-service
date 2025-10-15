@@ -19,7 +19,7 @@ public class LibraryData implements Persistable<UUID> {
     @Id private UUID id;
     @Column("title") private String title;
     @Column("data") private JsonNode data;
-    @Column("namespace") private UUID namespace;
+    @Column("namespace_id") private UUID namespaceId;
 
     @Transient @JsonIgnore
     private boolean isNew = false;
@@ -28,18 +28,18 @@ public class LibraryData implements Persistable<UUID> {
         return isNew;
     }
 
-    public LibraryData(String title, JsonNode data, UUID namespace) {
+    public LibraryData(String title, JsonNode data, UUID namespaceId) {
         this.isNew = true;
         this.id = UUID.randomUUID();
         this.title = title;
         this.data = data;
-        this.namespace = namespace;
+        this.namespaceId = namespaceId;
     }
 
-    public LibraryData(UUID id, String title, JsonNode data, UUID namespace) {
+    public LibraryData(UUID id, String title, JsonNode data, UUID namespaceId) {
         this.id = id;
         this.title = title;
         this.data = data;
-        this.namespace = namespace;
+        this.namespaceId = namespaceId;
     }
 }

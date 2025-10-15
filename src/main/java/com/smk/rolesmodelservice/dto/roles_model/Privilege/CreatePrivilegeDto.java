@@ -4,6 +4,6 @@ import java.util.UUID;
 
 public record CreatePrivilegeDto(
         String title,
-        UUID namespace
+        UUID namespaceId
 ) {
 }

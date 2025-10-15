@@ -8,6 +8,6 @@ public record ReadLibraryDataDto(
         UUID id,
         String title,
         JsonNode data,
-        UUID namespace
+        UUID namespaceId
 ) {
 }

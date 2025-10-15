@@ -56,7 +56,7 @@ public class RolesModelLinkService {
     protected Mono<ReadNamespaceToEntityDto> createNamespaceToEntity(CreateNamespaceToEntityDto dto) {
         if (dto.entityType().equals(EntityType.Namespace))
             throw new DBException("Ошибка при сохранении связки пространство имен - сущность",
-                    new Throwable("Нельзя положить namespace в другой namespace"));
+                    new Throwable("Нельзя положить namespaceId в другой namespaceId"));
         return namespaceToEntityRepository.save(new NamespaceToEntity(
                         dto.namespaceId(),
                         dto.entityId(),

@@ -39,7 +39,7 @@ public class UsernamePasswordAuthenticationStrategy implements AuthenticationStr
                                         user.id(),
                                         user.username(),
                                         privilegeIds,
-                                        authDto.namespace(),
+                                        authDto.namespaceIds(),
                                         ZonedDateTime.now(),
                                         ZonedDateTime.now().plus(expiresAfterJwtHours, ChronoUnit.HOURS)
                                 ));

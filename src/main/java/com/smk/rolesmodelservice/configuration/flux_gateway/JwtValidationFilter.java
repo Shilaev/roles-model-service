@@ -90,7 +90,7 @@ public class JwtValidationFilter implements WebFilter {
     }
 
     private Mono<Boolean> isRootAdmin(List<UUID> privileges, List<String> namespaceNames) {
-        String rootNamespace = "root-namespace";
+        String rootNamespace = "root-namespaceId";
         Mono<ReadPrivilegeDto> rootPrivilegeMono = rolesModelService.getPrivilegesByTitle("ROOT_ADMIN");
 
         return rootPrivilegeMono.flatMap(
