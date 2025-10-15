@@ -9,7 +9,7 @@ import java.util.List;
 public record AuthenticationDto(
         String username,
         String password,
-        List<@NotBlank String> namespaceIds,
+        List<@NotBlank String> namespaces,
         @NotNull AuthStrategyType strategy
 ) {
 }
