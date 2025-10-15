@@ -1,7 +1,7 @@
 package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.configuration.PasswordEncoder;
-import com.smk.rolesmodelservice.data.EntityType;
+import com.smk.rolesmodelservice.data.DBEntityType;
 import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
@@ -185,7 +185,7 @@ public class RolesModelService {
                         rolesModelLinkService.addManyToManyLink(
                                         dto.namespaceId(),
                                         List.of(savedNode.getId()),
-                                        EntityType.User,
+                                        DBEntityType.User,
                                         Namespace.class)
                                 .thenReturn(savedNode)
                 )
@@ -319,7 +319,7 @@ public class RolesModelService {
                     readNodeDto.type(),
                     targetNodeId // subNode получает parentId
             ));
-        }).map(readNodeDto -> new ReadNodeToEntityDto(readNodeDto.parentId(), readNodeDto.id(), EntityType.Node));
+        }).map(readNodeDto -> new ReadNodeToEntityDto(readNodeDto.parentId(), readNodeDto.id(), DBEntityType.Node));
     }
 
     //endregion
@@ -351,7 +351,7 @@ public class RolesModelService {
                                 Mono<List<?>> linkNamespaceMono = rolesModelLinkService.addManyToManyLink(
                                         namespaceWithContent.namespaceId(),
                                         List.of(savedUser.getId()),
-                                        EntityType.User,
+                                        DBEntityType.User,
                                         Namespace.class
                                 );
 
@@ -365,7 +365,7 @@ public class RolesModelService {
                                                     entry.getKey(),
                                                     savedUser.getId(),
                                                     entry.getValue(),
-                                                    EntityType.User
+                                                    DBEntityType.User
                                             ))
                                             .then(Mono.just(namespaceWithContent.userFlags()));
                                 }
@@ -382,7 +382,7 @@ public class RolesModelService {
                                                     .flatMap(sdId -> rolesModelLinkService.addManyToManyLink(
                                                             sdId,
                                                             List.of(savedUser.getId()),
-                                                            EntityType.User,
+                                                            DBEntityType.User,
                                                             SituationData.class
                                                     ))
                                                     .then(Mono.just(sdIds))
@@ -401,7 +401,7 @@ public class RolesModelService {
                                                     .flatMap(ldId -> rolesModelLinkService.addManyToManyLink(
                                                             ldId,
                                                             List.of(savedUser.getId()),
-                                                            EntityType.User,
+                                                            DBEntityType.User,
                                                             LibraryData.class
                                                     ))
                                                     .then(Mono.just(ldIds))
@@ -442,7 +442,7 @@ public class RolesModelService {
                                                             .flatMap(privId -> rolesModelLinkService.addManyToManyLink(
                                                                     privId,
                                                                     List.of(savedUser.getId()),
-                                                                    EntityType.User,
+                                                                    DBEntityType.User,
                                                                     Privilege.class
                                                             ))
                                                             .then(Mono.just(privIds))
@@ -461,7 +461,7 @@ public class RolesModelService {
                                                     .flatMap(nId -> rolesModelLinkService.addManyToManyLink(
                                                             nId,
                                                             List.of(savedUser.getId()),
-                                                            EntityType.User,
+                                                            DBEntityType.User,
                                                             Node.class
                                                     ))
                                                     .then(Mono.just(nIds))
@@ -680,7 +680,7 @@ public class RolesModelService {
         return privilegeRepository.save(new Privilege(dto.title(), dto.namespaceId()))
                 .flatMap(savedPrivilege ->
                         rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                        dto.namespaceId(), savedPrivilege.getId(), EntityType.Privilege
+                                        dto.namespaceId(), savedPrivilege.getId(), DBEntityType.Privilege
                                 ))
                                 .thenReturn(new ReadPrivilegeDto(
                                         savedPrivilege.getId(),
@@ -735,7 +735,7 @@ public class RolesModelService {
         return flagRepository.save(new Flag(dto.title(), dto.namespaceId()))
                 .flatMap(savedFlag ->
                         rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                        dto.namespaceId(), savedFlag.getId(), EntityType.Flag
+                                        dto.namespaceId(), savedFlag.getId(), DBEntityType.Flag
                                 ))
                                 .thenReturn(new ReadFlagDto(
                                         savedFlag.getId(),
@@ -789,7 +789,7 @@ public class RolesModelService {
                 dto.namespaceId()
         )).flatMap(savedSituationData ->
                 rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                dto.namespaceId(), savedSituationData.getId(), EntityType.SituationData
+                                dto.namespaceId(), savedSituationData.getId(), DBEntityType.SituationData
                         ))
                         .thenReturn(new ReadSituationDataDto(
                                 savedSituationData.getId(),
@@ -839,7 +839,7 @@ public class RolesModelService {
                 dto.namespaceId()
         )).flatMap(savedSituationData ->
                 rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                dto.namespaceId(), savedSituationData.getId(), EntityType.SituationData
+                                dto.namespaceId(), savedSituationData.getId(), DBEntityType.SituationData
                         ))
                         .thenReturn(new ReadSituationDataDto(
                                 savedSituationData.getId(),
@@ -872,7 +872,7 @@ public class RolesModelService {
                         dto.namespaceId()
                 )).flatMap(savedLibraryData ->
                         rolesModelLinkService.createNamespaceToEntity(new CreateNamespaceToEntityDto(
-                                        dto.namespaceId(), savedLibraryData.getId(), EntityType.LibraryData
+                                        dto.namespaceId(), savedLibraryData.getId(), DBEntityType.LibraryData
                                 ))
                                 .thenReturn(new ReadLibraryDataDto(
                                         savedLibraryData.getId(),

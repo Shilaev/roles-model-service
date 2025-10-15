@@ -1,6 +1,6 @@
 package com.smk.rolesmodelservice.data;
 
-public enum EntityType {
+public enum DBEntityType {
     Namespace,
     Node,
     User,

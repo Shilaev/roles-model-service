@@ -1,6 +1,6 @@
 package com.smk.rolesmodelservice.data.roles_model_link;
 
-import com.smk.rolesmodelservice.data.EntityType;
+import com.smk.rolesmodelservice.data.DBEntityType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,5 +14,5 @@ import java.util.UUID;
 public class SituationDataToEntity {
     @Column("situation_data_id") private UUID situationDataId;
     @Column("entity_id") private UUID entityId;
-    @Column("entity_type") private EntityType entityType;
+    @Column("entity_type") private DBEntityType DBEntityType;
 }

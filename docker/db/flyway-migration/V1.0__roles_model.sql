@@ -7,8 +7,8 @@ create schema if not exists roles_model;
 -- Таблица для хранения флагов, которые могут использоваться для фильтрации сущностей
 create table roles_model.flags
 (
-    id          uuid primary key,   -- Уникальный идентификатор флага
-    title       varchar(30) unique, -- Название флага (уникальное)
+    id           uuid primary key,   -- Уникальный идентификатор флага
+    title        varchar(30) unique, -- Название флага (уникальное)
     namespace_id uuid                -- неймспейс, к которому привязан флаг
 );
 
@@ -23,15 +23,15 @@ create table roles_model.situation_data
     timestamp_value timestamp with time zone, -- Временная метка
     float_value     double precision,         -- Значение с плавающей точкой
     uuid_value      uuid,                     -- UUID значение
-    namespace_id     uuid                      -- неймспейс, к которому привязаны ситуативные данные
+    namespace_id    uuid                      -- неймспейс, к которому привязаны ситуативные данные
 );
 
 -- Таблица для хранения библиотечных данных, которые используются реже и хранятся в формате JSON
 create table roles_model.library_data
 (
-    id          uuid primary key, -- Уникальный идентификатор библиотечных данных
-    title       varchar(300),     -- Наименвоание библиотечных данных
-    data        jsonb,            -- Данные в формате JSON
+    id           uuid primary key, -- Уникальный идентификатор библиотечных данных
+    title        varchar(300),     -- Наименвоание библиотечных данных
+    data         jsonb,            -- Данные в формате JSON
     namespace_id uuid              -- неймспейс, к которому привязан флаг
 );
 
@@ -39,19 +39,19 @@ create table roles_model.library_data
 -- Структура данных организована в виде дерева
 create table roles_model.nodes
 (
-    id          uuid primary key,                       -- Уникальный идентификатор узла
-    title       varchar(300) unique,                    -- Название узла (уникальное)
-    type        varchar(300),                           -- Тип узла
-    parent_id   uuid references roles_model.nodes (id), -- Ссылка на родительский узел
-    path        text,                                   -- Путь к узлу
+    id           uuid primary key,                       -- Уникальный идентификатор узла
+    title        varchar(300) unique,                    -- Название узла (уникальное)
+    type         varchar(300),                           -- Тип узла
+    parent_id    uuid references roles_model.nodes (id), -- Ссылка на родительский узел
+    path         text,                                   -- Путь к узлу
     namespace_id uuid                                    -- неймспейс, к которому привязан флаг
 );
 
 -- Таблица для хранения привилегий, которые могут быть связаны с пользователями
 create table roles_model.privileges
 (
-    id          uuid primary key,    -- Уникальный идентификатор привилегии
-    title       varchar(300) unique, -- Название привилегии (уникальное)
+    id           uuid primary key,    -- Уникальный идентификатор привилегии
+    title        varchar(300) unique, -- Название привилегии (уникальное)
     namespace_id uuid                 -- неймспейс, к которому привязан флаг
 );
 

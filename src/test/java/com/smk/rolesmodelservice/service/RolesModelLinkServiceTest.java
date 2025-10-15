@@ -2,7 +2,7 @@ package com.smk.rolesmodelservice.service;
 
 import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.configuration.PasswordEncoder;
-import com.smk.rolesmodelservice.data.EntityType;
+import com.smk.rolesmodelservice.data.DBEntityType;
 import com.smk.rolesmodelservice.data.roles_model.*;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.LinkedEntities;
@@ -280,7 +280,7 @@ public class RolesModelLinkServiceTest {
         ReadNodeToEntityDto nodeToEntity = rolesModelLinkService.createNodeToEntity(new CreateNodeToEntityDto(
                 nodeId,
                 entityId,
-                EntityType.Namespace
+                DBEntityType.Namespace
         )).block();
 
         assertThat(nodeToEntity).isEqualTo(rolesModelLinkService.readNodeToEntityById(nodeId, entityId).block());
@@ -335,10 +335,10 @@ public class RolesModelLinkServiceTest {
         ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
 
         ReadNodeToEntityDto nodeToEntity = rolesModelLinkService.createNodeToEntity(new CreateNodeToEntityDto(testNode.id(), testPrivilege.id(),
-                EntityType.Privilege)).block();
+                DBEntityType.Privilege)).block();
         ReadNodeToEntityDto nodeToEntity2 =
                 rolesModelLinkService.createNodeToEntity(new CreateNodeToEntityDto(testNode.id(), testUser.id(),
-                        EntityType.User)).block();
+                        DBEntityType.User)).block();
 
         PullAllFromNodeDto result = rolesModelLinkService.getAllEntitiesIdsFromNode(testNode.id()).block();
         assertThat(result).isEqualTo(new PullAllFromNodeDto(

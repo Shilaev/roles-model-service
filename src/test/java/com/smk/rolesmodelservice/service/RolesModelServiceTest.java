@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.configuration.PasswordEncoder;
-import com.smk.rolesmodelservice.data.EntityType;
+import com.smk.rolesmodelservice.data.DBEntityType;
 import com.smk.rolesmodelservice.data.roles_model.Node;
 import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
@@ -1095,7 +1095,7 @@ public class RolesModelServiceTest {
 
         rolesModelLinkService.addManyToManyLink(testNode.id(),
                 List.of(testNodePrivilege.id()),
-                EntityType.Privilege,
+                DBEntityType.Privilege,
                 Node.class
         ).block();
 

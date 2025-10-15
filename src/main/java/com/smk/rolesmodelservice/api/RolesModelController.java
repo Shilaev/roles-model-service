@@ -1,7 +1,7 @@
 package com.smk.rolesmodelservice.api;
 
 import com.smk.rolesmodelservice.configuration.flux_gateway.DynamicRoutingService;
-import com.smk.rolesmodelservice.data.EntityType;
+import com.smk.rolesmodelservice.data.DBEntityType;
 import com.smk.rolesmodelservice.data.roles_model.LibraryData;
 import com.smk.rolesmodelservice.data.roles_model.Privilege;
 import com.smk.rolesmodelservice.data.roles_model.SituationData;
@@ -167,7 +167,7 @@ public class RolesModelController {
     private Mono<ResponseEntity<ReadNodeToEntityDto>> putIntoNode(@Valid @RequestBody PutIntoNodeDto dto) {
         // Проверяем entityType перед операциями
         Mono<ReadNodeToEntityDto> result;
-        if (dto.entityType().equals(EntityType.Node)) {
+        if (dto.entityType().equals(DBEntityType.Node)) {
             // Если entityType == "Node", выполняем putNodeIntoNode
             result = service.putNodeIntoNode(dto.nodeId(), dto.entityId());
         } else {
@@ -223,7 +223,7 @@ public class RolesModelController {
 
     @PostMapping("/create/privilege-link")
     private Mono<ResponseEntity<ReadPrivilegeToEntityDto>> createPrivilegeLink(@Valid @RequestBody CreatePrivilegeToEntityDto dto) {
-        return linkService.addManyToManyLink(dto.privilegeId(), List.of(dto.entityId()), dto.entityType(),
+        return linkService.addManyToManyLink(dto.privilegeId(), List.of(dto.entityId()), dto.DBEntityType(),
                 Privilege.class).then(
                 linkService.readPrivilegeToEntityById(dto.privilegeId(), dto.entityId()).map(ResponseEntity::ok)
         );
@@ -255,7 +255,7 @@ public class RolesModelController {
 
     @PostMapping("/create/flag-link")
     private Mono<ResponseEntity<ReadFlagToEntityDto>> createFlagLink(@Valid @RequestBody CreateFlagToEntityDto dto) {
-        return linkService.addFlagToEntityLink(dto.flagId(), dto.entityId(), dto.booleanValue(), dto.entityType()).map(ResponseEntity::ok);
+        return linkService.addFlagToEntityLink(dto.flagId(), dto.entityId(), dto.booleanValue(), dto.DBEntityType()).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/flag-by-id")
@@ -283,7 +283,7 @@ public class RolesModelController {
 
     @PostMapping("create/situation-data-link")
     private Mono<ResponseEntity<ReadSituationDataToEntityDto>> createSituationDataLink(@Valid @RequestBody CreateSituationDataToEntityDto dto) {
-        return linkService.addManyToManyLink(dto.situationDataId(), List.of(dto.entityId()), dto.entityType(), SituationData.class)
+        return linkService.addManyToManyLink(dto.situationDataId(), List.of(dto.entityId()), dto.DBEntityType(), SituationData.class)
                 .then(linkService.readSituationDataToEntityById(dto.situationDataId(), dto.entityId())
                         .map(ResponseEntity::ok)
                 );
@@ -315,7 +315,7 @@ public class RolesModelController {
 
     @PostMapping("/create/library-data-link")
     private Mono<ResponseEntity<ReadLibraryDataToEntityDto>> createLibraryDataLink(@Valid @RequestBody CreateLibraryDataToEntityDto dto) {
-        return linkService.addManyToManyLink(dto.libraryDataId(), List.of(dto.entityId()), dto.entityType(), LibraryData.class).then(
+        return linkService.addManyToManyLink(dto.libraryDataId(), List.of(dto.entityId()), dto.DBEntityType(), LibraryData.class).then(
                 linkService.readLibraryDataToEntityById(dto.libraryDataId(), dto.entityId()).map(ResponseEntity::ok)
         );
     }
