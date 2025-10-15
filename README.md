@@ -85,16 +85,15 @@ JSON строго соответствуют DTO-классам (обязате�
 
 ## 📋 Оглавление
 
-- [🔐 Аутентификация](#authentication)
-- [🏠 Namespace (Пространства имён)](#namespace)
-- [🌳 Node (Ноды)](#node)
-- [👤 User (Пользователи)](#user)
-- [🔑 Privilege (Привилегии)](#privilege)
-- [🏷️ Flag (Флаги)](#flag)
-- [📊 Situation Data (Ситуативные данные)](#situation-data)
-- [📚 Library Data (Библиотечные данные)](#library-data)
-- [🌐 Proxy (Прокси)](#proxy)
-- [📝 Общие заметки](#notes)
+- [🔐 Аутентификация](#-аутентификация-authentication)
+- [🏠 Namespace (Пространства имён)](#-namespace-пространства-имён-namespace)
+- [🌳 Node (Ноды)](#-node-ноды-node)
+- [👤 User (Пользователи)](#-user-пользователи-user)
+- [🔑 Privilege (Привилегии)](#-privilege-привилегии-privilege)
+- [🏷️ Flag (Флаги)](#-flag-флаги-flag)
+- [📊 Situation Data (Ситуативные данные)](#-situation-data-ситуативные-данные-situation-data)
+- [📚 Library Data (Библиотечные данные)](#-library-data-библиотечные-данные-library-data)
+- [🌐 Proxy (Прокси)](#-proxy-прокси-proxy)
 
 ---
 
