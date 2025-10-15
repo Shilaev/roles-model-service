@@ -7,6 +7,6 @@ import java.util.UUID;
 public record ReadNodeToEntityDto(
         UUID nodeId,
         UUID entityId,
-        DBEntityType entityType
+        DBEntityType dBEntityType
 ) {
 }

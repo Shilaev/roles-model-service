@@ -167,12 +167,12 @@ public class RolesModelController {
     private Mono<ResponseEntity<ReadNodeToEntityDto>> putIntoNode(@Valid @RequestBody PutIntoNodeDto dto) {
         // Проверяем entityType перед операциями
         Mono<ReadNodeToEntityDto> result;
-        if (dto.entityType().equals(DBEntityType.Node)) {
+        if (dto.dBEntityType().equals(DBEntityType.Node)) {
             // Если entityType == "Node", выполняем putNodeIntoNode
             result = service.putNodeIntoNode(dto.nodeId(), dto.entityId());
         } else {
             // Иначе, выполняем createNodeToEntity
-            result = linkService.createNodeToEntity(new CreateNodeToEntityDto(dto.nodeId(), dto.entityId(), dto.entityType()));
+            result = linkService.createNodeToEntity(new CreateNodeToEntityDto(dto.nodeId(), dto.entityId(), dto.dBEntityType()));
         }
         return result.map(ResponseEntity::ok);
     }

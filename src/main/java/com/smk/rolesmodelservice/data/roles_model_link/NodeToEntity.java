@@ -14,5 +14,5 @@ import java.util.UUID;
 public class NodeToEntity {
     @Column("node_id") private UUID nodeId;
     @Column("entity_id") private UUID entityId;
-    @Column("entity_type") private DBEntityType entityType;
+    @Column("db_entity_type") private DBEntityType dBEntityType;
 }

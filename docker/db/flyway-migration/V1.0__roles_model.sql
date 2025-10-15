@@ -137,9 +137,9 @@ create index idx_namespaces_entities_entity_id on roles_model_link.namespaces_en
 -- Нода содержит внутри такие сущности
 create table roles_model_link.nodes_entities
 (
-    node_id     uuid,       -- Уникальный идентификатор пользователя
-    entity_id   uuid,-- Уникальный идентификатор сущности
-    entity_type varchar(30) -- тип связанной сущности для быстрого определения
+    node_id        uuid,       -- Уникальный идентификатор пользователя
+    entity_id      uuid,-- Уникальный идентификатор сущности
+    db_entity_type varchar(30) -- тип связанной сущности для быстрого определения
 );
 
 create index idx_nodes_entities_entity_id on roles_model_link.nodes_entities (entity_id);

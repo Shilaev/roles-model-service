@@ -7,6 +7,6 @@ import java.util.UUID;
 public record CreateNodeToEntityDto(
         UUID nodeId,
         UUID entityId,
-        DBEntityType entityType
+        DBEntityType dBEntityType
 ) {
 }

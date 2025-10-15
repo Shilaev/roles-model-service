@@ -124,12 +124,12 @@ public class RolesModelLinkService {
         return nodeToEntityRepository.save(new NodeToEntity(
                         dto.nodeId(),
                         dto.entityId(),
-                        dto.entityType()
+                        dto.dBEntityType()
                 )).onErrorMap(e -> new DBException("Ошибка при сохранении связки узел - сущность", e.getCause()))
                 .map(savedNodeToEntity -> new ReadNodeToEntityDto(
                         savedNodeToEntity.getNodeId(),
                         savedNodeToEntity.getEntityId(),
-                        savedNodeToEntity.getEntityType()));
+                        savedNodeToEntity.getDBEntityType()));
     }
 
     /**
@@ -163,11 +163,11 @@ public class RolesModelLinkService {
         return nodeToEntityByNodeId
                 .reduce(new PullAllFromNodeDto(new ArrayList<>(), new ArrayList<>(), new ArrayList<>()),
                         (pullAllFromNodeDto, nodeToEntity) -> {
-                            if (nodeToEntity.getEntityType().equals(DBEntityType.Privilege)) {
+                            if (nodeToEntity.getDBEntityType().equals(DBEntityType.Privilege)) {
                                 pullAllFromNodeDto.privileges().add(nodeToEntity.getEntityId());
-                            } else if (nodeToEntity.getEntityType().equals(DBEntityType.Node)) {
+                            } else if (nodeToEntity.getDBEntityType().equals(DBEntityType.Node)) {
                                 pullAllFromNodeDto.nodes().add(nodeToEntity.getEntityId());
-                            } else if (nodeToEntity.getEntityType().equals(DBEntityType.User)) {
+                            } else if (nodeToEntity.getDBEntityType().equals(DBEntityType.User)) {
                                 pullAllFromNodeDto.users().add(nodeToEntity.getEntityId());
                             }
                             return pullAllFromNodeDto;
