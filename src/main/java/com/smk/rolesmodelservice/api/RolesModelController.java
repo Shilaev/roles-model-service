@@ -114,9 +114,8 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/namespace-by-ids")
-    public Flux<ResponseEntity<ReadNamespaceDto>> readNamespaceByIds(@RequestParam List<UUID> ids) {
-        return service.getNamespacesById(ids)
-                .map(ResponseEntity::ok);
+    public Flux<ReadNamespaceDto> readNamespaceByIds(@RequestParam List<UUID> ids) {
+        return service.getNamespacesById(ids);
     }
 
     @GetMapping("/read/namespace-by-title")
@@ -144,8 +143,8 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/node-by-ids")
-    private Flux<ResponseEntity<ReadNodeDto>> readNodeByIds(@RequestParam List<UUID> ids) {
-        return service.getNodeById(ids).map(ResponseEntity::ok);
+    private Flux<ReadNodeDto> readNodeByIds(@RequestParam List<UUID> ids) {
+        return service.getNodeById(ids);
     }
 
     @GetMapping("/read/node-by-path")
@@ -231,12 +230,17 @@ public class RolesModelController {
 
     @GetMapping("/read/privilege-by-id")
     private Mono<ResponseEntity<ReadPrivilegeDto>> readPrivilegeById(@RequestParam UUID id) {
-        return service.getPrivilegesById(id).map(ResponseEntity::ok);
+        return service.getPrivilegeById(id).map(ResponseEntity::ok);
     }
 
     @GetMapping("/read/privilege-by-ids")
-    private Flux<ResponseEntity<ReadPrivilegeDto>> readPrivilegeByIds(@RequestParam List<UUID> ids) {
-        return service.getPrivilegesById(ids).map(ResponseEntity::ok);
+    private Flux<ReadPrivilegeDto> readPrivilegeByIds(@RequestParam List<UUID> ids) {
+        return service.getPrivilegeById(ids);
+    }
+
+    @GetMapping("/read/privileges-by-entity-id")
+    public Flux<ReadPrivilegeDto> readPrivilegesByEntityId(@RequestParam UUID entityId) {
+        return service.getPrivilegesByEntityId(entityId);
     }
 
     /*    @PatchMapping("/update/privilege")
@@ -264,8 +268,8 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/flag-by-ids")
-    private Flux<ResponseEntity<ReadFlagDto>> readFlag(@RequestParam List<UUID> id) {
-        return service.getFlagById(id).map(ResponseEntity::ok);
+    private Flux<ReadFlagDto> readFlag(@RequestParam List<UUID> id) {
+        return service.getFlagById(id);
     }
 
     /*    @PatchMapping("/update/flag")
@@ -296,8 +300,8 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/situation-data-by-ids")
-    private Flux<ResponseEntity<ReadSituationDataDto>> readSituationData(@RequestParam List<UUID> ids) {
-        return service.getSituationDataById(ids).map(ResponseEntity::ok);
+    private Flux<ReadSituationDataDto> readSituationData(@RequestParam List<UUID> ids) {
+        return service.getSituationDataById(ids);
     }
 
     /*    @PatchMapping("/update/situation-data")
@@ -326,8 +330,8 @@ public class RolesModelController {
     }
 
     @GetMapping("/read/library-data-by-ids")
-    private Flux<ResponseEntity<ReadLibraryDataDto>> readLibraryData(@RequestParam List<UUID> ids) {
-        return service.getLibraryDataById(ids).map(ResponseEntity::ok);
+    private Flux<ReadLibraryDataDto> readLibraryData(@RequestParam List<UUID> ids) {
+        return service.getLibraryDataById(ids);
     }
 
     /*    @PatchMapping("/update/library-data")
@@ -384,8 +388,7 @@ public class RolesModelController {
                                                     List.of(privilege.id()),
                                                     null
                                             )
-                                    ),
-                                    false
+                                    )
                             )).flatMap(readUserDto -> {
                                 // Аутентификация пользователя и возврат токена
                                 return authenticateUser(new AuthenticationDto(

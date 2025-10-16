@@ -17,6 +17,15 @@ public interface PrivilegeRepository extends R2dbcRepository<Privilege, UUID> {
 
     Mono<ReadPrivilegeDto> readPrivilegeByTitle(String title);
 
-    @Query("SELECT * FROM roles_model.privileges f WHERE f.id IN (:ids)")
+    @Query("SELECT * FROM roles_model.privileges p WHERE p.id IN (:ids)")
     Flux<ReadPrivilegeDto> readPrivilegesById(List<UUID> ids);
+
+    @Query("""
+            SELECT p.*
+            FROM roles_model_link.privileges_entities pe
+            LEFT JOIN roles_model.privileges p on pe.privilege_id = p.id
+            WHERE pe.entity_id = :entityId;
+            """)
+    Flux<ReadPrivilegeDto> readPrivilegesByEntityId(UUID entityId);
+
 }

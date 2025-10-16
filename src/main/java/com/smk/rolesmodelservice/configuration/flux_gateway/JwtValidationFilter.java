@@ -131,7 +131,7 @@ public class JwtValidationFilter implements WebFilter {
                                         .flatMap(path -> {
                                             if (privilegesFromYaml.contains("PERMIT_ALL")) return Mono.just(true);
                                             return Flux.fromIterable(privileges)
-                                                    .flatMap(rolesModelService::getPrivilegesById)
+                                                    .flatMap(rolesModelService::getPrivilegeById)
                                                     .map(privilege -> privilegesFromYaml.contains(privilege.title().toUpperCase()))
                                                     .any(Boolean::booleanValue);
                                         });

@@ -26,6 +26,8 @@ import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationData
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.NamespaceToEntity.ReadNamespaceToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.NodeToEntity.ReadNodeToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity.CreatePrivilegeToEntityDto;
+import com.smk.rolesmodelservice.dto.roles_model_link.PrivilegeToEntity.ReadPrivilegeToEntityDto;
 import com.smk.rolesmodelservice.exception_handling.exception.DBException;
 import com.smk.rolesmodelservice.interfaces.authentication.AuthStrategyType;
 import com.smk.rolesmodelservice.repository.roles_model.NamespaceRepository;
@@ -852,8 +854,8 @@ public class RolesModelServiceTest {
                 .isEqualTo(testPrivilegesDto);
     }
 
-    @DisplayName("getPrivilegesById(). Достать 1 Privilege")
-    @Test void getPrivilegesByIdExpectedCorrect() {
+    @DisplayName("getPrivilegeById(). Достать 1 Privilege")
+    @Test void getPrivilegeByIdExpectedCorrect() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test_namespace",
                 "test_namespace"
@@ -866,11 +868,11 @@ public class RolesModelServiceTest {
         );
         ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
 
-        assertThat(rolesModelService.getPrivilegesById(testPrivilege.id()).block())
+        assertThat(rolesModelService.getPrivilegeById(testPrivilege.id()).block())
                 .isEqualTo(testPrivilege);
     }
 
-    @DisplayName("getPrivilegesById(). Достать 1 Privilege")
+    @DisplayName("getPrivilegeById(). Достать 1 Privilege")
     @Test void getPrivilegesByTitleExpectedCorrect() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test_namespace",
@@ -888,7 +890,7 @@ public class RolesModelServiceTest {
                 .isEqualTo(testPrivilege);
     }
 
-    @DisplayName("getPrivilegesById(). Достать 2 Privilege")
+    @DisplayName("getPrivilegeById(). Достать 2 Privilege")
     @Test void getSeveralPrivilegesByIdExpectedCorrect() {
         CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
                 "test_namespace",
@@ -908,8 +910,41 @@ public class RolesModelServiceTest {
         );
         ReadPrivilegeDto testPrivilege2 = rolesModelService.createPrivilege(testPrivilegesDto2).block();
 
-        assertThat(rolesModelService.getPrivilegesById(List.of(testPrivilege1.id(), testPrivilege2.id())).collectList().block())
+        assertThat(rolesModelService.getPrivilegeById(List.of(testPrivilege1.id(), testPrivilege2.id())).collectList().block())
                 .isEqualTo(List.of(testPrivilege1, testPrivilege2));
+    }
+
+    @DisplayName("Достать привилегии из Ноды")
+    @Test void getPrivilegesByEntityId() {
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test_namespace",
+                "test_namespace"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        CreatePrivilegeDto testPrivilegesDto = new CreatePrivilegeDto(
+                "test-privilege",
+                testNamespace.id()
+        );
+        ReadPrivilegeDto testPrivilege = rolesModelService.createPrivilege(testPrivilegesDto).block();
+
+        CreateNodeDto testNodeDto = new CreateNodeDto(
+                "TestNodeTitle",
+                "test-node",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto testNode = rolesModelService.createNode(testNodeDto).block();
+
+        CreatePrivilegeToEntityDto createPrivilegeToEntityDto = new CreatePrivilegeToEntityDto(
+                testPrivilege.id(), testNode.id(), DBEntityType.Node
+        );
+        ReadPrivilegeToEntityDto privilegeToNode =
+                rolesModelLinkService.createPrivilegeToEntity(createPrivilegeToEntityDto).block();
+
+        List<ReadPrivilegeDto> nodePrivileges = rolesModelService.getPrivilegesByEntityId(testNode.id()).collectList().block();
+        System.out.println(nodePrivileges);
+        assertThat(nodePrivileges).usingRecursiveComparison().isEqualTo(List.of(testPrivilege));
     }
 
     //endregion
@@ -998,8 +1033,7 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                )),
-                false
+                ))
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
@@ -1120,8 +1154,7 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                )),
-                true
+                ))
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
@@ -1140,10 +1173,6 @@ public class RolesModelServiceTest {
                 .usingRecursiveComparison()
                 .ignoringFields("privileges")
                 .isEqualTo(testUser.linkedEntities());
-
-        assertThat(testUser.linkedEntities().getFirst().privileges()).isEqualTo(
-                List.of(testNodePrivilege.id(), testUserDto.linkedEntities().getFirst().privileges().getFirst())
-        );
     }
 
     @DisplayName("createUser(). Создать 2 пользователей. Заблокированый пользователь")
@@ -1228,9 +1257,7 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                )),
-                false
-
+                ))
         );
 
         CreateUserDto testUserDto2 = new CreateUserDto(
@@ -1252,8 +1279,7 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                )),
-                false
+                ))
         );
 
         List<ReadUserDto> createdUsers = rolesModelService.createUser(List.of(testUserDto1, testUserDto2)).collectList().block();
@@ -1369,9 +1395,7 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                )),
-                false
-
+                ))
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
@@ -1477,8 +1501,7 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                )),
-                false
+                ))
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
@@ -1580,8 +1603,7 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                )),
-                false
+                ))
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
@@ -1688,8 +1710,7 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                )),
-                false
+                ))
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
@@ -1800,8 +1821,7 @@ public class RolesModelServiceTest {
                         List.of(testLibraryData.id()),
                         List.of(testPrivilege.id()),
                         List.of(testNode.id())
-                )),
-                false
+                ))
         );
 
         ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
@@ -1852,6 +1872,5 @@ public class RolesModelServiceTest {
     //getUserOnlyById | Users
     //getUserOnlyByUsername | Users
     //authenticateUser
-
     //endregion
 }

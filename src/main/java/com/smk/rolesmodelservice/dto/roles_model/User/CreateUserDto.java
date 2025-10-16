@@ -19,7 +19,6 @@ public record CreateUserDto(
         String blockedReason,
         ZonedDateTime blockedAt,
 
-        List<LinkedEntities> linkedEntities,
-        Boolean useNodePrivileges
+        List<LinkedEntities> linkedEntities
 ) {
 }
