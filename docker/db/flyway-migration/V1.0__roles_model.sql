@@ -66,17 +66,18 @@ create table roles_model.namespaces
 -- Таблица для хранения базовой информации о пользователях
 create table roles_model.users
 (
-    id              uuid primary key,         -- Уникальный идентификатор пользователя
-    username        varchar(200) unique,      -- Уникальное имя пользователя
-    password        varchar(500),             -- Пароль пользователя
+    id                  uuid primary key,         -- Уникальный идентификатор пользователя
+    username            varchar(200) unique,      -- Уникальное имя пользователя
+    password            varchar(500),             -- Пароль пользователя
 
-    is_enabled      boolean,                  -- Статус активности пользователя
-    disabled_reason varchar(100),             -- Причина отключения пользователя
-    disabled_at     timestamp with time zone, -- Время отключения пользователя
+    is_enabled          boolean,                  -- Статус активности пользователя
+    disabled_reason     varchar(100),             -- Причина отключения пользователя
+    disabled_at         timestamp with time zone, -- Время отключения пользователя
 
-    is_blocked      boolean,                  -- Статус блокировки пользователя
-    blocked_reason  varchar(100),             -- Причина блокировки пользователя
-    blocked_at      timestamp with time zone  -- Время блокировки пользователя
+    is_blocked          boolean,                  -- Статус блокировки пользователя
+    blocked_reason      varchar(100),             -- Причина блокировки пользователя
+    blocked_at          timestamp with time zone, -- Время блокировки пользователя
+    use_node_privileges boolean
 );
 
 

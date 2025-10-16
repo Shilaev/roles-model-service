@@ -16,6 +16,9 @@ public record ReadUserWithFlagDto(
         Boolean isBlocked,
         String blockedReason,
         ZonedDateTime blockedAt,
+
+        Boolean useNodePrivileges,
+
         Map<UUID, Boolean> userFlags
 ) {
 }

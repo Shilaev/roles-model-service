@@ -441,7 +441,7 @@ public class RolesModelLinkService {
 
     //region ========================= Utilities Methods =========================
 
-    public <T> Mono<List<?>> addManyToManyLink(UUID objectId, List<UUID> entityIds, DBEntityType DBEntityType, Class<T> objectClass) {
+    public <T> Mono<List<?>> addManyToManyLink(UUID objectId, Class<T> objectClass, List<UUID> entityIds, DBEntityType DBEntityType) {
         if (entityIds == null || entityIds.isEmpty()) {
             return Mono.just(List.of());
         }

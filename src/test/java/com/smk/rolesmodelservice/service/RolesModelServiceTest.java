@@ -6,6 +6,7 @@ import com.smk.rolesmodelservice.TestUtils;
 import com.smk.rolesmodelservice.configuration.PasswordEncoder;
 import com.smk.rolesmodelservice.data.DBEntityType;
 import com.smk.rolesmodelservice.data.roles_model.Node;
+import com.smk.rolesmodelservice.data.roles_model.Privilege;
 import com.smk.rolesmodelservice.dto.Jwt.JwtDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
@@ -1094,9 +1095,9 @@ public class RolesModelServiceTest {
         ReadNodeDto testNode = rolesModelService.createNode(testNodeDto).block();
 
         rolesModelLinkService.addManyToManyLink(testNode.id(),
+                Node.class,
                 List.of(testNodePrivilege.id()),
-                DBEntityType.Privilege,
-                Node.class
+                DBEntityType.Privilege
         ).block();
 
         //endregion
@@ -1849,9 +1850,124 @@ public class RolesModelServiceTest {
         assertThat(updatedTestUser.blockedAt()).isEqualTo(updateOnlyUserDto.blockedAt());
     }
 
+    /*
+       Создаем RootNode (RootPrivilege), SubNode (SubNodePrivilege), SpareSubNode (SpareSubNodePrivilege)
+       RootNode -> SubNode -> User (useNodePrivileges = true).
+       У пользователя должны появиться (RootPrivilege, SubNodePrivilege)
+       RootNode -> SpareSubNode.
+       Перекладываем User в SpareSubNode
+       У пользователя должны появиться (RootPrivilege, SpareSubNode)
+     */
+    @DisplayName("Перекладывание пользователя в другую Node с useNodePrivileges")
+    @Test void replaceUserToAnotherNode() {
+        //region additional user info
+        //namespace
+        CreateNamespaceDto testNamespaceDto = new CreateNamespaceDto(
+                "test-namespaceId",
+                "test-description"
+        );
+        ReadNamespaceDto testNamespace = rolesModelService.createNamespace(testNamespaceDto).block();
+
+        //nodes
+        CreateNodeDto rootNodeDto = new CreateNodeDto(
+                "RootNode",
+                "Group",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto rootNode = rolesModelService.createNode(rootNodeDto).block();
+
+        CreateNodeDto subNodeDto = new CreateNodeDto(
+                "SubNode",
+                "Group",
+                null,
+                testNamespace.id()
+        );
+        ReadNodeDto subNode = rolesModelService.createNode(subNodeDto).block();
+
+        CreateNodeDto spareSubNodeDto = new CreateNodeDto(
+                "spareSubNode",
+                "Group",
+                subNode.id(),
+                testNamespace.id()
+        );
+        ReadNodeDto spareSubNode = rolesModelService.createNode(spareSubNodeDto).block();
+
+        //privileges
+        CreatePrivilegeDto rootPrivilegeDto = new CreatePrivilegeDto(
+                "RootPrivilege",
+                testNamespace.id()
+        );
+        ReadPrivilegeDto rootPrivilege = rolesModelService.createPrivilege(rootPrivilegeDto).block();
+
+        CreatePrivilegeDto subNodePrivilegeDto = new CreatePrivilegeDto(
+                "SubNodePrivilege",
+                testNamespace.id()
+        );
+        ReadPrivilegeDto subNodePrivilege = rolesModelService.createPrivilege(subNodePrivilegeDto).block();
+
+        CreatePrivilegeDto spareSubNodePrivilegeDto = new CreatePrivilegeDto(
+                "SpareNodePrivilege",
+                testNamespace.id()
+        );
+        ReadPrivilegeDto spareSubNodePrivilege = rolesModelService.createPrivilege(spareSubNodePrivilegeDto).block();
+        //endregion
+
+        //region user
+        CreateUserDto testUserDto = new CreateUserDto(
+                "test-username",
+                "test-username",
+
+                true,
+                "",
+                null,
+
+                false,
+                "",
+                null,
+
+                List.of(new LinkedEntities(
+                        testNamespace.id(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                )),
+                true
+        );
+
+        ReadUserDto testUser = rolesModelService.createUser(testUserDto).block();
+        //endregion
+
+        //region links
+        //  rootPrivilege -> rootNode
+        rolesModelLinkService.addManyToManyLink(rootPrivilege.id(), Privilege.class, List.of(rootNode.id()), DBEntityType.Node);
+        // subNodePrivilege -> subNode
+        rolesModelLinkService.addManyToManyLink(subNodePrivilege.id(), Privilege.class, List.of(subNode.id()), DBEntityType.Node);
+        // spareNodePrivilege -> spareSubNode
+        rolesModelLinkService.addManyToManyLink(spareSubNodePrivilege.id(), Privilege.class, List.of(spareSubNode.id()), DBEntityType.Node);
+        // user -> putInto -> subNode
+        rolesModelLinkService.addManyToManyLink(subNode.id(), Node.class, List.of(testUser.id()), DBEntityType.User);
+        //endregion
+
+        ReadUserDto userInsideSubNode = rolesModelService.getUserById(testUser.id()).block();
+
+        assertThat(userInsideSubNode.linkedEntities()).isEqualTo(new LinkedEntities(
+                testNamespace.id(),
+                null,
+                null,
+                null,
+                List.of(rootPrivilege.id(), subNodePrivilege.id()),
+                List.of(subNode.id())
+        ));
+    }
+
     //getUserOnlyById | Users
     //getUserOnlyByUsername | Users
     //authenticateUser
+
+
 
     //endregion
 }

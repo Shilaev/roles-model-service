@@ -16,6 +16,8 @@ public record UpdateOnlyUserDto(
 
         @NotNull Boolean isBlocked,
         String blockedReason,
-        ZonedDateTime blockedAt
+        ZonedDateTime blockedAt,
+
+        Boolean useNodePrivileges
 ) {
 }

@@ -40,6 +40,8 @@ public class User implements Persistable<UUID> {
     @Column("blocked_reason") private String blockedReason;
     @Column("blocked_at") private ZonedDateTime blockedAt;
 
+    @Column("use_node_privileges") private Boolean useNodePrivileges;
+
     @Transient @JsonIgnore
     private boolean isNew = false;
 
@@ -47,7 +49,8 @@ public class User implements Persistable<UUID> {
         return isNew;
     }
 
-    public User(String username, String password, Boolean isEnabled, String disabledReason, ZonedDateTime disabledAt, Boolean isBlocked, String blockedReason, ZonedDateTime blockedAt) {
+    public User(String username, String password, Boolean isEnabled, String disabledReason, ZonedDateTime disabledAt,
+                Boolean isBlocked, String blockedReason, ZonedDateTime blockedAt, Boolean useNodePrivileges) {
         this.isNew = true;
         this.id = UUID.randomUUID();
         this.username = username;
@@ -58,9 +61,11 @@ public class User implements Persistable<UUID> {
         this.isBlocked = isBlocked;
         this.blockedReason = blockedReason;
         this.blockedAt = blockedAt;
+        this.useNodePrivileges = useNodePrivileges;
     }
 
-    public User(UUID id, String username, String password, Boolean isEnabled, String disabledReason, ZonedDateTime disabledAt, Boolean isBlocked, String blockedReason, ZonedDateTime blockedAt) {
+    public User(UUID id, String username, String password, Boolean isEnabled, String disabledReason,
+                ZonedDateTime disabledAt, Boolean isBlocked, String blockedReason, ZonedDateTime blockedAt, Boolean useNodePrivileges) {
         this.id = id;
         this.username = username;
         this.password = password;
@@ -70,5 +75,6 @@ public class User implements Persistable<UUID> {
         this.isBlocked = isBlocked;
         this.blockedReason = blockedReason;
         this.blockedAt = blockedAt;
+        this.useNodePrivileges = useNodePrivileges;
     }
 }

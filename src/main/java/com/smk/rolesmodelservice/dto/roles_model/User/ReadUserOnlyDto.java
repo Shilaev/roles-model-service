@@ -14,6 +14,8 @@ public record ReadUserOnlyDto(
 
         Boolean isBlocked,
         String blockedReason,
-        ZonedDateTime blockedAt
+        ZonedDateTime blockedAt,
+
+        Boolean useNodePrivileges
 ) {
 }

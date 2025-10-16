@@ -19,6 +19,8 @@ public record ReadUserDto(
         String blockedReason,
         ZonedDateTime blockedAt,
 
+        Boolean useNodePrivileges,
+
         List<LinkedEntities> linkedEntities
 ) {
 }

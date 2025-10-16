@@ -72,6 +72,16 @@ public interface UserRepository extends R2dbcRepository<User, UUID> {
 
     @Query("""
             SELECT *
+            FROM roles_model.privileges priv
+            JOIN roles_model_link.privileges_entities pe ON pe.privilege_id = priv.id
+            JOIN roles_model.users usr ON usr.id = pe.entity_id
+            JOIN roles_model.nodes n ON n.id = pe.entity_id
+            WHERE usr.id = :id
+            """)
+    Flux<ReadPrivilegeDto> readUserAndNodePrivilegesByUserId(UUID id);
+
+    @Query("""
+            SELECT *
             FROM roles_model.nodes n
             JOIN roles_model_link.nodes_entities ne ON ne.node_id = n.id
             JOIN roles_model.users usr ON usr.id = ne.entity_id

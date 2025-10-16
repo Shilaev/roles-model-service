@@ -8,8 +8,10 @@ import com.smk.rolesmodelservice.data.roles_model.SituationData;
 import com.smk.rolesmodelservice.dto.FirstInitializationDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.CreateFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.Flag.ReadFlagDto;
+import com.smk.rolesmodelservice.dto.roles_model.Flag.UpdateFlagDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.CreateLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.LibraryData.ReadLibraryDataDto;
+import com.smk.rolesmodelservice.dto.roles_model.LibraryData.UpdateLibraryDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.CreateNamespaceDto;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.LinkedEntities;
 import com.smk.rolesmodelservice.dto.roles_model.Namespace.ReadNamespaceDto;
@@ -20,8 +22,10 @@ import com.smk.rolesmodelservice.dto.roles_model.Node.ReadNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Node.UpdateNodeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.CreatePrivilegeDto;
 import com.smk.rolesmodelservice.dto.roles_model.Privilege.ReadPrivilegeDto;
+import com.smk.rolesmodelservice.dto.roles_model.Privilege.UpdatePrivilegeDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.CreateSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.SituationData.ReadSituationDataDto;
+import com.smk.rolesmodelservice.dto.roles_model.SituationData.UpdateSituationDataDto;
 import com.smk.rolesmodelservice.dto.roles_model.User.*;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.CreateFlagToEntityDto;
 import com.smk.rolesmodelservice.dto.roles_model_link.FlagToEntity.ReadFlagToEntityDto;
@@ -126,7 +130,6 @@ public class RolesModelController {
                 .defaultIfEmpty(ResponseEntity.notFound().build());
     }
 
-
     //todo: @DeleteMapping...namespaceId...
 
     //endregion
@@ -223,8 +226,8 @@ public class RolesModelController {
 
     @PostMapping("/create/privilege-link")
     private Mono<ResponseEntity<ReadPrivilegeToEntityDto>> createPrivilegeLink(@Valid @RequestBody CreatePrivilegeToEntityDto dto) {
-        return linkService.addManyToManyLink(dto.privilegeId(), List.of(dto.entityId()), dto.DBEntityType(),
-                Privilege.class).then(
+        return linkService.addManyToManyLink(dto.privilegeId(), Privilege.class, List.of(dto.entityId()),
+                dto.DBEntityType()).then(
                 linkService.readPrivilegeToEntityById(dto.privilegeId(), dto.entityId()).map(ResponseEntity::ok)
         );
     }
@@ -239,10 +242,10 @@ public class RolesModelController {
         return service.getPrivilegesById(ids).map(ResponseEntity::ok);
     }
 
-    /*    @PatchMapping("/update/privilege")
+    @PatchMapping("/update/privilege")
     private Mono<ResponseEntity<ReadPrivilegeDto>> updatePrivilege(@Valid @RequestBody UpdatePrivilegeDto dto) {
         return service.updatePrivilege(dto).map(ResponseEntity::ok);
-    }*/
+    }
 
     //endregion
 
@@ -268,10 +271,10 @@ public class RolesModelController {
         return service.getFlagById(id).map(ResponseEntity::ok);
     }
 
-    /*    @PatchMapping("/update/flag")
+    @PatchMapping("/update/flag")
     private Mono<ResponseEntity<ReadFlagDto>> updateFlag(@Valid @RequestBody UpdateFlagDto dto) {
         return service.updateFlag(dto).map(ResponseEntity::ok);
-    }*/
+    }
     //endregion
 
     //region ========================= Situation Data Methods =========================
@@ -283,7 +286,7 @@ public class RolesModelController {
 
     @PostMapping("create/situation-data-link")
     private Mono<ResponseEntity<ReadSituationDataToEntityDto>> createSituationDataLink(@Valid @RequestBody CreateSituationDataToEntityDto dto) {
-        return linkService.addManyToManyLink(dto.situationDataId(), List.of(dto.entityId()), dto.DBEntityType(), SituationData.class)
+        return linkService.addManyToManyLink(dto.situationDataId(), SituationData.class, List.of(dto.entityId()), dto.DBEntityType())
                 .then(linkService.readSituationDataToEntityById(dto.situationDataId(), dto.entityId())
                         .map(ResponseEntity::ok)
                 );
@@ -300,9 +303,10 @@ public class RolesModelController {
         return service.getSituationDataById(ids).map(ResponseEntity::ok);
     }
 
-    /*    @PatchMapping("/update/situation-data")
+    @PatchMapping("/update/situation-data")
     private Mono<ResponseEntity<ReadSituationDataDto>> updateSituationData(@Valid @RequestBody UpdateSituationDataDto dto) {
-        return service.updateSituationData(dto).map(ResponseEntity::ok);*/
+        return service.updateSituationData(dto).map(ResponseEntity::ok);
+    }
 
     //endregion
 
@@ -315,7 +319,7 @@ public class RolesModelController {
 
     @PostMapping("/create/library-data-link")
     private Mono<ResponseEntity<ReadLibraryDataToEntityDto>> createLibraryDataLink(@Valid @RequestBody CreateLibraryDataToEntityDto dto) {
-        return linkService.addManyToManyLink(dto.libraryDataId(), List.of(dto.entityId()), dto.DBEntityType(), LibraryData.class).then(
+        return linkService.addManyToManyLink(dto.libraryDataId(), LibraryData.class, List.of(dto.entityId()), dto.DBEntityType()).then(
                 linkService.readLibraryDataToEntityById(dto.libraryDataId(), dto.entityId()).map(ResponseEntity::ok)
         );
     }
@@ -330,10 +334,10 @@ public class RolesModelController {
         return service.getLibraryDataById(ids).map(ResponseEntity::ok);
     }
 
-    /*    @PatchMapping("/update/library-data")
+    @PatchMapping("/update/library-data")
     private Mono<ResponseEntity<ReadLibraryDataDto>> updateLibraryData(@Valid @RequestBody UpdateLibraryDataDto dto) {
         return service.updateLibraryData(dto).map(ResponseEntity::ok);
-        */
+    }
 
     //endregion
 
@@ -376,6 +380,7 @@ public class RolesModelController {
                                     false,
                                     null,
                                     null,
+                                    false,
                                     List.of(new LinkedEntities(
                                                     namespace.id(),
                                                     null,
@@ -384,8 +389,7 @@ public class RolesModelController {
                                                     List.of(privilege.id()),
                                                     null
                                             )
-                                    ),
-                                    false
+                                    )
                             )).flatMap(readUserDto -> {
                                 // Аутентификация пользователя и возврат токена
                                 return authenticateUser(new AuthenticationDto(
