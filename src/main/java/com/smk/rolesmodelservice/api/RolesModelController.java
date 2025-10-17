@@ -94,6 +94,12 @@ public class RolesModelController {
                         .body(e.getMessage().getBytes(StandardCharsets.UTF_8))));
     }
 
+    //todo: Нужно как-то придумать, что делать с флагами.
+    // Да эти флаги появляются, окей их клиент может добавить, но что с того
+    // он не может добавить логику проверки на их основе, а она нужна?
+    // А если она нужна, то нужно продумать сценарии и проверить их.
+    // Мехнизм встраиванияя своей логики внутр jwt...
+
     //region ========================= Namespace Methods =========================
 
     @PostMapping("/create/namespace")
@@ -210,6 +216,8 @@ public class RolesModelController {
     private Mono<ResponseEntity<ReadUserOnlyDto>> updateUser(@Valid @RequestBody UpdateOnlyUserDto dto) {
         return service.updateUser(dto).map(ResponseEntity::ok);
     }
+
+
 
     //endregion
 

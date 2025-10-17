@@ -642,8 +642,7 @@ public class RolesModelService {
     public Mono<String> authenticateUser(AuthenticationDto authDto) {
         AuthenticationStrategy authStrategy = switch (authDto.strategy()) {
             case AuthStrategyType.USERNAME_PASSWORD -> strategies.get("usernamePasswordAuthenticationStrategy");
-            case AuthStrategyType.USERNAME_EXTERNAL_SERVICE ->
-                    strategies.get("usernameExternalServiceAuthenticationStrategy");
+            case AuthStrategyType.USERNAME_EXTERNAL_SERVICE -> strategies.get("usernameExternalServiceAuthenticationStrategy");
             case AuthStrategyType.EXTERNAL_SERVICE -> strategies.get("externalServiceAuthenticationStrategy");
         };
         return authStrategy.authenticate(authDto);

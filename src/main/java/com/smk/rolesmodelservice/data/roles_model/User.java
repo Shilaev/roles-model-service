@@ -43,6 +43,15 @@ public class User implements Persistable<UUID> {
     @Transient @JsonIgnore
     private boolean isNew = false;
 
+    //todo:
+    // useNodePrivileges - к правам пользователя конкатенируют при запросе права Node
+    // useNamespacePrivileges - к правам пользователя конкатенируют при запросе права Namespace
+    // Список прав можно наследовать от List<InheritPrivileges>, в котором будут указываться
+    // какие контейнерные типы должны делиться своими правами. Но тогда может быть путаница, что мол User находится в
+    // ноде, но при этом наследует права непонятно чего.
+    // ГДЕ Универсальное решение????
+    //
+
     @Override public boolean isNew() {
         return isNew;
     }
